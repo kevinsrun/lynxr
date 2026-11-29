@@ -469,5 +469,19 @@
   "a060": {
     "fails": 0,
     "published": "2026-11-28"
+  },
+  "a057": {
+    "fails": 1,
+    "last_fail": "2026-11-29",
+    "last_error": "originality: 2 shared 12-word run(s) with blog/ugc-script-for-skincare/index.html, e.g. 'how to turn a brand brief into a script shows how to'"
+  },
+  "a061": {
+    "fails": 0,
+    "published": "2026-11-29"
+  },
+  "a062": {
+    "fails": 1,
+    "last_fail": "2026-11-29",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/film-ugc-on-a-phone/index.html, e.g. 'lynxr questions filming and editing how do you film ugc on a' (page breadcrumb + question title, not fixable in the"
   }
 }
