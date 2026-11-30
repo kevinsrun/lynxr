@@ -422,9 +422,9 @@
     "published": "2026-11-24"
   },
   "a048": {
-    "fails": 3,
-    "last_fail": "2026-11-28",
-    "last_error": "originality: 1 shared 12-word run(s) with blog/faceless-ugc/index.html, e.g. 'the steps in how to turn a brand brief into a script'"
+    "fails": 4,
+    "last_fail": "2026-11-30",
+    "last_error": "originality: 1 shared 12-word run with blog/ugc-changes-after-delivery/index.html ('lynxr questions briefs and revisions what do you do when a brand')"
   },
   "a050": {
     "fails": 0,
@@ -483,5 +483,13 @@
     "fails": 1,
     "last_fail": "2026-11-29",
     "last_error": "originality: 1 shared 12-word run(s) with blog/film-ugc-on-a-phone/index.html, e.g. 'lynxr questions filming and editing how do you film ugc on a' (page breadcrumb + question title, not fixable in the"
+  },
+  "a063": {
+    "fails": 0,
+    "published": "2026-11-30"
+  },
+  "a064": {
+    "fails": 0,
+    "published": "2026-11-30"
   }
 }
