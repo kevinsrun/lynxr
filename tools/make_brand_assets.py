@@ -5,12 +5,12 @@ Source of the art: the owner's logo kit v2, ~/Lynxr-redesign/logo-kit-v2/lynxr-l
 is copied below exactly (viewBox 0 0 400 400, tight logo box 50 55 300 300); nothing is redrawn by eye.
 
 Writes into the repo root (or --out DIR):
-  favicon.svg            tab icon: the bare white guy, a thin ink ring, transparent (no tile, owner 2026-11-26)
+  favicon.svg            tab icon: the bare white guy, transparent, no tile and no outline (owner 2026-11-26, 11-29)
   favicon.png            32x32, the same art
   favicon.ico            48, 32 and 16, the same art
   apple-touch-icon.png   180x180 opaque: the kit's app icon (full-bleed ink, white guy; iOS rounds the corners)
   icon-192.png, icon-512.png   the same app icon, for site.webmanifest
-  lynxr-logo-v2.png      512x512 opaque ink square with the white guy: the JSON-LD Organization logo
+  lynxr-logo-v3.png      512x512 transparent, the white guy: the JSON-LD Organization logo (no ground, 2026-11-29)
   og-v5.png, og-agency-v5.png, og-invite-v2.png   1200x630 link previews, the night look (render_og_night)
 With --social DIR (keep it OUTSIDE the repo): lynxr-profile-1024.png, the app icon at 1024, for the Instagram, TikTok
 and LinkedIn profile pictures, which the owner uploads by hand.
@@ -62,11 +62,12 @@ def guy_g(body, eye, eyes=EYES, sw=22.5):
             f'stroke-linecap="round" stroke-linejoin="round">{pl}</g>')
 
 def favicon_svg(px):     # the tab icon: the bare circle (owner, 2026-11-26: "get rid of the black square around the circle")
-    # No ink tile any more: the guy fills the box on a transparent ground. A thin ink ring (18 units, about 1px at 16px)
-    # keeps the soft-white body visible on a white tab or a white search page; on a dark tab it disappears into it.
+    # No ink tile and no outline (owner, 2026-11-29: "have the outline of the lynxr gone"): the bare white guy filling
+    # the box on a transparent ground, edge to edge ("make the whole circle the lynxr logo": Google crops the icon to a
+    # circle, so the guy is that whole circle). Accepted trade-off: on a pure-white tab only the eyes stand out.
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" viewBox="0 0 64 64">'
-            f'<g transform="translate(32,32) scale(0.2) translate(-200,-205)">'
-            f'<path d="{CIRCLE}" fill="{GUY_WHITE}" stroke="{GUY_INK}" stroke-width="18"/>'
+            f'<g transform="translate(32,32) scale(0.21333) translate(-200,-205)">'   # 300 x 0.21333 = 64: edge to edge
+            f'<path d="{CIRCLE}" fill="{GUY_WHITE}"/>'
             f'<g fill="none" stroke="{GUY_INK}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">'
             + "".join(f'<polyline points="{q}"/>' for q in FAV_EYES) + '</g></g></svg>\n')
 
@@ -215,14 +216,15 @@ def main():
         for name, n in (("apple-touch-icon.png", 180), ("icon-192.png", 192), ("icon-512.png", 512)):
             opaque(sips(app_icon_svg(n), n, n, tmp, f"app{n}"), GUY_INK).save(out / name, optimize=True)
             print("wrote", out / name)
-        # The Organization logo for search engines (JSON-LD "logo"): square, on our own domain, on an opaque light
-        # ground so no crawler or card fills it black. The black guy 360 wide: more than one eye's height clear all round.
-        lw, lh = 360, round(360 * BOX_H / BOX_W)
-        logo = Image.new("RGB", (512, 512), LOGO_GROUND)
+        # The Organization logo for search engines (JSON-LD "logo"): square, on our own domain. NO GROUND (owner,
+        # 2026-11-29, of Google's result card: "remove the background"): the white guy on transparency, 440 of 512 wide.
+        # v3 is a new URL so Google drops its cached ink-square copy.
+        lw, lh = 440, round(440 * BOX_H / BOX_W)
+        logo = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
         g = sips(logo_svg(lw, lh, GUY_WHITE, GUY_INK), lw, lh, tmp, "logo")
-        logo.paste(g, ((512 - lw) // 2, (512 - lh) // 2), g)
-        logo.save(out / "lynxr-logo-v2.png", optimize=True)
-        print("wrote", out / "lynxr-logo-v2.png")
+        logo.alpha_composite(g, ((512 - lw) // 2, (512 - lh) // 2))
+        logo.save(out / "lynxr-logo-v3.png", optimize=True)
+        print("wrote", out / "lynxr-logo-v3.png")
         render_og_night("", out / "og-v5.png", tmp, fonts)
         render_og_night("agency", out / "og-agency-v5.png", tmp, fonts)
         # The share link's preview (/join/, owner 2026-11-21): the same lockup, labelled for the friend who opens it.
