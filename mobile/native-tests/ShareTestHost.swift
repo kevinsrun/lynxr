@@ -15,7 +15,7 @@ import SwiftUI
 }
 struct ShareActivity: UIViewControllerRepresentable {
   func makeUIViewController(context: Context) -> UIActivityViewController {
-    UIActivityViewController(activityItems: ["https://www.instagram.com/reel/LocalNativeShare/"], applicationActivities: nil)
+    UIActivityViewController(activityItems: ["Watch (https://www.instagram.com/reel/LocalNativeShare/)."], applicationActivities: nil)
   }
   func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }

@@ -4,7 +4,7 @@ export function videoUrl(raw: string): string {
   if (text.length > 4096) throw new Error('Paste a single Instagram or TikTok video link.');
   const matches = text.match(/https:\/\/[^\s<>]+/g) ?? [];
   if (matches.length !== 1) throw new Error('Paste a single Instagram or TikTok video link.');
-  const u = new URL(matches[0]);
+  const u = new URL(matches[0].replace(/[.,!?;:'")\]}]+$/, ''));
   if (u.username || u.password || u.port || u.protocol !== 'https:') throw new Error('Unsupported video link.');
   const host = u.hostname.toLowerCase();
   let m: RegExpMatchArray | null;

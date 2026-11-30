@@ -8,6 +8,9 @@ test('supported URL shapes canonicalize while deceptive and unsupported hosts fa
   assert.equal(videoUrl('Watch https://instagram.com/reel/Ab_12/?igsh=x'), 'https://www.instagram.com/reel/Ab_12/');
   assert.equal(videoUrl('https://vt.tiktok.com/Abc123/'), 'https://vt.tiktok.com/Abc123/');
   assert.equal(videoUrl('https://www.tiktok.com/@creator.name/video/123?x=1'), 'https://www.tiktok.com/@creator.name/video/123');
+  assert.equal(videoUrl('Watch (https://instagram.com/reel/Ab_12/).'), 'https://www.instagram.com/reel/Ab_12/');
+  assert.equal(videoUrl('TikTok: https://www.tiktok.com/@creator.name/video/123,'), 'https://www.tiktok.com/@creator.name/video/123');
+  assert.equal(videoUrl('Watch ([https://instagram.com/reel/Ab_12/)]'), 'https://www.instagram.com/reel/Ab_12/');
   for(const u of ['https://instagram.com.evil.invalid/reel/x/', 'https://evil@instagram.com/reel/x/', 'http://instagram.com/reel/x/', 'https://instagram.com/user/', 'https://instagram.com:443/reel/a/ https://tiktok.com/@x/video/1', 'file:///x']) assert.throws(()=>videoUrl(u));
 });
 

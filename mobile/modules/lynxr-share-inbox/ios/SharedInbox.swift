@@ -9,6 +9,11 @@ struct SharedLink: Codable {
 }
 
 enum SharedInbox {
+  static func shouldInsert(url: String, owner: String?, existingLinks: [SharedLink], fileCount: Int) throws -> Bool {
+    if existingLinks.contains(where: { $0.url == url && $0.owner == owner }) { return false }
+    if fileCount >= 30 { throw NSError(domain: "LynxrInboxFull", code: 4) }
+    return true
+  }
   static var group: String { Bundle.main.object(forInfoDictionaryKey: "LynxrAppGroup") as? String ?? "" }
   static func locked<T>(_ action: (URL) throws -> T) throws -> T {
     guard !group.isEmpty, let root = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else { throw NSError(domain: "LynxrInbox", code: 1) }
@@ -37,11 +42,12 @@ enum SharedInbox {
   static func save(_ url: String) throws {
     try locked { dir in
       let existing = try files(dir)
-      if existing.count >= 30 { throw NSError(domain: "LynxrInboxFull", code: 4) }
       let who = owner(dir)
-      for file in existing {
-        if let d = try? Data(contentsOf: file), let item = try? JSONDecoder().decode(SharedLink.self, from: d), item.url == url && item.owner == who { return }
+      let links = existing.compactMap { file -> SharedLink? in
+        guard let data = try? Data(contentsOf: file) else { return nil }
+        return try? JSONDecoder().decode(SharedLink.self, from: data)
       }
+      guard try shouldInsert(url: url, owner: who, existingLinks: links, fileCount: existing.count) else { return }
       let item = SharedLink(id: UUID().uuidString, url: url, owner: who, createdAt: ISO8601DateFormatter().string(from: Date()))
       try JSONEncoder().encode(item).write(to: dir.appendingPathComponent(item.id + ".json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }

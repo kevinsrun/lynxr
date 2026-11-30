@@ -34,7 +34,7 @@ final class LynxrUITests: XCTestCase {
   func test02SubmitRecoverAndCopy() {
     signIn(); tap("Make a script / Shared links")
     let url = app.textFields["Video URL"]; XCTAssertTrue(url.waitForExistence(timeout: 10))
-    url.tap(); for c in "https://www.instagram.com/reel/LocalUITest/" { url.typeText(String(c)) }
+    url.tap(); for c in "Watch (https://www.instagram.com/reel/LocalUITest/)." { url.typeText(String(c)) }
     // Dismiss keyboard without changing the form.
     app.swipeUp()
     let consent=app.switches["Content rights and AI processing consent"]
