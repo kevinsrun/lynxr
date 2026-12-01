@@ -592,5 +592,140 @@
     "slug": "clarify-a-line-in-a-ugc-brief",
     "target_query": "clarify ugc brief",
     "angle": "A short, specific question format for one unclear point; distinct from vague briefs in general."
+  },
+  {
+    "id": "a067",
+    "theme": "ugc-formats",
+    "priority": 3,
+    "question": "How do you script a 'three ways to use it' UGC video?",
+    "slug": "three-ways-to-use-it-ugc",
+    "target_query": "ways to use product ugc video",
+    "angle": "Showing several uses of one product without it feeling like a list, with an example script. No result claims."
+  },
+  {
+    "id": "a068",
+    "theme": "ugc-formats",
+    "priority": 3,
+    "question": "What is a reaction-style UGC video and when does it suit a brand?",
+    "slug": "reaction-style-ugc-video",
+    "target_query": "reaction style ugc video",
+    "angle": "What the format is, which briefs it fits, and how to keep the reaction honest. Example script required; no faked reactions."
+  },
+  {
+    "id": "a069",
+    "theme": "ugc-formats",
+    "priority": 3,
+    "question": "How do you script a 'what I ordered versus what came' video?",
+    "slug": "what-i-ordered-ugc-video",
+    "target_query": "what i ordered ugc video",
+    "angle": "An honest delivery and first-look format for a brand, with an example script. No faked surprise, no result claims."
+  },
+  {
+    "id": "a070",
+    "theme": "ugc-scripts",
+    "priority": 3,
+    "question": "How do you turn a long product description into a short script?",
+    "slug": "product-description-to-short-script",
+    "target_query": "turn product description into ugc script",
+    "angle": "Choosing the one or two points worth saying and cutting the rest, with an example script. No brand names."
+  },
+  {
+    "id": "a071",
+    "theme": "ugc-hooks",
+    "priority": 3,
+    "question": "How do you write a hook around a small everyday annoyance?",
+    "slug": "hook-around-everyday-annoyance",
+    "target_query": "ugc hook everyday problem",
+    "angle": "Finding a relatable small frustration and opening on it, with an example script. No result claims."
+  },
+  {
+    "id": "a072",
+    "theme": "ugc-hooks",
+    "priority": 3,
+    "question": "How do you write a hook for a product with no obvious problem?",
+    "slug": "hook-for-product-without-a-problem",
+    "target_query": "ugc hook product no problem",
+    "angle": "Hooks built on a moment, a habit or a feeling instead of a pain point, with an example script."
+  },
+  {
+    "id": "a073",
+    "theme": "ugc-hooks",
+    "priority": 3,
+    "question": "Should the first word of a UGC hook be you or I?",
+    "slug": "hook-first-word-you-or-i",
+    "target_query": "ugc hook you or i",
+    "angle": "When a viewer-facing opener or a personal opener fits the brief, with an example script. No claims about platforms."
+  },
+  {
+    "id": "a074",
+    "theme": "ugc-briefs",
+    "priority": 3,
+    "question": "What do you do when a brief has no deadline on it?",
+    "slug": "brief-with-no-deadline",
+    "target_query": "ugc brief no deadline",
+    "angle": "Proposing a date yourself and confirming it in writing before you start. No legal advice."
+  },
+  {
+    "id": "a075",
+    "theme": "ugc-briefs",
+    "priority": 3,
+    "question": "How do you point out a mistake in a brand's brief?",
+    "slug": "point-out-mistake-in-ugc-brief",
+    "target_query": "mistake in ugc brief",
+    "angle": "Raising a wrong detail or a clash in a brief politely before filming, with wording to copy."
+  },
+  {
+    "id": "a076",
+    "theme": "ugc-brand-deals",
+    "priority": 3,
+    "question": "How do you write a UGC pitch in a direct message?",
+    "slug": "ugc-pitch-in-a-direct-message",
+    "target_query": "ugc pitch direct message",
+    "angle": "A short pitch that works in a chat window rather than an email, with wording to copy. No promised outcomes."
+  },
+  {
+    "id": "a077",
+    "theme": "ugc-brand-deals",
+    "priority": 3,
+    "question": "What do you do after a brand says maybe later?",
+    "slug": "brand-says-maybe-later-ugc",
+    "target_query": "brand said maybe later ugc",
+    "angle": "Replying gracefully, noting when to check back, and what to send then. No sweeping claims about brands."
+  },
+  {
+    "id": "a078",
+    "theme": "ugc-filming",
+    "priority": 3,
+    "question": "How do you film a UGC video with two people in it?",
+    "slug": "film-ugc-with-two-people",
+    "target_query": "film ugc with two people",
+    "angle": "Framing, sound and direction when a friend or partner joins the shot. No named gear."
+  },
+  {
+    "id": "a079",
+    "theme": "ugc-filming",
+    "priority": 3,
+    "question": "What should you do with your hands while talking to camera?",
+    "slug": "hands-while-talking-to-camera",
+    "target_query": "what to do with hands ugc",
+    "angle": "Giving your hands a job, often the product, so talking shots look natural. No named gear."
+  },
+  {
+    "id": "a080",
+    "theme": "ugc-filming",
+    "priority": 3,
+    "question": "How do you film a UGC video at night without it looking dark?",
+    "slug": "film-ugc-at-night-indoors",
+    "target_query": "film ugc at night",
+    "angle": "Using lamps and screens you already have to light an evening shoot. No named products."
+  },
+  {
+    "id": "a081",
+    "theme": "ugc-getting-started",
+    "priority": 3,
+    "question": "How do you choose your first products to make samples with?",
+    "slug": "choose-products-for-first-samples",
+    "target_query": "what products to use for ugc samples",
+    "angle": "Picking things you already own that show range and fit the kind of brands you want. No income claims."
   }
 ]
