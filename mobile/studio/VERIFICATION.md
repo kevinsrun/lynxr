@@ -5,6 +5,7 @@ changes, private creator media, paid inference, deployment or Apple enrollment.
 
 | Evidence | Observed result |
 |---|---|
+| Standalone native builds | Debug and Release passed; Release installed/launched with Metro stopped and authenticated local library restored |
 | TypeScript and offline mobile integration | Passed; 25 Node tests, including five shot/timing/identity/trim tests |
 | Native AVFoundation/store suite | Four tests passed: CAS/owner/path/storage pressure, recording/media/manifest recovery, real MP4 composition and cancellation/file-loss boundaries |
 | Actual studio XCUITest | Passed: three explicitly synthetic clips, a retained retake, manual trim/reorder, app termination/relaunch, native export and native playback view |
@@ -17,6 +18,7 @@ changes, private creator media, paid inference, deployment or Apple enrollment.
 
 [Machine-readable independent measurements](export-verification.json),
 [actual edit screen](screenshots/studio-editor.png),
+[standalone Release launch](screenshots/standalone-studio-build.png),
 [finished MP4 and native preview](screenshots/studio-playback.png).
 The UI specimen is eight seconds because only one clip is trimmed; the native
 unit specimen trims all three to two seconds each. These are different exports.
@@ -62,3 +64,5 @@ Exact next device action: use the free-account install instructions in
 [TESTING.md](TESTING.md). Rebranding remains centralized through `app.config.js`,
 `src/branding.ts`, assets and the existing rebrand checklist. Do not merge or
 release this draft based solely on simulator evidence.
+
+Fork CI on the studio implementation passed: [mobile checks](https://github.com/kevinsrun/lynxr/actions/runs/46687061476), [stamp](https://github.com/kevinsrun/lynxr/actions/runs/46687061346), [secret scan](https://github.com/kevinsrun/lynxr/actions/runs/46687060835). The review is a focused stacked [draft PR](https://github.com/kevinsrun/lynxr/pull/1) against the unmerged foundation, not main.
