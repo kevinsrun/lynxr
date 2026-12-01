@@ -6,8 +6,12 @@ existing synthetic **script** but creates actual camera takes. It does not injec
 video fixtures or call an extraction/model provider. Real camera screenshots and
 media must stay private in ignored local output; do not commit them to a public PR.
 
-The test build passed. **Runtime is not yet verified.** Current installation is
-blocked pending the founder's on-device development-profile trust. The current
+The test build passed and the signed app/runner have launched on the physical
+iPhone after the founder completed development-profile trust. **No physical
+acceptance case has passed yet.** The first runs exposed unreliable bulk text
+entry and a non-hittable sign-in button; the harness now checks serial input and
+exercises the app's existing keyboard-submit path. This is not yet evidence of
+an Auth/backend failure. Xcode pauses execution whenever the phone locks. The current
 Personal Team profiles omit App Groups; the installed app is the existing
 paste-only development variant, so this suite cannot establish incoming-share
 acceptance. Do not weaken entitlement validation to install the full variant.

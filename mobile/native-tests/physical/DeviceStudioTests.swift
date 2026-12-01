@@ -45,10 +45,15 @@ final class DeviceStudioTests: XCTestCase {
     if !app.buttons["Account"].waitForExistence(timeout: 3) {
       let email = app.textFields["Email"]
       XCTAssertTrue(email.waitForExistence(timeout: 20)); email.tap()
-      email.typeText("ios-local@example.invalid")
+      for character in "ios-local@example.invalid" { email.typeText(String(character)) }
+      XCTAssertEqual(email.value as? String, "ios-local@example.invalid", "Verify actual entry before assessing Auth")
       let password = app.secureTextFields["Password"]; password.tap()
-      password.typeText("LynxrLocalOnly42!")
-      tap("Sign in"); permissions()
+      for character in "LynxrLocalOnly42!" { password.typeText(String(character)) }
+      XCTAssertEqual((password.value as? String)?.count, 17, "Verify masked password length, never log its contents")
+      let submit = app.buttons["Sign in"].firstMatch
+      print("SIGNIN_BUTTON enabled=\(submit.isEnabled) hittable=\(submit.isHittable) frame=\(submit.frame)")
+      // Exercise the shipping keyboard-submit path; retain the button AX observation separately.
+      password.typeText("\n"); permissions()
     }
     XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 30))
     if app.buttons["Not Now"].waitForExistence(timeout: 1) { tap("Not Now") }

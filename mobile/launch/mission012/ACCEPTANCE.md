@@ -26,8 +26,8 @@ review/build input. No tests were run against production or private creator data
 | Physical device inventory | Initial inventory had **0 physical devices**; later one **iPhone14,7 / iOS 27.2.1** appeared, available over USB and paired. A direct refreshed device query now confirms **Developer Mode enabled**, booted and paired. Initial CoreDevice entries were simulators. | Development app installation is now verified; no camera or external physical playback result exists. |
 | Signing inventory | **1 valid Apple Development identity**. Founder added the free Personal Team/certificate. Official Apple WWDR G3 intermediate was installed and verified against existing trusted roots; no trust override or private-key export. | Development signing only; no paid enrollment or distribution signing. |
 | iPhone-target builds | Full app/extension unsigned Release arm64 compile passed. **Signed paste-only Release build passed** using the existing `LYNXR_PERSONAL_TEAM=1` variant. Profile expires 2026-12-08. | Full incoming sharing is blocked by this Personal Team profile omitting the App Group. |
-| Physical installation | CoreDevice **install succeeded** for temporary bundle `io.lynxr.mobile.dev.mission012`; signature/application ID/debug entitlement match its profile. Initial launch was denied by iOS security/profile trust. | Founder must trust the development profile on the phone; no bypass or physical capture claim. |
-| Physical test-runner compile | **TEST BUILD SUCCEEDED** for the Release `DeviceAcceptance` scheme, including signed runner. New two-case suite uses actual camera, never injected clips, and skips simulators. | Runtime tests have not yet executed; trust/scene readiness requested. |
+| Physical installation/launch | CoreDevice **install succeeded** for temporary bundle `io.lynxr.mobile.dev.mission012`; signature/application ID/debug entitlement match its profile. After founder profile trust, the signed app and runner actually launched on the iPhone. | Installation/launch are verified; no camera or physical playback result yet. |
+| Physical test-runner execution | **TEST BUILD SUCCEEDED** for Release `DeviceAcceptance`. Initial Auth attempts executed but failed before proving sign-in: bulk text entry lost characters; serial-entry assertions passed but the sign-in button was not hittable. The next attempt uses the existing keyboard-submit path. | No acceptance case has passed; these failures do not yet establish an Auth/backend defect. Phone auto-lock pauses Xcode preflight. Actual-camera case has not started. |
 | Mobile checks, rerun this pass | TypeScript and **28/28 Node tests passed**. | Transport/session/store logic includes mocks; no camera or provider assertion. |
 | Database/worker checks, rerun this pass | **17/17 passed**: 12 local Postgres/injected-worker checks and five offline format-adapter checks. | No hosted parity or paid output established. |
 | Actual local HTTP probe, this pass | Password login, own creator-row read, empty cross-account read, both mobile snapshots and probe-session sign-out passed. Exactly two disposable `.invalid` Auth accounts present. | Loopback Auth/RLS checks passed; local Auth health also returns HTTP 200 through the Mac private LAN address. Phone LAN/TLS acceptance remains untested. |
@@ -49,7 +49,8 @@ after completion; existing app media were neither moved nor uninstalled.
 Severity here includes acceptance blockers, not only security defects.
 
 - **Critical — physical acceptance missing.** Developer Mode and development signing are now enabled,
-  and the app is installed. Initial launch is blocked by iOS profile trust. Real camera/mic, live prompter, camera switching, actual interrupted file
+  and the signed app/runner have launched after founder profile trust. Physical
+  sign-in is still under investigation. Real camera/mic, live prompter, camera switching, actual interrupted file
   finalization and external iPhone playback remain unverified. Execute the
   protocol below after founder setup. Do not pass this gate using fixture imports.
 - **High — provider cost is not currently hard-bounded.** One claimed job is not
@@ -138,7 +139,7 @@ Do not expose it through a public tunnel or bypass the origin guard. If a hosted
 project is desired later, founders must approve its identity, schema/RLS review
 and cost separately; this mission performs no hosted deployment.
 
-## Physical acceptance protocol — all rows currently BLOCKED
+## Physical acceptance protocol — install/launch verified; functional rows pending
 
 Use [free-account installation](../INTERNAL_TESTING.md). The connected phone is paired. Founder: enable Developer Mode in Settings →
 Privacy & Security, restart and confirm Turn On, reconnect/unlock, and add the free Apple Account
@@ -221,9 +222,9 @@ not proof of quality or virality. Abort if permission, bounds or isolation fail.
 
 ## Next actions and readiness
 
-1. Developer Mode, free development signing and installation are confirmed.
-   Founder trusts the development profile, opens the app and positions a
-   nonprivate camera test scene. Engineer executes the physical protocol,
+1. Developer Mode, free development signing, profile trust and physical launch
+   are confirmed. Continue the Auth test with the phone unlocked, then execute
+   the camera protocol against a nonprivate scene,
    preserving all originals. **Device acceptance:
    blocked, zero physical passes.**
 2. Maintainer investigates/approves PR #17 workflows through the normal control.
@@ -248,14 +249,19 @@ not proof of quality or virality. Abort if permission, bounds or isolation fail.
   `.build/ios-before-personal-team` and `.build/ios-app-group-attempt`. App/Share
   Extension source remains intact. Current native share acceptance is blocked.
 - `codesign --verify --deep --strict` passed. CoreDevice installation succeeded.
-  iOS launch returned a security/profile-trust denial; the app/profile identities
-  and development entitlements were independently compared and match. Founder
-  trust instructions were supplied; no security bypass was attempted.
+  The initial profile-trust denial was resolved by the founder on the device;
+  the signed app and test runner subsequently launched. No security bypass was attempted.
 - Signed app: `mobile/.build/personal-device/Build/Products/Release-iphoneos/Lynxr.app`.
   Physical test build log: `/tmp/lynxr-012-physical-test-build.log`. The two-case
-  physical suite is build-verified, **not runtime-passed**. It will request the
+  physical suite has executed Auth attempts, **not runtime-passed**. It will request the
   already-authorized camera/mic/local-network permissions and retain potentially
   private camera screenshots only in ignored xcresults.
+- Auth run evidence: ignored `.build/PhysicalAuth01.xcresult` and
+  `.build/PhysicalAuth02.xcresult`. Serial email entry and masked password-length
+  assertions passed in run 02, followed by a button-hittability failure. The
+  `.build/PhysicalAuth03.xcresult` attempt checks the shipping keyboard-submit
+  path. No token injection, synthetic session bypass or production request is
+  used. Keep device IDs, screen recordings and local configuration out of Git.
 - Apple source for intermediate repair: [Apple PKI](https://www.apple.com/certificateauthority/),
   [WWDR guidance](https://developer.apple.com/support/expiration/). Only the
   genuine G3 intermediate was added; no new root trust, custom trust exception,
