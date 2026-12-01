@@ -24,6 +24,7 @@ export default function Home() {
     <Button label="Make a script / Shared links" onPress={() => router.push('/create')} />
     <Button secondary label={loading ? 'Refreshing…' : 'Refresh library'} disabled={loading}
       onPress={() => void refresh()} />
+    <Button secondary label="Creator projects" onPress={() => router.push('/projects')} />
     <ErrorText message={error} />
     {!jobs.length && !error && <Text style={styles.dim}>{data ? 'Your saved scripts will appear here.' : 'Loading your library…'}</Text>}
     {jobs.map((job) => <Pressable key={job.id} accessibilityRole="button"

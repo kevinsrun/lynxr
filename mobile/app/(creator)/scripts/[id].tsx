@@ -1,5 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { randomUUID } from 'expo-crypto';
+import { newProject } from '../../../src/studio/model';
+import { studioService } from '../../../src/studio/service';
 import * as Clipboard from 'expo-clipboard';
 import { Alert, Text, View } from 'react-native';
 import { entries, scriptSections, scriptTitle, statusLabel } from '../../../src/contracts';
@@ -43,6 +46,15 @@ export default function ScriptDetail() {
       </View>
       {!!sections.length && <Button secondary label={copied ? 'Copied' : 'Copy script'} onPress={() => {
         void Clipboard.setStringAsync(sections.map(s=>s.title+'\n'+s.lines.join('\n')).join('\n\n')).then(ok=>{if(ok)setCopied(true);else setActionError('Couldn’t copy this script.');}).catch(()=>setActionError('Couldn’t copy this script.'));
+      }} />}
+      {job.status === 'done' && <Button label="Open Creator Studio" disabled={busy} onPress={() => {
+        setBusy(true); setActionError(null);
+        const api = studioService(session.user.id);
+        void api.list().then(async projects => {
+          const existing = projects.find(p => !p.damaged && p.script.id === job.id);
+          const project = existing ?? await api.save(newProject(session.user.id, job, scriptTitle(job, data), randomUUID, new Date().toISOString()), true);
+          router.push({ pathname: '/studio/[project]', params: { project: project.id } });
+        }).catch(e => setActionError(e.message)).finally(() => setBusy(false));
       }} />}
       {job.mobile === true && job.status === 'done' && <Button secondary label="Report an unsafe or inappropriate script" onPress={()=>Alert.alert('Report script?', 'The support team will review this script. Do not use unsafe output.',[{text:'Cancel',style:'cancel'},{text:'Report',onPress:()=>void mobileApi(client!,session.user.id).report(job.id,'Creator flagged unsafe or inappropriate output').then(()=>Alert.alert('Report received')).catch(e=>setActionError(e.message))}])} />}
       {sections.map(({ title, lines }) => <View key={title} style={styles.card}>

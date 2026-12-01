@@ -1,4 +1,4 @@
-export type Beat = { say?: string; do?: string; show?: string };
+export type Beat = { t?: string; say?: string; do?: string; show?: string };
 export type Adaptation = {
   id: string;
   libraryId?: string;
@@ -12,9 +12,10 @@ export type Adaptation = {
   retryable?: boolean;
   noteKind?: string;
   note?: string;
-  adaptation?: { hook?: string; beats?: Beat[]; cta?: string; caption?: string };
+  adaptation?: { delivery?: 'spoken' | 'silent'; hook?: string; beats?: Beat[]; cta?: string; caption?: string };
   format?: { name?: string };
   source?: {
+    duration?: number;
     title?: string;
     script?: { text?: string; segments?: [number, number, string][] };
     shots?: { t?: number; visual?: string; onscreen_text?: string }[];

@@ -11,7 +11,11 @@
     "ios": {
       "bundleIdentifier": "io.lynxr.mobile",
       "buildNumber": "1",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Record your script clips locally in Creator Studio.",
+        "NSMicrophoneUsageDescription": "Record audio for your local Creator Studio clips."
+      }
     },
     "android": {
       "package": "io.lynxr.mobile"

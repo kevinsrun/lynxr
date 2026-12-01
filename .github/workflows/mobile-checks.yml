@@ -5,7 +5,7 @@ on:
   pull_request:
     paths: ['mobile/**', '.github/workflows/mobile-checks.yml']
   push:
-    branches: ['codex/ios-app-store-launch']
+    branches: ['codex/ios-app-store-launch', 'codex/creator-studio', 'codex/format-to-script']
     paths: ['mobile/**', '.github/workflows/mobile-checks.yml']
 jobs:
   mobile:
