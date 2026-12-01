@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { StudioCamera } from '../../modules/lynxr-studio';
@@ -36,6 +37,7 @@ export function Recorder({
   const [countdown, setCountdown] = useState<number | null>(null);
   const [useCountdown, setUseCountdown] = useState(true);
   const [message, setMessage] = useState('');
+  const { height } = useWindowDimensions();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
   const max = useRef(0);
@@ -102,7 +104,10 @@ export function Recorder({
           }
         }}
       />
-      <View style={{ padding: 16, paddingTop: 56, gap: 8, flex: 1 }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 56, gap: 8, flexGrow: 1 }}
+      >
         <Text style={{ color: color.panel, fontSize: 20, fontWeight: '700' }}>
           {shot.label} · {state}
         </Text>
@@ -115,7 +120,7 @@ export function Recorder({
             backgroundColor: '#14122bcc',
             borderRadius: 16,
             padding: 14,
-            height: '43%',
+            height: Math.min(320, Math.max(160, height * 0.32)),
           }}
         >
           <Text style={{ color: color.edge, marginBottom: 8 }}>
@@ -239,7 +244,7 @@ export function Recorder({
             onPress={() => void Linking.openSettings()}
           />
         )}
-      </View>
+      </ScrollView>
     </View>
   );
 }

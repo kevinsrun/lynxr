@@ -31,7 +31,7 @@ export default function Projects() {
   );
   return (
     <Screen>
-      <Button secondary label="Back to library" onPress={() => router.back()} />
+      <Button secondary label="Back to library" onPress={() => router.replace('/')} />
       <Text style={styles.h1}>Creator projects</Text>
       <Text style={styles.dim}>
         Private on this device. Open a completed script to start. Signing out

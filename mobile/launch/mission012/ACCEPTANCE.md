@@ -1,9 +1,11 @@
 # Mission 012 acceptance report — 2026-12-01
 
-Decision: **physical-device acceptance and real-generation acceptance are blocked**.
-The integrated stack passes the available local checks and now compiles for an
-actual iPhone target. An unsigned compile and synthetic simulator media do not
-establish working physical capture. No application features were added, and no
+Decision: **partial physical acceptance; complete acceptance and real generation
+remain gated**. Physical Auth/cold recovery and the three-beat camera/retake/
+export/in-app-preview cases have passed on the connected iPhone. The source
+script is explicitly synthetic; the camera recordings are genuine local takes,
+not evidence of AI generation or script quality. Two observed navigation/layout
+defects received narrow local fixes. No application features were added, and no
 existing PR head, production system, hosted schema or deployment was changed.
 
 ## Pinned review scope
@@ -23,14 +25,20 @@ review/build input. No tests were run against production or private creator data
 
 | Evidence class | Observed result | Limit |
 |---|---|---|
-| Physical device inventory | Initial inventory had **0 physical devices**; later one **iPhone14,7 / iOS 27.2.1** appeared, available over USB and paired. A direct refreshed device query now confirms **Developer Mode enabled**, booted and paired. Initial CoreDevice entries were simulators. | Development app installation is now verified; no camera or external physical playback result exists. |
+| Physical device inventory | Initial inventory had **0 physical devices**; later one **iPhone14,7 / iOS 27.2.1** appeared, available over USB and paired. Developer Mode, signing, installation and physical execution are verified. | One device/OS only; external Files/Photos playback remains unverified. |
 | Signing inventory | **1 valid Apple Development identity**. Founder added the free Personal Team/certificate. Official Apple WWDR G3 intermediate was installed and verified against existing trusted roots; no trust override or private-key export. | Development signing only; no paid enrollment or distribution signing. |
 | iPhone-target builds | Full app/extension unsigned Release arm64 compile passed. **Signed paste-only Release build passed** using the existing `LYNXR_PERSONAL_TEAM=1` variant. Profile expires 2026-12-08. | Full incoming sharing is blocked by this Personal Team profile omitting the App Group. |
-| Physical installation/launch | CoreDevice **install succeeded** for temporary bundle `io.lynxr.mobile.dev.mission012`; signature/application ID/debug entitlement match its profile. After founder profile trust, the signed app and runner actually launched on the iPhone. | Installation/launch are verified; no camera or physical playback result yet. |
-| Physical test-runner execution | **TEST BUILD SUCCEEDED** for Release `DeviceAcceptance`. Initial Auth attempts executed but failed before proving sign-in: bulk text entry lost characters; serial-entry assertions passed but the sign-in button was not hittable. The next attempt uses the existing keyboard-submit path. | No acceptance case has passed; these failures do not yet establish an Auth/backend defect. Phone auto-lock pauses Xcode preflight. Actual-camera case has not started. |
+| Physical installation/launch | CoreDevice **install succeeded** for temporary bundle `io.lynxr.mobile.dev.mission012`; signature/application ID/debug entitlement match its profile. Founder completed profile trust; the signed app/runner launch without Metro. | Development signing and paste-only variant; not full incoming-share acceptance. |
+| Physical Auth/cold recovery | `PhysicalAuth04.xcresult`: **1/1 passed**, password sign-in through the app and authenticated library restored after terminate/relaunch. Serial test input is checked before submitting. | The first request around local-network permission grant showed a connection error; a later retry passed. Do not silently count the first attempt as success. |
+| Physical camera/retake/export | `PhysicalCamera03.xcresult`: the camera case **passed**. Actual front/rear capture, three beats plus middle-beat retake, font/speed/countdown controls, return to shots, cold reopen, completed export and in-app preview. | The same bundle's account test failed on a separate navigation defect. Long-text scrolling, clear spoken-audio quality and playback outside Lynxr are not established by this case. |
+| Independent camera-file inspection | First physical run retained **4 camera MOVs**, all ready with audio; each fully decodes. Durations **7.43–7.70s**, H.264/AAC, nonzero measured audio energy. Studio-only private backup succeeded before rebuilding. | Test-harness wait is four seconds; measured file duration includes UI overhead. Audio energy/track presence does not establish intelligible speech. No footage is committed. |
+| Physical account isolation | `PhysicalLifecycle01.xcresult`: account case **passed**, A→B→A; B's library/projects are empty, A's project returns. Explicit intended-account assertions are included. | This is idle account switching, not switching while capture/export is active. |
+| Physical edits/background/recovery | `PhysicalEditing03` saved the 0.5–2.5s trim, corrected manual caption and Beat 2→Beat 1→Beat 3 order, then backgrounded real capture. Private manifest contains a ninth ready camera take, 4.5983s, flagged interrupted and not selected. `PhysicalRecovery01`: **PASS**, cold-opened project, verified retained unselected take and saved edits, then completed another export. | The edit/background case itself failed its overly specific expected message: actual UI said "Camera interrupted…reopen recording." Its guard was corrected but the entire case was not rerun against a fresh project. Lock/forced termination and clear speech remain separate checks. |
+| Independent physical export inspection | Private Studio-only backup after account switching contains **8 camera takes** and a completed **22.5333s, 1080×1920 H.264/AAC** MP4. Full decode passed; selected-trim sum is 22.53s (within a video frame). All four earlier camera originals have unchanged SHA-256 hashes. | Desktop decoding and in-app preview do not establish external physical playback, speech quality or semantic clip-order correctness. |
+| Final physical media preservation/export | Final private Studio-only backup: **9 camera takes**, one interrupted and unselected, **2 completed exports**. All **11 earlier backup media files** retain their hashes. Latest MP4 fully decodes: **16.9667s, 1080×1920, 30fps H.264, mono 48kHz AAC**; selected-trim sum 16.9633s, within one frame. | No footage/app-container contents are committed. External physical playback request is pending founder observation; no external-player pass is claimed. |
 | Mobile checks, rerun this pass | TypeScript and **28/28 Node tests passed**. | Transport/session/store logic includes mocks; no camera or provider assertion. |
 | Database/worker checks, rerun this pass | **17/17 passed**: 12 local Postgres/injected-worker checks and five offline format-adapter checks. | No hosted parity or paid output established. |
-| Actual local HTTP probe, this pass | Password login, own creator-row read, empty cross-account read, both mobile snapshots and probe-session sign-out passed. Exactly two disposable `.invalid` Auth accounts present. | Loopback Auth/RLS checks passed; local Auth health also returns HTTP 200 through the Mac private LAN address. Phone LAN/TLS acceptance remains untested. |
+| Actual local HTTP probe, this pass | Password login, own creator-row read, empty cross-account read, both mobile snapshots and probe-session sign-out passed. Exactly two disposable `.invalid` Auth accounts present. Phone Auth/library access through the private LAN also passed. | Local HTTP is explicitly test-only; hosted HTTPS/TLS and production parity are unverified. |
 | Native store/export tests, rerun this pass | **4/4 passed**, `Mission012Native.xcresult`; owner/CAS/path/storage, missing/damaged/interrupted recovery, retake/trim/order/restart/export and cancellation checks. | Input media are existing synthetic colors/tones. No new fixtures created. |
 | Independent inspection of this pass's native MP4 | Full decode; **6.00s, 1080×1920, 30fps, H.264/AAC**. Blue/880Hz → red/440Hz → green/660Hz; caption pixels present. | Decoding is not external iPhone playback. |
 | Earlier simulator UI results, retained and checked | Four foundation Auth/share/session/account tests, one Studio workflow test and one format-to-Studio test: **6/6 passed**. Relevant native sources are unchanged. | Not rerun as physical tests. Format UI used matching PR A native binary plus PR B Metro JS. |
@@ -44,15 +52,44 @@ artifacts. The new iPhone compile is at `mobile/.build/device/Build/Products/Rel
 Original build output was moved under the existing ignored `.build/` directory
 after completion; existing app media were neither moved nor uninstalled.
 
+### Physical run ledger
+
+| Ignored result bundle | Outcome |
+|---|---|
+| `PhysicalAuth01`, `PhysicalAuth02` | Failed test input/button interaction; not evidence of a successful sign-in. |
+| `PhysicalAuth03` | Correct serial input and enabled/hittable button; keyboard submit reached a local-network permission grant, then showed a connection error. |
+| `PhysicalAuth04` | **PASS:** actual password Auth and cold session recovery. |
+| `PhysicalCamera01` | Failed ambiguous permission-button query in the harness, before capture. |
+| `PhysicalCamera02` | Four genuine takes saved; **FAIL:** recorder exit unreachable. |
+| `PhysicalCamera03` | Camera/retake/reopen/export/preview case **PASS** after layout fix; account case **FAIL** on Projects back navigation. Overall run failed. |
+| `PhysicalLifecycle01` | Idle A→B→A isolation case **PASS** after route fix; edit case **FAIL** at harness field clearing before saved edits. Overall run failed. |
+| `PhysicalEditing02` | Numeric edits worked; **FAIL:** the harness selected only a caption word rather than its assumed whole-field selection. No saved edits from this failed attempt. |
+| `PhysicalEditing03` | Saved trim/caption/order, actual background interruption, retained take confirmed privately; **FAIL:** expected a different transient status message. No new export in this run. |
+| `PhysicalRecovery01` | **PASS:** retained interrupted take is unselected; saved order/trim/caption verified after cold launch; a new completed export is required, rather than accepting the earlier MP4. |
+
+These are selected per-case results, not a claim of a single clean four-case
+suite. Public documentation contains only aggregates and reproducible source;
+private camera frames, device identifiers, provisioning output and app containers
+are excluded from Git.
+
 ## Review findings and acceptance gates
 
 Severity here includes acceptance blockers, not only security defects.
 
-- **Critical — physical acceptance missing.** Developer Mode and development signing are now enabled,
-  and the signed app/runner have launched after founder profile trust. Physical
-  sign-in is still under investigation. Real camera/mic, live prompter, camera switching, actual interrupted file
-  finalization and external iPhone playback remain unverified. Execute the
-  protocol below after founder setup. Do not pass this gate using fixture imports.
+- **High — physical acceptance incomplete.** Auth/cold recovery and actual
+  camera/retake/export/in-app-preview cases now pass. Incoming share, long-text
+  prompter movement, clear speech, lock/forced-termination scenarios and external iPhone
+  playback still require their own evidence. Do not pass them using fixture imports.
+- **High, fixed locally — recorder exit unreachable.** `PhysicalCamera02`
+  recorded/saved all four takes but could not reach "Back to shots": the fixed
+  overlay overflowed the viewport. Recorder controls now scroll and the prompter
+  has a bounded height. `PhysicalCamera03` passed the full camera/export case
+  with this fix. Originals were backed up privately before the rebuild.
+- **Medium, fixed locally — project back navigation.** After
+  Studio → Projects, `router.back()` returned to script detail despite the
+  "Back to library" label, blocking the account test. Projects now explicitly
+  replaces the route with `/`; the `PhysicalLifecycle01` account case passed
+  with this correction.
 - **High — provider cost is not currently hard-bounded.** One claimed job is not
   one paid request. `pipeline/process_adaptations.py:122` defaults SDK retries to
   five, and `:3402` permits a second adaptation request for a thin result. The
@@ -74,7 +111,8 @@ Severity here includes acceptance blockers, not only security defects.
   Before claiming generated-script acceptance, preserve a safe quality warning or
   explicitly reject that result in the mobile adapter. This report does not
   modify the shared production behavior. Human review remains necessary.
-- **Medium — physical account/lifecycle coverage gap.** Existing UI tests verify
+- **Medium — active account/lifecycle coverage gap.** Physical idle A→B→A now
+  passes for scripts/projects and retains original files. Existing simulator UI tests verify
   script/inbox A→B→A isolation, while native tests verify project-owner fences.
   Neither proves account switching during real recording/export on a locked or
   interrupted phone. Include it in physical testing; retained old-owner media
@@ -139,7 +177,7 @@ Do not expose it through a public tunnel or bypass the origin guard. If a hosted
 project is desired later, founders must approve its identity, schema/RLS review
 and cost separately; this mission performs no hosted deployment.
 
-## Physical acceptance protocol — install/launch verified; functional rows pending
+## Physical acceptance protocol — partially verified
 
 Use [free-account installation](../INTERNAL_TESTING.md). The connected phone is paired. Founder: enable Developer Mode in Settings →
 Privacy & Security, restart and confirm Turn On, reconnect/unlock, and add the free Apple Account
@@ -150,21 +188,22 @@ Group. Preserve the eventual organization bundle ID. Do not uninstall any app
 containing recoverable footage or change its identity expecting data migration.
 
 Apple documents Personal Team testing with seven-day reprovisioning. Its current
-capability table lists App Groups for free Apple developers, but actual account
-provisioning is unverified. A paste-only fallback does not pass native share
+capability table lists App Groups for free Apple developers; this account's two
+actual provisioning attempts produced profiles without the required group.
+A paste-only fallback does not pass native share
 acceptance. [Account limits](https://developer.apple.com/help/account/basics/about-your-developer-account),
 [capability matrix](https://developer.apple.com/help/account/reference/supported-capabilities-ios).
 
-| Step | Action and required evidence |
-|---|---|
-| 1 — install/Auth | Build/run on the paired iPhone; record app commit/build, OS/model and signed capabilities without publishing device IDs. Sign in, terminate/reopen, sign out, then A→B→A. No A library/project/share item may appear for B. |
-| 2 — native share | Share text/URL from actual Instagram/TikTok, cancel once, share signed out and repeat a duplicate. Reopen Lynxr and confirm account/brand; no automatic submission or duplicate charge. Distinguish host URL formats from the simulator sender. |
-| 3 — permissions/prompter | Open the labelled local Studio demo; deny/recover mic/camera permission. On successful grant, verify live preview, readable moving text while recording, pause/manual scroll/font/speed and countdown cancellation. |
-| 4 — three real clips | Record three separate 3–5s vertical clips with distinguishable spoken numbers and physical movement, including front/rear checks. Listen to each actual mic track. These must be camera takes, not injected files. |
-| 5 — retake/edit | Retake the middle beat; old take/file must remain. Explicitly select desired takes, trim at least one and change order. Add short corrected captions. Reopen and confirm selections/edits. |
-| 6 — interruptions | Background/lock during capture, then terminate during another take. Reopen, inspect every interrupted file/journal. A playable recovery must require explicit selection; missing/damaged media must stay visible without deletion or silent substitution. |
-| 7 — export | Export selected trims/order with audio; cancel one export and retry without losing source/previous files. Open completed MP4 outside Lynxr in Files/another permitted player, verify order, captions, duration, orientation and audible speech to the end. Keep original/export hashes privately. |
-| 8 — account/storage | Switch accounts around recording/export, then return; verify native owner fencing and retained old-owner clips. Rehearse low-space handling without deleting the only copy. Verify controls fit a small screen/large text and basic VoiceOver. |
+| Step | This pass | Remaining action/evidence |
+|---|---|---|
+| 1 — install/Auth | **PASS:** free signing, install, password sign-in, cold recovery and idle A→B→A library/project isolation. | Account switching while capture/export is active; physical share isolation remains blocked. |
+| 2 — native share | **BLOCKED:** this Personal Team profile lacks the group; installed variant is paste-only. | Test full signed extension, real host URLs, cancel, signed-out intake and duplicates after legitimate matching capabilities are available. No automatic submission/charge. |
+| 3 — permissions/prompter | **PARTIAL:** camera/mic grants, front/rear preview, recording overlay and font/speed/countdown-off controls worked. Recorder-exit overflow fixed and retested. | Deny/recover permissions, long-text movement, pause/manual scroll, countdown cancellation and readability need their own physical checks. |
+| 4 — three real clips | **PASS for capture:** three beats plus retake, repeated once after fix; eight genuine camera files retained. First four fully decode with nonzero audio. | Listen to spoken-number/movement takes for intelligibility; track presence alone is insufficient. Recorded test durations are measured, not assumed from UI wait. |
+| 5 — retake/edit | **PASS for bounded workflow:** retake, 0.5–2.5s trim, manual caption correction, reordered beats and cold recovery verified. Originals retained. | Human assessment of spoken-word/caption accuracy and semantic sequence remains necessary. |
+| 6 — interruptions | **PARTIAL:** actual Home/background event stopped recording; ready interrupted file retained and unselected; cold-open recovery/export case passed. | The original end-to-end edit case failed on a status-message expectation. Lock/forced termination and missing/damaged physical files remain unexecuted; native synthetic checks cover only their simulated conditions. |
+| 7 — export | **PARTIAL:** real-camera and edited exports completed; in-app preview and independent full desktop decoding passed. Outputs 22.5333s and 16.9667s match their selected trims within one frame. | Physical cancel/retry and external Files playback, upright picture, audible sound and captions/order to the end. Keep artifacts local; do not upload test footage. |
+| 8 — account/storage | **PARTIAL:** idle A→B→A project fencing passed; earlier physical original hashes unchanged. | Active capture/export switching, real storage pressure, large text and VoiceOver. Do not delete the only recoverable copy to test low space. |
 
 Capture actual observations/pass/fail, errors, source/take selection and private
 artifact locations per row. Do not fabricate evidence for blocked rows or commit
@@ -223,16 +262,17 @@ not proof of quality or virality. Abort if permission, bounds or isolation fail.
 ## Next actions and readiness
 
 1. Developer Mode, free development signing, profile trust and physical launch
-   are confirmed. Continue the Auth test with the phone unlocked, then execute
-   the camera protocol against a nonprivate scene,
-   preserving all originals. **Device acceptance:
-   blocked, zero physical passes.**
+   are confirmed. Auth/cold recovery, camera/retake/export/in-app preview and
+   idle account isolation have passed, as has saved-edit/interrupted-take recovery
+   followed by another export. Finish the remaining physical protocol
+   rows without erasing original recordings. **Device acceptance: partial;
+   incoming share, external playback and unexecuted interruption/UX rows remain gated.**
 2. Maintainer investigates/approves PR #17 workflows through the normal control.
    No inferred approval from fork CI. **Upstream CI: blocked before execution.**
 3. Obtain the permitted source and approved nonproduction origin; review the
    cost fence and thin-result handling, then request the explicit one-job budget
    approval. **Provider acceptance: blocked, zero real provider calls.**
-4. Keep all three drafts unmerged. Local/simulator evidence supports review, not
+4. Keep all three drafts unmerged. Local, simulator and bounded physical evidence support review, not
    full acceptance, production rollout or public release. No new feature work,
    paid Apple enrollment, TestFlight or store submission is needed for this phase.
 
@@ -252,15 +292,18 @@ not proof of quality or virality. Abort if permission, bounds or isolation fail.
   The initial profile-trust denial was resolved by the founder on the device;
   the signed app and test runner subsequently launched. No security bypass was attempted.
 - Signed app: `mobile/.build/personal-device/Build/Products/Release-iphoneos/Lynxr.app`.
-  Physical test build log: `/tmp/lynxr-012-physical-test-build.log`. The two-case
-  physical suite has executed Auth attempts, **not runtime-passed**. It will request the
-  already-authorized camera/mic/local-network permissions and retain potentially
-  private camera screenshots only in ignored xcresults.
+  Physical test build log: `/tmp/lynxr-012-physical-test-build.log`. The physical
+  suite now includes Auth, camera, idle account isolation and edit/background
+  cases. See per-case results above; do not combine selected passing cases into
+  a claim that a failed multi-case run passed. Potentially private screenshots
+  and footage remain only in ignored local artifacts.
 - Auth run evidence: ignored `.build/PhysicalAuth01.xcresult` and
   `.build/PhysicalAuth02.xcresult`. Serial email entry and masked password-length
   assertions passed in run 02, followed by a button-hittability failure. The
-  `.build/PhysicalAuth03.xcresult` attempt checks the shipping keyboard-submit
-  path. No token injection, synthetic session bypass or production request is
+  `.build/PhysicalAuth03.xcresult` reached the permission grant and then a
+  connection error; its button was enabled/hittable. The subsequent
+  `.build/PhysicalAuth04.xcresult` passed through the shipping keyboard-submit
+  path, including cold recovery. No token injection, synthetic session bypass or production request is
   used. Keep device IDs, screen recordings and local configuration out of Git.
 - Apple source for intermediate repair: [Apple PKI](https://www.apple.com/certificateauthority/),
   [WWDR guidance](https://developer.apple.com/support/expiration/). Only the

@@ -6,12 +6,15 @@ existing synthetic **script** but creates actual camera takes. It does not injec
 video fixtures or call an extraction/model provider. Real camera screenshots and
 media must stay private in ignored local output; do not commit them to a public PR.
 
-The test build passed and the signed app/runner have launched on the physical
-iPhone after the founder completed development-profile trust. **No physical
-acceptance case has passed yet.** The first runs exposed unreliable bulk text
-entry and a non-hittable sign-in button; the harness now checks serial input and
-exercises the app's existing keyboard-submit path. This is not yet evidence of
-an Auth/backend failure. Xcode pauses execution whenever the phone locks. The current
+The signed app/runner execute on the physical iPhone after founder profile trust.
+**Physical Auth/cold recovery, camera/retake/export/in-app preview and A→B→A
+account-isolation cases have passed, as has saved-edit/interrupted-take recovery
+with a new export.** First-run local-network permission required
+a sign-in retry. Serial test entry is checked before keyboard submit; ambiguous
+iOS permission elements use a restricted first-match query. Actual device tests
+found and corrected an unreachable recorder exit and incorrect Projects back
+navigation. See the acceptance report for individual outcomes; one passed case
+does not make a mixed-result suite pass. Xcode pauses whenever the phone locks. The current
 Personal Team profiles omit App Groups; the installed app is the existing
 paste-only development variant, so this suite cannot establish incoming-share
 acceptance. Do not weaken entitlement validation to install the full variant.
@@ -40,14 +43,33 @@ The wrapper supplies only local public app configuration, not worker credentials
 After the founder trusts the development profile and confirms a nonprivate scene,
 run `test-without-building` with a fresh result bundle. Run only
 `DeviceAcceptanceTests/DeviceStudioTests/test01PhysicalAuthenticationAndColdRecovery`
-first. The second test will actually record four short takes (three beats plus
+first. The second test will actually record four takes (three beats plus
 one retake), adjust prompter controls, cold-reopen and export. Keep the phone
 unlocked, with front/rear views suitable for a local camera test; permission
 handling is restricted to the requested camera/mic/network prompts. No Apple
 agreements, password prompts or unrelated permissions are automatically accepted.
 
-A passing second test would still require inspection of retained original files,
-export recipe, actual audio and external playback. Manual trim/order, camera
-interruptions, long-text prompter scrolling, real storage pressure and account
-switching during capture remain separate protocol steps. Do not convert build
-success or a pending test into a physical-behavior claim.
+The third case switches A→B→A and checks library/project isolation with retained
+media. The fourth continues from the camera case: trim a clip, add a manual
+caption, reorder, background during real recording, reopen and export again.
+Do not run the fourth case against unrelated local projects or before the camera
+case establishes three selected playable takes. All cases use only the two
+dedicated disposable accounts and the labelled Studio project.
+The fourth case expects the initial Beat 1→Beat 2→Beat 3 ordering and original
+labelled caption. It is a phase of a retained-media acceptance protocol, not an
+idempotent CI test. Do not reset or erase footage to make it rerun. The fifth case
+continues from its saved trim/caption/order and interrupted take, checking cold
+recovery and another export without any additional recording. The actual fourth
+attempt failed an overly specific status-message assertion; its saved media and
+edits were inspected, and the fifth case passed. Its corrected message guard has
+compiled but the entire fourth case has not been rerun from initial conditions.
+
+For a fresh password-Auth claim, start case 01 signed out. If already signed in,
+its helper tests restored-session/cold recovery only; `PhysicalAuth04` did
+actually enter the password and complete sign-in.
+
+Passing UI cases still require inspection of retained originals, export recipes,
+actual audio and external playback. Lock/forced-termination recovery, long-text
+prompter scrolling, real storage pressure and account switching during active
+capture/export remain separate protocol steps. Do not convert build success or
+a pending test into a physical-behavior claim.
