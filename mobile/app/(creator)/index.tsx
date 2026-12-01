@@ -25,6 +25,7 @@ export default function Home() {
     <Button secondary label={loading ? 'Refreshing…' : 'Refresh library'} disabled={loading}
       onPress={() => void refresh()} />
     <Button secondary label="Creator projects" onPress={() => router.push('/projects')} />
+    <Button secondary label="Format Library" onPress={() => router.push('/formats')} />
     <ErrorText message={error} />
     {!jobs.length && !error && <Text style={styles.dim}>{data ? 'Your saved scripts will appear here.' : 'Loading your library…'}</Text>}
     {jobs.map((job) => <Pressable key={job.id} accessibilityRole="button"
