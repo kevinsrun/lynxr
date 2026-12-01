@@ -2,7 +2,8 @@
 const xcode=require('xcode');const fs=require('fs');const path=require('path');
 const file=path.resolve(__dirname,'../ios/Lynxr.xcodeproj/project.pbxproj');
 const p=xcode.project(file);p.parseSync();
-if(!p.pbxTargetByName('LynxrUITests')) {
+const hasTarget=n=>Object.values(p.pbxNativeTargetSection()).some(t=>t&&typeof t==='object'&&String(t.name).replaceAll('"','')===n);
+if(!hasTarget('LynxrUITests')) {
  const t=p.addTarget('LynxrUITests','unit_test_bundle','LynxrUITests','io.lynxr.mobile.uitests');
  t.pbxNativeTarget.productType='"com.apple.product-type.bundle.ui-testing"';
  fs.mkdirSync(path.resolve(__dirname,'../ios/LynxrUITests'),{recursive:true});
@@ -25,7 +26,7 @@ if(!p.pbxTargetByName('LynxrUITests')) {
 
 fs.copyFileSync(path.resolve(__dirname,"../native-tests/LynxrUITests.swift"),path.resolve(__dirname,"../ios/LynxrUITests/LynxrUITests.swift"));
 
-if(!p.pbxTargetByName('ShareTestHost')) {
+if(!hasTarget('ShareTestHost')) {
  const t=p.addTarget('ShareTestHost','application','ShareTestHost','io.lynxr.share-test-host');
  const folder=path.resolve(__dirname,'../ios/ShareTestHost'); fs.mkdirSync(folder,{recursive:true});
  fs.copyFileSync(path.resolve(__dirname,'../native-tests/ShareTestHost.swift'),path.join(folder,'ShareTestHost.swift'));

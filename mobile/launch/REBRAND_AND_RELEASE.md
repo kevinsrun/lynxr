@@ -3,6 +3,11 @@
 Public release and App Store submission are deferred. No enrollment, TestFlight,
 app record, upload or review submission has been performed.
 
+Mission 011 now adds camera/microphone permission descriptions for local Creator
+Studio recording. URL intake still needs neither permission. Re-review privacy,
+local-media retention, camera/audio interruptions and final screenshots before
+any later public release. No raw-footage upload or Photos-library access is added.
+
 ## Rebranding
 
 - Choose display name and cleared trademark. Set `LYNXR_DISPLAY_NAME` through

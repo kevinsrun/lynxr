@@ -1,0 +1,586 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Alert,
+  AppState,
+  Platform,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as Sharing from 'expo-sharing';
+import { useSession } from '../../../src/auth';
+import { editShot, move, selected, trim } from '../../../src/studio/model';
+import type { Project, Shot } from '../../../src/studio/model';
+import { studioService } from '../../../src/studio/service';
+import { Recorder } from '../../../src/studio/Recorder';
+import { Preview } from '../../../src/studio/Preview';
+import { Button, ErrorText, Screen, styles } from '../../../src/ui';
+
+export default function Studio() {
+  const { project: id } = useLocalSearchParams<{ project: string }>();
+  const owner = useSession()!.user.id;
+  const api = useMemo(() => studioService(owner), [owner]);
+  const router = useRouter();
+  const [p, setProject] = useState<Project | null>(null);
+  const [index, setIndex] = useState(0);
+  const [mode, setMode] = useState<'shots' | 'edit' | 'export'>('shots');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  const alive = useRef(true);
+  const [camera, setCamera] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [free, setFree] = useState<number | null>(null);
+  const [draft, setDraft] = useState({
+    spoken: '',
+    visual: '',
+    onScreen: '',
+    target: '',
+    caption: '',
+    captionEnabled: false,
+    start: '0',
+    end: '',
+  });
+  const shot = p?.shots[index];
+  const take = p && shot ? selected(p, shot) : undefined;
+  const load = useCallback(async () => {
+    const data = await api.load(id);
+    if (alive.current) setProject(data);
+  }, [api, id]);
+  useEffect(() => {
+    alive.current = true;
+    void load().catch((e) => setError(e.message));
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') void api.cancel();
+      else void load().catch((e) => setError(e.message));
+    });
+    return () => {
+      alive.current = false;
+      sub.remove();
+      void api.cancel();
+    };
+  }, [api, load]);
+  useEffect(() => {
+    if (!shot) return;
+    setDraft({
+      spoken: shot.spoken ?? '',
+      visual: shot.visual ?? '',
+      onScreen: shot.onScreen ?? '',
+      target: shot.targetSeconds?.toString() ?? '',
+      caption: shot.caption,
+      captionEnabled: shot.captionEnabled,
+      start: shot.trimStart.toString(),
+      end: shot.trimEnd?.toString() ?? take?.duration?.toString() ?? '',
+    });
+  }, [shot, take]);
+  async function perform(run: () => Promise<void>) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      await run();
+    } catch (e) {
+      if (alive.current)
+        setError(
+          e instanceof Error
+            ? e.message
+            : 'Couldn’t complete the studio operation.',
+        );
+    } finally {
+      lock.current = false;
+      if (alive.current) setBusy(false);
+    }
+  }
+  async function save(next: Project) {
+    const saved = await api.save(next);
+    if (alive.current) setProject(saved);
+    return saved;
+  }
+  async function saveDraft() {
+    if (!p || !shot) throw new Error('Project is not open.');
+    const target = draft.target.trim() ? Number(draft.target) : null;
+    if (
+      target !== null &&
+      (!Number.isFinite(target) || target <= 0 || target > 180)
+    )
+      throw new Error(
+        'Target duration must be blank or between 0 and 180 seconds.',
+      );
+    let next = editShot(p, shot.id, {
+      spoken: draft.spoken === '' && shot.spoken === null ? null : draft.spoken,
+      visual: draft.visual === '' && shot.visual === null ? null : draft.visual,
+      onScreen:
+        draft.onScreen === '' && shot.onScreen === null ? null : draft.onScreen,
+      targetSeconds: target,
+      caption: draft.caption,
+      captionEnabled: draft.captionEnabled,
+    });
+    if (take)
+      next = trim(next, shot.id, Number(draft.start), Number(draft.end));
+    return save(next);
+  }
+  async function navigate(delta: number) {
+    await saveDraft();
+    setPreview(null);
+    setIndex(index + delta);
+  }
+  async function openCamera() {
+    await saveDraft();
+    if (!(await api.permissions()))
+      throw new Error(
+        'Camera and microphone permission are needed to record. Enable them in iOS Settings.',
+      );
+    setCamera(true);
+  }
+  if (camera && p && shot)
+    return (
+      <Recorder
+        owner={owner}
+        project={id}
+        shot={shot}
+        close={() => {
+          setCamera(false);
+          void perform(load);
+        }}
+        saved={() => {
+          void perform(load);
+        }}
+        previous={index > 0 ? () => setIndex(index - 1) : undefined}
+        next={
+          index < p.shots.length - 1 ? () => setIndex(index + 1) : undefined
+        }
+      />
+    );
+  return (
+    <Screen>
+      <Button
+        secondary
+        label="Back to projects"
+        disabled={busy}
+        onPress={() => {
+          void perform(async () => {
+            if (p) await saveDraft();
+            router.replace('/projects');
+          });
+        }}
+      />
+      <Text style={styles.h1}>Creator Studio</Text>
+      <Text style={styles.dim}>
+        {p?.script.title || 'Opening local project…'}
+      </Text>
+      <ErrorText message={error} />
+      {p && (
+        <>
+          <Text style={styles.dim}>
+            Saved locally · revision {p.revision} ·{' '}
+            {p.script.intendedDuration === null
+              ? 'Total script duration unknown'
+              : `Intended duration ${p.script.intendedDuration}s (${p.script.durationSource || 'supplied source'})`}
+          </Text>
+          {p.takes.some((t) => t.kind === 'synthetic_fixture') && (
+            <Text accessibilityRole="alert" style={styles.error}>
+              SYNTHETIC MEDIA DEMO · not camera-recording evidence
+            </Text>
+          )}
+          <View style={styles.bar}>
+            {(['shots', 'edit', 'export'] as const).map((m) => (
+              <Button
+                key={m}
+                secondary
+                label={
+                  m === 'shots'
+                    ? 'Shots'
+                    : m === 'edit'
+                      ? 'Edit clips'
+                      : 'Export'
+                }
+                disabled={busy || mode === m}
+                onPress={() =>
+                  void perform(async () => {
+                    await saveDraft();
+                    setMode(m);
+                    setPreview(null);
+                  })
+                }
+              />
+            ))}
+          </View>
+          {mode !== 'export' && shot && (
+            <>
+              <View style={styles.bar}>
+                <Button
+                  secondary
+                  label="Previous beat"
+                  disabled={busy || index === 0}
+                  onPress={() => void perform(() => navigate(-1))}
+                />
+                <Text style={styles.kicker}>
+                  {index + 1} / {p.shots.length}
+                </Text>
+                <Button
+                  secondary
+                  label="Next beat"
+                  disabled={busy || index === p.shots.length - 1}
+                  onPress={() => void perform(() => navigate(1))}
+                />
+              </View>
+              <Text style={styles.h2}>{shot.label}</Text>
+              <Text style={styles.dim}>
+                Script timing:{' '}
+                {shot.startSeconds === null
+                  ? 'unknown; set an editable target below'
+                  : `${shot.startSeconds}–${shot.endSeconds}s`}
+                . Source:{' '}
+                {shot.sourceRefs.join(', ') || 'user-editable blank shot'}.
+              </Text>
+              {mode === 'shots' ? (
+                <>
+                  <Text style={styles.kicker}>Spoken words</Text>
+                  <TextInput
+                    accessibilityLabel="Spoken words"
+                    multiline
+                    style={styles.input}
+                    value={draft.spoken}
+                    onChangeText={(v) => setDraft({ ...draft, spoken: v })}
+                    placeholder="Unknown — enter your words"
+                  />
+                  <Text style={styles.kicker}>
+                    Filming directions — not spoken
+                  </Text>
+                  <TextInput
+                    accessibilityLabel="Filming directions"
+                    multiline
+                    style={styles.input}
+                    value={draft.visual}
+                    onChangeText={(v) => setDraft({ ...draft, visual: v })}
+                    placeholder="Unknown — add a filming direction"
+                  />
+                  <Text style={styles.kicker}>On-screen text</Text>
+                  <TextInput
+                    accessibilityLabel="On-screen text"
+                    multiline
+                    style={styles.input}
+                    value={draft.onScreen}
+                    onChangeText={(v) => setDraft({ ...draft, onScreen: v })}
+                  />
+                  <TextInput
+                    accessibilityLabel="Target seconds"
+                    style={styles.input}
+                    keyboardType="decimal-pad"
+                    value={draft.target}
+                    onChangeText={(v) => setDraft({ ...draft, target: v })}
+                    placeholder="Target seconds (unknown)"
+                  />
+                  <Button
+                    label="Record / retake with prompter"
+                    disabled={busy || Platform.OS !== 'ios'}
+                    onPress={() => void perform(openCamera)}
+                  />
+                  {__DEV__ && process.env.EXPO_PUBLIC_LOCAL_TEST === '1' && (
+                    <Button
+                      secondary
+                      label="Use synthetic test clip"
+                      disabled={busy}
+                      onPress={() =>
+                        void perform(async () => {
+                          await saveDraft();
+                          setProject(
+                            await api.synthetic(
+                              id,
+                              shot.id,
+                              ['red', 'green', 'blue'][index % 3]!,
+                            ),
+                          );
+                        })
+                      }
+                    />
+                  )}
+                </>
+              ) : (
+                <>
+                  <Text style={styles.dim}>
+                    Trim the selected take in seconds. Output is center-cropped
+                    to 9:16. Preview shows the source clip; exported playback
+                    reflects trims and order.
+                  </Text>
+                  <TextInput
+                    accessibilityLabel="Trim start seconds"
+                    style={styles.input}
+                    keyboardType="decimal-pad"
+                    value={draft.start}
+                    onChangeText={(v) => setDraft({ ...draft, start: v })}
+                  />
+                  <TextInput
+                    accessibilityLabel="Trim end seconds"
+                    style={styles.input}
+                    keyboardType="decimal-pad"
+                    value={draft.end}
+                    onChangeText={(v) => setDraft({ ...draft, end: v })}
+                  />
+                  <Text style={styles.kicker}>
+                    Manual whole-shot caption (not speech aligned)
+                  </Text>
+                  <TextInput
+                    accessibilityLabel="Manual caption"
+                    multiline
+                    maxLength={280}
+                    style={styles.input}
+                    value={draft.caption}
+                    onChangeText={(v) => setDraft({ ...draft, caption: v })}
+                  />
+                  <Switch
+                    accessibilityLabel="Include manual caption"
+                    value={draft.captionEnabled}
+                    onValueChange={(v) =>
+                      setDraft({ ...draft, captionEnabled: v })
+                    }
+                  />
+                  <View style={styles.bar}>
+                    <Button
+                      secondary
+                      label="Move clip earlier"
+                      disabled={busy || index === 0}
+                      onPress={() =>
+                        void perform(async () => {
+                          const next = await saveDraft();
+                          await save(move(next, shot.id, -1));
+                          setIndex(index - 1);
+                        })
+                      }
+                    />
+                    <Button
+                      secondary
+                      label="Move clip later"
+                      disabled={busy || index === p.shots.length - 1}
+                      onPress={() =>
+                        void perform(async () => {
+                          const next = await saveDraft();
+                          await save(move(next, shot.id, 1));
+                          setIndex(index + 1);
+                        })
+                      }
+                    />
+                  </View>
+                </>
+              )}
+              <Button
+                secondary
+                label="Save shot edits"
+                disabled={busy}
+                onPress={() =>
+                  void perform(async () => {
+                    await saveDraft();
+                  })
+                }
+              />
+              <Text style={styles.dim}>
+                Save edits before closing the app. Navigation saves this shot.
+                Recording stops after 3 minutes per take.
+              </Text>
+              <Text style={styles.h2}>
+                Takes · {p.takes.filter((t) => t.shotId === shot.id).length}
+              </Text>
+              {p.takes
+                .filter((t) => t.shotId === shot.id)
+                .map((t) => (
+                  <View key={t.id} style={styles.card}>
+                    <Text style={styles.body}>
+                      {t.id === shot.selectedTakeId ? 'Selected' : 'Take'} ·{' '}
+                      {t.state} · {t.duration?.toFixed(2) ?? '?'}s{' '}
+                      {t.interrupted ? '· recovered/interrupted' : ''}
+                    </Text>
+                    <Text style={styles.dim}>
+                      {t.kind} ·{' '}
+                      {t.hasAudio ? 'audio track present' : 'no audio track'} ·{' '}
+                      {t.width}×{t.height}
+                    </Text>
+                    {t.state === 'ready' && (
+                      <>
+                        <Button
+                          secondary
+                          label="Preview take"
+                          disabled={busy}
+                          onPress={() =>
+                            void perform(async () =>
+                              setPreview(await api.uri(id, t.file)),
+                            )
+                          }
+                        />
+                        <Button
+                          secondary
+                          label="Select this take"
+                          disabled={busy || t.id === shot.selectedTakeId}
+                          onPress={() =>
+                            void perform(async () => {
+                              const next = await saveDraft();
+                              await save(
+                                editShot(next, shot.id, {
+                                  selectedTakeId: t.id,
+                                  trimStart: 0,
+                                  trimEnd: t.duration,
+                                }),
+                              );
+                            })
+                          }
+                        />
+                        <Button
+                          secondary
+                          label="Remove take (retain recovery file)"
+                          disabled={busy}
+                          onPress={() =>
+                            Alert.alert(
+                              'Remove this take?',
+                              'It will be archived in this project; the only copy is not erased. You can restore it here.',
+                              [
+                                { text: 'Keep', style: 'cancel' },
+                                {
+                                  text: 'Archive',
+                                  onPress: () =>
+                                    void perform(async () => {
+                                      const next = await saveDraft();
+                                      await save({
+                                        ...editShot(next, shot.id, {
+                                          selectedTakeId:
+                                            t.id === shot.selectedTakeId
+                                              ? null
+                                              : shot.selectedTakeId,
+                                        }),
+                                        takes: next.takes.map((x) =>
+                                          x.id === t.id
+                                            ? { ...x, state: 'archived' }
+                                            : x,
+                                        ),
+                                      });
+                                    }),
+                                },
+                              ],
+                            )
+                          }
+                        />
+                      </>
+                    )}
+                    {t.state === 'archived' && (
+                      <Button
+                        secondary
+                        label="Restore archived take"
+                        disabled={busy}
+                        onPress={() =>
+                          void perform(async () => {
+                            await save({
+                              ...p,
+                              takes: p.takes.map((x) =>
+                                x.id === t.id ? { ...x, state: 'ready' } : x,
+                              ),
+                            });
+                          })
+                        }
+                      />
+                    )}
+                  </View>
+                ))}
+              {preview && (
+                <Preview key={preview} uri={preview} start={shot.trimStart} />
+              )}
+            </>
+          )}
+          {mode === 'export' && (
+            <>
+              <Text style={styles.h2}>Assemble MP4</Text>
+              <Text style={styles.dim}>
+                Each shot needs a playable selected take with audio. Manual
+                captions span each trimmed clip; correct them before exporting.
+                No automatic transcription, alignment or dead-air removal.
+              </Text>
+              {p.shots.map((s, i) => (
+                <Text key={s.id} style={styles.body}>
+                  {i + 1}. {s.label} ·{' '}
+                  {selected(p, s)
+                    ? `${s.trimStart.toFixed(2)}–${(s.trimEnd ?? selected(p, s)!.duration ?? 0).toFixed(2)}s`
+                    : 'take required'}
+                </Text>
+              ))}
+              <Button
+                label={busy ? 'Exporting…' : 'Export playable MP4'}
+                disabled={busy}
+                onPress={() =>
+                  void perform(async () => {
+                    setPreview(null);
+                    const result = await api.export(id);
+                    setProject(result);
+                    const last = result.exports.at(-1)!;
+                    setPreview(await api.uri(id, last.file));
+                  })
+                }
+              />
+              {busy && (
+                <Button
+                  secondary
+                  label="Cancel export"
+                  onPress={() => void api.cancel()}
+                />
+              )}
+              {p.exports.map((e) => (
+                <View key={e.id} style={styles.card}>
+                  <Text style={styles.body}>
+                    Export {e.status} · {e.duration?.toFixed(2) ?? '?'}s ·{' '}
+                    {e.width ?? '?'}×{e.height ?? '?'}
+                  </Text>
+                  {!!e.reason && <Text style={styles.dim}>{e.reason}</Text>}
+                  {e.status === 'done' && (
+                    <>
+                      <Button
+                        secondary
+                        label="Play finished MP4"
+                        disabled={busy}
+                        onPress={() =>
+                          void perform(async () =>
+                            setPreview(await api.uri(id, e.file)),
+                          )
+                        }
+                      />
+                      <Button
+                        secondary
+                        label="Share / save finished MP4"
+                        disabled={busy}
+                        onPress={() =>
+                          void perform(async () => {
+                            if (!(await Sharing.isAvailableAsync()))
+                              throw new Error(
+                                'Sharing is unavailable on this device.',
+                              );
+                            await Sharing.shareAsync(
+                              await api.uri(id, e.file),
+                              { mimeType: 'video/mp4', UTI: 'public.mpeg-4' },
+                            );
+                          })
+                        }
+                      />
+                    </>
+                  )}
+                </View>
+              ))}
+              {preview && <Preview key={preview} uri={preview} />}
+            </>
+          )}
+          <Button
+            secondary
+            label="Check free storage"
+            onPress={() =>
+              void perform(async () => setFree(await api.freeBytes()))
+            }
+          />
+          {free !== null && (
+            <Text style={styles.dim}>
+              {(free / 1024 / 1024).toFixed(0)} MB available. No automatic clip
+              deletion. To free space, remove other device files; uninstalling
+              Lynxr erases its local projects.
+            </Text>
+          )}
+        </>
+      )}
+    </Screen>
+  );
+}

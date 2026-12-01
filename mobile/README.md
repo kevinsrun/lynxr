@@ -1,5 +1,11 @@
 # Lynxr internal iOS MVP
 
+Mission 011 adds [Creator Studio](studio/README.md): local script-to-shot
+projects, a native recording teleprompter, retakes/recovery, manual trim/order/
+captions and AVFoundation MP4 export. See [studio setup and device gates](studio/TESTING.md).
+Camera and microphone are requested only when entering recording. Media stays
+in account-scoped local project storage; no raw footage is uploaded.
+
 Mission 009 continues PR #11's native companion into URL intake, explicit source/
 brand confirmation, a server-owned generation queue, status/retry, script copying,
 and a durable iOS Share Extension inbox. Public submission, paid Apple enrollment

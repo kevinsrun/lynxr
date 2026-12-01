@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AppState, Text } from 'react-native';
 import { shareInbox } from '../modules/lynxr-share-inbox';
+import { setStudioOwner } from './studio/service';
 import { observeSession } from './auth-state';
 import type { AuthState } from './auth-state';
 import { client, storage } from './native-client';
@@ -18,7 +19,7 @@ export function AuthProvider({ children, loading }: { children: ReactNode; loadi
     if (!client) return;
     const auth = client.auth;
     storage.clearIssue();
-    const stop = observeSession(auth, setState, storage.hasIssue);
+    const stop = observeSession(auth, next => { void setStudioOwner(next.session?.user.id ?? null).catch(() => {}); setState(next); }, storage.hasIssue);
     const activate = (state: string | null | undefined) => {
       // Supabase handles refresh failures internally. Never log raw auth errors.
       if (state == null || state === 'active') void auth.startAutoRefresh().catch(() => {});
