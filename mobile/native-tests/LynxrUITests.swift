@@ -8,8 +8,9 @@ final class LynxrUITests: XCTestCase {
   func signIn(address: String = "ios-local@example.invalid") {
     app.launch()
     if button("Account").waitForExistence(timeout: 4) {
-      if app.staticTexts[address].exists { return }
-      tap("Account"); tap("Sign out")
+      tap("Account")
+      if app.staticTexts[address].exists { tap("Back to library"); return }
+      tap("Sign out")
       XCTAssertTrue(button("Sign in").waitForExistence(timeout: 10))
     }
     let email = app.textFields["Email"]
@@ -28,11 +29,11 @@ final class LynxrUITests: XCTestCase {
     signIn()
     app.terminate(); app.launch()
     XCTAssertTrue(button("Account").waitForExistence(timeout: 20))
-    XCTAssertTrue(button("Make a script / Shared links").exists)
+    XCTAssertTrue(button("Make a script").exists)
     let shot = XCTAttachment(screenshot: app.screenshot()); shot.name="Authenticated library"; shot.lifetime = .keepAlways; add(shot)
   }
   func test02SubmitRecoverAndCopy() {
-    signIn(); tap("Make a script / Shared links")
+    signIn(); tap("Make a script")
     let url = app.textFields["Video URL"]; XCTAssertTrue(url.waitForExistence(timeout: 10))
     url.tap(); for c in "Watch (https://www.instagram.com/reel/LocalUITest/)." { url.typeText(String(c)) }
     // Dismiss keyboard without changing the form.
@@ -45,7 +46,7 @@ final class LynxrUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES[c] %@", "Queued|Processing|Completed")).firstMatch.waitForExistence(timeout: 10))
     app.terminate(); app.launch()
     XCTAssertTrue(button("Account").waitForExistence(timeout: 15))
-    let row=app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "Local pipeline integration test")).firstMatch
+    let row=app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "Script walkthrough")).firstMatch
     // Manual refresh avoids assuming the background polling interval.
     for _ in 0..<5 where !row.exists { tap("Refresh library"); Thread.sleep(forTimeInterval: 2) }
     XCTAssertTrue(row.waitForExistence(timeout: 10)); row.tap()
@@ -69,19 +70,21 @@ final class LynxrUITests: XCTestCase {
     XCTAssertTrue(host.staticTexts.matching(NSPredicate(format:"label BEGINSWITH %@","Link saved.")).firstMatch.waitForExistence(timeout: 10))
     let shot=XCTAttachment(screenshot:host.screenshot()); shot.name="Native Share Extension saved URL"; shot.lifetime = .keepAlways; add(shot)
     host.buttons["Done"].firstMatch.tap()
-    host.terminate(); app.launch(); tap("Make a script / Shared links")
+    host.terminate(); app.launch(); tap("Make a script")
     XCTAssertTrue(button("Use shared link").waitForExistence(timeout: 10))
   }
   func test04SignOutAndAccountIsolation() {
     signIn()
-    XCTAssertTrue(app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "Local pipeline integration test")).firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "Script walkthrough")).firstMatch.waitForExistence(timeout: 10))
     tap("Account"); tap("Sign out")
     XCTAssertTrue(button("Sign in").waitForExistence(timeout: 10))
     signIn(address: "ios-local-b@example.invalid")
+    tap("Account")
     XCTAssertTrue(app.staticTexts["ios-local-b@example.invalid"].waitForExistence(timeout: 10))
+    tap("Back to library")
     XCTAssertTrue(app.staticTexts["Your saved scripts will appear here."].waitForExistence(timeout: 10))
-    XCTAssertFalse(app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "Local pipeline integration test")).firstMatch.exists)
-    tap("Make a script / Shared links")
+    XCTAssertFalse(app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "Script walkthrough")).firstMatch.exists)
+    tap("Make a script")
     let formExists = app.textFields["Video URL"].waitForExistence(timeout: 10)
     if !formExists { print(app.debugDescription) }
     XCTAssertTrue(formExists)

@@ -6,7 +6,7 @@ import { useSession } from '../../src/auth';
 import { mobileApi, submissionOutbox } from '../../src/jobs';
 import { client, storage } from '../../src/native-client';
 import { brand } from '../../src/branding';
-import { Button, ErrorText, Screen, styles } from '../../src/ui';
+import { Back, Button, ErrorText, Screen, styles } from '../../src/ui';
 export default function Settings() {
   const session=useSession()!;
   const router=useRouter();
@@ -28,13 +28,12 @@ export default function Settings() {
     } catch(e) {setError((e as Error).message);} finally {setBusy(false);}
   }
   return <Screen>
-    <Button secondary label="Back to library" onPress={()=>router.back()}/>
+    <Back onPress={()=>router.replace('/')}/>
     <Text accessibilityRole="header" style={styles.h1}>Account</Text>
     <Text style={styles.body}>{session.user.email}</Text>
     <ErrorText message={error}/>
     <Button secondary label="Privacy policy" onPress={()=>void Linking.openURL(brand.privacy)}/>
     <Button secondary label="Contact support" onPress={()=>void Linking.openURL(brand.support)}/>
-    <Text style={styles.dim}>The initial mobile MVP is free. It has no in-app purchase or upgrade flow.</Text>
     <Button label="Sign out" disabled={busy} onPress={()=>void signOut()}/>
     <Text style={styles.h2}>Delete account</Text>
     <Text style={styles.body}>Request permanent deletion of your entire Lynxr account and associated personal data, including your web account. Fulfillment is manual, within 30 days; we’ll confirm completion by email. This is a deletion request, not immediate deletion. New mobile generation is disabled once requested.</Text>

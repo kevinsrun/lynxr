@@ -167,21 +167,25 @@ export function Recorder({
         <View style={{ flex: 1 }} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Button
+            compact
             secondary
             label={playing ? 'Pause prompter' : 'Play prompter'}
             onPress={() => setPlaying(!playing)}
           />
           <Button
+            compact
             secondary
             label={`Speed ${speed}`}
             onPress={() => setSpeed(speed >= 60 ? 12 : speed + 12)}
           />
           <Button
+            compact
             secondary
             label={`Text ${font}`}
             onPress={() => setFont(font >= 39 ? 21 : font + 6)}
           />
           <Button
+            compact
             secondary
             label={useCountdown ? 'Countdown on' : 'Countdown off'}
             disabled={busy}
@@ -215,6 +219,7 @@ export function Recorder({
         />
         {!busy && (
           <Button
+            compact
             secondary
             label={facing === 'front' ? 'Use rear camera' : 'Use front camera'}
             onPress={() => setFacing(facing === 'front' ? 'back' : 'front')}
@@ -223,12 +228,14 @@ export function Recorder({
         {!busy && (
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button
+              compact
               secondary
               label="Previous beat"
               disabled={!previous}
               onPress={() => previous?.()}
             />
             <Button
+              compact
               secondary
               label="Next beat"
               disabled={!next}
@@ -236,9 +243,10 @@ export function Recorder({
             />
           </View>
         )}
-        {!busy && <Button secondary label="Back to shots" onPress={close} />}
+        {!busy && <Button compact secondary label="Back to shots" onPress={close} />}
         {state === 'error' && (
           <Button
+            compact
             secondary
             label="Open permission settings"
             onPress={() => void Linking.openSettings()}

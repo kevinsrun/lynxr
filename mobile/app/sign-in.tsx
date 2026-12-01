@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Keyboard, Text, TextInput, View } from 'react-native';
 import { client, storage } from '../src/native-client';
-import { Button, color, ErrorText, Screen, styles } from '../src/ui';
+import { Button, color, ErrorText, Screen, styles, Wordmark } from '../src/ui';
 
 export default function SignIn() {
   const [email, setEmail] = useState('');
@@ -35,10 +35,13 @@ export default function SignIn() {
   }
 
   return <Screen>
-    <Text style={styles.kicker}>Lynxr</Text>
-    <Text accessibilityRole="header" style={styles.h1}>Sign in</Text>
-    <Text style={styles.body}>Use the email and password for your existing Lynxr account.</Text>
-    <View style={styles.card}>
+    <Wordmark />
+    <View style={{ paddingTop: 56, paddingBottom: 18, gap: 16 }}>
+      <Text style={styles.kicker}>Your creator workspace</Text>
+      <Text accessibilityRole="header" style={[styles.h1, { fontSize: 45, lineHeight: 49, letterSpacing: -2 }]}>From idea to{ '\n' }your next take.</Text>
+      <Text style={[styles.dim, { maxWidth: 270 }]}>Your scripts, your shots, your studio. Pick up where you left off.</Text>
+    </View>
+    <View style={[styles.card, { padding: 0, borderWidth: 0, backgroundColor: 'transparent', gap: 12 }]}>
       <Text style={styles.kicker}>Email</Text>
       <TextInput accessibilityLabel="Email" style={styles.input} value={email} onChangeText={setEmail}
         placeholder="you@example.com" placeholderTextColor={color.dim} autoCapitalize="none"
@@ -48,8 +51,8 @@ export default function SignIn() {
         secureTextEntry autoCapitalize="none" autoComplete="current-password" editable={!busy}
         returnKeyType="go" onSubmitEditing={submit} />
       <ErrorText message={error} />
-      <Button label={busy ? 'Signing in…' : 'Sign in'} disabled={busy || !email.trim() || !password} onPress={submit} />
+      <View style={{ paddingTop: 12 }}><Button label={busy ? 'Signing in…' : 'Sign in'} disabled={busy || !email.trim() || !password} onPress={submit} /></View>
     </View>
-    <Text style={styles.dim}>This internal MVP uses existing email/password test accounts. Ask the team for an approved test account.</Text>
+    <Text style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>Sign in with your Lynxr account.</Text>
   </Screen>;
 }

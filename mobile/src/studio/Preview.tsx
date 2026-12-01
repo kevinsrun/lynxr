@@ -12,7 +12,7 @@ export function Preview({ uri, start = 0 }: { uri: string; start?: number }) {
   }, [player, start]);
   return (
     <VideoView
-      accessibilityLabel="Local clip preview"
+      accessibilityLabel="Video preview"
       player={player}
       style={{ width: '100%', height: 340 }}
       nativeControls

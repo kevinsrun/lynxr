@@ -17,7 +17,7 @@ final class StudioUITests: XCTestCase {
     XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 20))
     if app.buttons["Not Now"].waitForExistence(timeout: 2) { app.buttons["Not Now"].tap() }
     tap("Refresh library")
-    let row=app.buttons.matching(NSPredicate(format:"label CONTAINS %@","Synthetic Studio Demo")).firstMatch
+    let row=app.buttons["script-11000000-0000-4000-8000-000000000011"].firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 15)); row.tap(); tap("Open Creator Studio")
     XCTAssertTrue(app.staticTexts["Creator Studio"].waitForExistence(timeout: 15))
     tap("Use synthetic test clip"); Thread.sleep(forTimeInterval: 2)
@@ -33,13 +33,13 @@ final class StudioUITests: XCTestCase {
     end.typeText(XCUIKeyboardKey.delete.rawValue + "2.5"); app.swipeUp(); tap("Save shot edits")
     tap("Move clip earlier")
     app.terminate(); app.launch(); tap("Creator projects")
-    let project=app.buttons["Synthetic Studio Demo — not AI generation"].firstMatch
+    let project=app.buttons["project-11000000-0000-4000-8000-000000000011"].firstMatch
     let found=project.waitForExistence(timeout: 15); if !found { print(app.debugDescription) }; XCTAssertTrue(found); project.tap()
     tap("Export"); tap("Export playable MP4")
     XCTAssertTrue(app.buttons["Play finished MP4"].firstMatch.waitForExistence(timeout: 120))
     let shot=XCTAttachment(screenshot:app.screenshot()); shot.name="Actual studio synthetic MP4 export"; shot.lifetime = .keepAlways; add(shot)
     tap("Play finished MP4")
-    XCTAssertTrue(app.otherElements["Local clip preview"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.otherElements["Video preview"].firstMatch.waitForExistence(timeout: 10))
     app.swipeUp()
     let preview=XCTAttachment(screenshot:app.screenshot()); preview.name="Studio finished MP4 and native playback"; preview.lifetime = .keepAlways; add(preview)
   }

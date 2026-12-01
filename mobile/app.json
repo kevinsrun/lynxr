@@ -2,6 +2,7 @@
   "expo": {
     "name": "Lynxr",
     "slug": "lynxr-mobile",
+    "icon": "./assets/icon.png",
     "scheme": "lynxr-mobile",
     "platforms": [
       "ios",
@@ -13,8 +14,8 @@
       "buildNumber": "1",
       "supportsTablet": false,
       "infoPlist": {
-        "NSCameraUsageDescription": "Record your script clips locally in Creator Studio.",
-        "NSMicrophoneUsageDescription": "Record audio for your local Creator Studio clips."
+        "NSCameraUsageDescription": "Use your camera to record clips in Creator Studio.",
+        "NSMicrophoneUsageDescription": "Record sound with your video clips."
       }
     },
     "android": {

@@ -13,7 +13,7 @@ import type { Brand, Snapshot } from '../../src/jobs';
 import { useSession } from '../../src/auth';
 import { newProject } from '../../src/studio/model';
 import { studioService } from '../../src/studio/service';
-import { Button, ErrorText, Screen, styles } from '../../src/ui';
+import { Back, Button, ErrorText, Screen, styles } from '../../src/ui';
 export default function FormatLibrary() {
   const owner = useSession()!.user.id;
   const router = useRouter();
@@ -75,6 +75,11 @@ export default function FormatLibrary() {
       setBusy(false);
     }
   }
+  if (!local) return <Screen>
+    <Back onPress={() => router.replace('/')} />
+    <Text style={styles.h1}>Format library</Text>
+    <Text style={styles.dim}>No formats are available yet. Your scripts and recording projects are ready in your library.</Text>
+  </Screen>;
   return (
     <Screen>
       <Button secondary label="Back to library" onPress={() => router.back()} />

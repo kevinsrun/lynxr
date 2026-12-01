@@ -4,13 +4,14 @@ import { randomUUID } from 'expo-crypto';
 import { newProject } from '../../../src/studio/model';
 import { studioService } from '../../../src/studio/service';
 import * as Clipboard from 'expo-clipboard';
-import { Alert, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { entries, scriptSections, scriptTitle, statusLabel } from '../../../src/contracts';
 import { useSession } from '../../../src/auth';
 import { mobileApi, jobMessage } from '../../../src/jobs';
 import { client } from '../../../src/native-client';
 import { useLibrary } from '../../../src/library';
-import { Button, ErrorText, Screen, styles } from '../../../src/ui';
+import { scriptDisplay } from '../../../src/script-display';
+import { Back, Button, ErrorText, Screen, styles } from '../../../src/ui';
 
 export default function ScriptDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,14 +25,15 @@ export default function ScriptDetail() {
   const sections = job ? scriptSections(job) : [];
   return <Screen>
     <View style={styles.bar}>
-      <Button secondary label="Back to library" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
-      <Button secondary label={loading ? 'Refreshing…' : 'Refresh'} disabled={loading} onPress={() => void refresh()} />
+      <Back onPress={() => router.replace('/')} />
+      <Button secondary compact label={loading ? 'Refreshing…' : 'Refresh'} disabled={loading} onPress={() => void refresh()} />
     </View>
-    <Text accessibilityRole="header" style={styles.h1}>{job ? scriptTitle(job, data) : 'Script'}</Text>
+    <Text accessibilityRole="header" style={styles.h1}>{job ? scriptDisplay(job, scriptTitle(job, data)).title : 'Script'}</Text>
+    {job && scriptDisplay(job, scriptTitle(job, data)).example && <View style={styles.pill}><Text style={styles.pillText}>Example script · not AI-generated</Text></View>}
     <ErrorText message={error || actionError} />
     {!job && !error && <Text style={styles.dim}>{data ? 'This script isn’t in your library.' : 'Loading script…'}</Text>}
     {job && <>
-      <View style={styles.card} accessibilityLiveRegion="polite">
+      {(job.status !== 'done' || sections.length === 0) && <View style={styles.card} accessibilityLiveRegion="polite">
         <Text style={styles.kicker}>{statusLabel(job)}</Text>
         {job.status === 'queued' && <Text style={styles.body}>Waiting for the worker. Check your library later.</Text>}
         {job.status === 'running' && <Text style={styles.body}>Your script is being prepared.</Text>}
@@ -43,7 +45,7 @@ export default function ScriptDetail() {
           void mobileApi(client!,session.user.id).retry(job.id).then(refresh).catch(e=>setActionError(e.message)).finally(()=>setBusy(false));
         }} />}
         {job.status === 'done' && sections.length === 0 && <Text style={styles.dim}>There is no script text available for this video.</Text>}
-      </View>
+      </View>}
       {!!sections.length && <Button secondary label={copied ? 'Copied' : 'Copy script'} onPress={() => {
         void Clipboard.setStringAsync(sections.map(s=>s.title+'\n'+s.lines.join('\n')).join('\n\n')).then(ok=>{if(ok)setCopied(true);else setActionError('Couldn’t copy this script.');}).catch(()=>setActionError('Couldn’t copy this script.'));
       }} />}
@@ -56,11 +58,11 @@ export default function ScriptDetail() {
           router.push({ pathname: '/studio/[project]', params: { project: project.id } });
         }).catch(e => setActionError(e.message)).finally(() => setBusy(false));
       }} />}
-      {job.mobile === true && job.status === 'done' && <Button secondary label="Report an unsafe or inappropriate script" onPress={()=>Alert.alert('Report script?', 'The support team will review this script. Do not use unsafe output.',[{text:'Cancel',style:'cancel'},{text:'Report',onPress:()=>void mobileApi(client!,session.user.id).report(job.id,'Creator flagged unsafe or inappropriate output').then(()=>Alert.alert('Report received')).catch(e=>setActionError(e.message))}])} />}
       {sections.map(({ title, lines }) => <View key={title} style={styles.card}>
         <Text accessibilityRole="header" style={styles.h2}>{title}</Text>
         {lines.map((line, index) => <Text key={index} selectable style={styles.body}>{line}</Text>)}
       </View>)}
+      {job.mobile === true && job.status === 'done' && <Pressable accessibilityRole="button" accessibilityLabel="Report an unsafe or inappropriate script" style={{ minHeight: 44, justifyContent: 'center' }} onPress={()=>Alert.alert('Report script?', 'The support team will review this script. Do not use unsafe output.',[{text:'Cancel',style:'cancel'},{text:'Report',onPress:()=>void mobileApi(client!,session.user.id).report(job.id,'Creator flagged unsafe or inappropriate output').then(()=>Alert.alert('Report received')).catch(e=>setActionError(e.message))}])}><Text style={styles.dim}>Report this script</Text></Pressable>}
     </>}
   </Screen>;
 }

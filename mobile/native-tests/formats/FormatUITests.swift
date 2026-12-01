@@ -22,13 +22,13 @@ final class FormatUITests: XCTestCase {
     tap("Refresh library");tap("Format Library")
     XCTAssertTrue(app.staticTexts["Format Library"].waitForExistence(timeout: 15))
     tap("Inspect Question → demonstration → invitation")
-    tap("Studio Test Brand")
+    tap("Example brand")
     let consent=app.switches["Acknowledge synthetic format demo"]
     for _ in 0..<8 where !consent.isHittable { app.swipeUp() }
     XCTAssertTrue(consent.exists);consent.tap()
     tap("Create labelled brand-script demo")
     XCTAssertTrue(app.staticTexts["Creator Studio"].waitForExistence(timeout: 15))
-    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format:"label BEGINSWITH %@","FORMAT DEMO · Studio Test Brand")).firstMatch.exists)
+    XCTAssertTrue(app.staticTexts["Example script · not AI-generated"].exists)
     let shot=XCTAttachment(screenshot:app.screenshot());shot.name="Format demo provenance into native studio";shot.lifetime = .keepAlways;add(shot)
     let spoken=app.textViews["Spoken words"].firstMatch
     XCTAssertTrue(spoken.waitForExistence(timeout: 10));XCTAssertEqual(spoken.value as? String,"Could this fit your routine?")

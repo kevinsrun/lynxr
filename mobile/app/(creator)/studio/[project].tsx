@@ -3,6 +3,7 @@ import {
   Alert,
   AppState,
   Platform,
+  Pressable,
   Switch,
   Text,
   TextInput,
@@ -16,7 +17,8 @@ import type { Project, Shot } from '../../../src/studio/model';
 import { studioService } from '../../../src/studio/service';
 import { Recorder } from '../../../src/studio/Recorder';
 import { Preview } from '../../../src/studio/Preview';
-import { Button, ErrorText, Screen, styles } from '../../../src/ui';
+import { scriptDisplay } from '../../../src/script-display';
+import { Back, Button, color, ErrorText, Screen, styles } from '../../../src/ui';
 
 export default function Studio() {
   const { project: id } = useLocalSearchParams<{ project: string }>();
@@ -156,48 +158,44 @@ export default function Studio() {
     );
   return (
     <Screen>
-      <Button
-        secondary
+      <Back
         label="Back to projects"
         disabled={busy}
         onPress={() => {
+          if (busy) return;
           void perform(async () => {
             if (p) await saveDraft();
             router.replace('/projects');
           });
         }}
       />
-      <Text style={styles.h1}>Creator Studio</Text>
-      <Text style={styles.dim}>
-        {p?.script.title || 'Opening local project…'}
-      </Text>
+      <Text style={styles.kicker}>Creator Studio</Text>
+      <Text style={styles.h1}>{p ? scriptDisplay(p.script.snapshot, p.script.title).title : 'Opening your project…'}</Text>
       <ErrorText message={error} />
       {p && (
         <>
           <Text style={styles.dim}>
-            Saved locally · revision {p.revision} ·{' '}
+            {p.shots.length} shots ·{' '}
             {p.script.intendedDuration === null
-              ? 'Total script duration unknown'
-              : `Intended duration ${p.script.intendedDuration}s (${p.script.durationSource || 'supplied source'})`}
+              ? 'Untimed script'
+              : `${p.script.intendedDuration}s script`}
+            {' · '}On this iPhone
           </Text>
+          {scriptDisplay(p.script.snapshot, p.script.title).example && <View style={styles.pill}><Text style={styles.pillText}>Example script · not AI-generated</Text></View>}
           {p.takes.some((t) => t.kind === 'synthetic_fixture') && (
             <Text accessibilityRole="alert" style={styles.error}>
-              SYNTHETIC MEDIA DEMO · not camera-recording evidence
+              Example media · not recorded with your camera
             </Text>
           )}
-          <View style={styles.bar}>
+          <View style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, backgroundColor: color.softInk }}>
             {(['shots', 'edit', 'export'] as const).map((m) => (
-              <Button
+              <Pressable
                 key={m}
-                secondary
-                label={
-                  m === 'shots'
-                    ? 'Shots'
-                    : m === 'edit'
-                      ? 'Edit clips'
-                      : 'Export'
-                }
+                accessibilityRole="button"
+                accessibilityLabel={m === 'shots' ? 'Shots' : m === 'edit' ? 'Edit clips' : 'Export'}
+                accessibilityState={{ selected: mode === m, disabled: busy }}
                 disabled={busy || mode === m}
+                style={{ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: mode === m ? color.panel : 'transparent' }}
                 onPress={() =>
                   void perform(async () => {
                     await saveDraft();
@@ -205,39 +203,41 @@ export default function Studio() {
                     setPreview(null);
                   })
                 }
-              />
+              ><Text style={{ fontSize: 14, fontWeight: '600', color: mode === m ? color.ink : color.dim }}>{m === 'shots' ? 'shots' : m === 'edit' ? 'edit clips' : 'export'}</Text></Pressable>
             ))}
           </View>
           {mode !== 'export' && shot && (
             <>
               <View style={styles.bar}>
-                <Button
-                  secondary
-                  label="Previous beat"
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Previous beat"
+                  accessibilityState={{ disabled: busy || index === 0 }}
                   disabled={busy || index === 0}
                   onPress={() => void perform(() => navigate(-1))}
-                />
+                  style={{ minWidth: 44, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: color.panel, opacity: index === 0 ? 0.3 : 1 }}
+                ><Text style={{ color: color.ink, fontSize: 26 }}>‹</Text></Pressable>
                 <Text style={styles.kicker}>
-                  {index + 1} / {p.shots.length}
+                  Shot {index + 1} of {p.shots.length}
                 </Text>
-                <Button
-                  secondary
-                  label="Next beat"
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Next beat"
+                  accessibilityState={{ disabled: busy || index === p.shots.length - 1 }}
                   disabled={busy || index === p.shots.length - 1}
                   onPress={() => void perform(() => navigate(1))}
-                />
+                  style={{ minWidth: 44, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: color.panel, opacity: index === p.shots.length - 1 ? 0.3 : 1 }}
+                ><Text style={{ color: color.ink, fontSize: 26 }}>›</Text></Pressable>
               </View>
               <Text style={styles.h2}>{shot.label}</Text>
               <Text style={styles.dim}>
-                Script timing:{' '}
+                Script timing ·{' '}
                 {shot.startSeconds === null
-                  ? 'unknown; set an editable target below'
+                  ? 'No timing supplied'
                   : `${shot.startSeconds}–${shot.endSeconds}s`}
-                . Source:{' '}
-                {shot.sourceRefs.join(', ') || 'user-editable blank shot'}.
               </Text>
               {mode === 'shots' ? (
-                <>
+                <View style={styles.card}>
                   <Text style={styles.kicker}>Spoken words</Text>
                   <TextInput
                     accessibilityLabel="Spoken words"
@@ -245,18 +245,16 @@ export default function Studio() {
                     style={styles.input}
                     value={draft.spoken}
                     onChangeText={(v) => setDraft({ ...draft, spoken: v })}
-                    placeholder="Unknown — enter your words"
+                    placeholder="Add your spoken words"
                   />
-                  <Text style={styles.kicker}>
-                    Filming directions — not spoken
-                  </Text>
+                  <Text style={styles.kicker}>Filming notes</Text>
                   <TextInput
                     accessibilityLabel="Filming directions"
                     multiline
                     style={styles.input}
                     value={draft.visual}
                     onChangeText={(v) => setDraft({ ...draft, visual: v })}
-                    placeholder="Unknown — add a filming direction"
+                    placeholder="What should happen in this shot?"
                   />
                   <Text style={styles.kicker}>On-screen text</Text>
                   <TextInput
@@ -272,10 +270,11 @@ export default function Studio() {
                     keyboardType="decimal-pad"
                     value={draft.target}
                     onChangeText={(v) => setDraft({ ...draft, target: v })}
-                    placeholder="Target seconds (unknown)"
+                    placeholder="Target length in seconds (optional)"
                   />
                   <Button
-                    label="Record / retake with prompter"
+                    label="Record with prompter"
+                    testID="record-shot"
                     disabled={busy || Platform.OS !== 'ios'}
                     onPress={() => void perform(openCamera)}
                   />
@@ -298,9 +297,9 @@ export default function Studio() {
                       }
                     />
                   )}
-                </>
+                </View>
               ) : (
-                <>
+                <View style={styles.card}>
                   <Text style={styles.dim}>
                     Trim the selected take in seconds. Output is center-cropped
                     to 9:16. Preview shows the source clip; exported playback
@@ -364,7 +363,7 @@ export default function Studio() {
                       }
                     />
                   </View>
-                </>
+                </View>
               )}
               <Button
                 secondary
@@ -377,8 +376,7 @@ export default function Studio() {
                 }
               />
               <Text style={styles.dim}>
-                Save edits before closing the app. Navigation saves this shot.
-                Recording stops after 3 minutes per take.
+                Save your changes before closing. Each take can be up to 3 minutes.
               </Text>
               <Text style={styles.h2}>
                 Takes · {p.takes.filter((t) => t.shotId === shot.id).length}
@@ -393,9 +391,8 @@ export default function Studio() {
                       {t.interrupted ? '· recovered/interrupted' : ''}
                     </Text>
                     <Text style={styles.dim}>
-                      {t.kind} ·{' '}
-                      {t.hasAudio ? 'audio track present' : 'no audio track'} ·{' '}
-                      {t.width}×{t.height}
+                      {t.kind === 'synthetic_fixture' ? 'Example media' : 'Recorded video'} ·{' '}
+                      {t.hasAudio ? 'With sound' : 'No sound'}
                     </Text>
                     {t.state === 'ready' && (
                       <>
@@ -428,7 +425,7 @@ export default function Studio() {
                         />
                         <Button
                           secondary
-                          label="Remove take (retain recovery file)"
+                          label="Archive take"
                           disabled={busy}
                           onPress={() =>
                             Alert.alert(
@@ -576,7 +573,7 @@ export default function Studio() {
             <Text style={styles.dim}>
               {(free / 1024 / 1024).toFixed(0)} MB available. No automatic clip
               deletion. To free space, remove other device files; uninstalling
-              Lynxr erases its local projects.
+              Lynxr erases the projects saved on this iPhone. Save finished videos first.
             </Text>
           )}
         </>
