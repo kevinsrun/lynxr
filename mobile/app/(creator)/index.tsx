@@ -58,6 +58,7 @@ export default function Home() {
       </Pressable>
     </View>
     <ErrorText message={error} />
+    {data?.mobileUnavailable === true && <Text accessibilityLiveRegion="polite" style={styles.dim}>Your saved library is available. Generation and additional scripts couldn’t refresh; try refreshing again.</Text>}
     {!jobs.length && !error && <View style={[styles.card, { paddingVertical: 32, gap: 8 }]}>
       <Text style={styles.h2}>{data ? 'Your next idea starts here.' : 'Opening your library…'}</Text>
       <Text style={styles.dim}>{data ? 'Your saved scripts will appear here.' : 'Just a moment.'}</Text>
@@ -76,6 +77,6 @@ export default function Home() {
         <Text style={{ color: color.dim, fontSize: 22 }}>›</Text>
       </Pressable>;
     })}
-    {__DEV__ && process.env.EXPO_PUBLIC_LOCAL_TEST === '1' && <Button secondary label="Format Library" onPress={() => router.push('/formats')} />}
+    <Button secondary label="Format Library" onPress={() => router.push('/formats')} />
   </Screen>;
 }

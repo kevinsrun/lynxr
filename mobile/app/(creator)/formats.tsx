@@ -9,7 +9,8 @@ import {
   type FormatDefinition,
 } from '../../formats/contract';
 import { useLibrary } from '../../src/library';
-import type { Brand, Snapshot } from '../../src/jobs';
+import { ownedBrands, type Snapshot } from '../../src/jobs';
+import { brandDisplay } from '../../src/script-display';
 import { useSession } from '../../src/auth';
 import { newProject } from '../../src/studio/model';
 import { studioService } from '../../src/studio/service';
@@ -22,13 +23,11 @@ export default function FormatLibrary() {
   const [chosen, setChosen] = useState<FormatDefinition | null>(null);
   const [brandId, setBrand] = useState('');
   const [consent, setConsent] = useState(false);
+  const [evidence, setEvidence] = useState(false);
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const brands = [
-    ...(Array.isArray(data?.brands) ? (data.brands as Brand[]) : []),
-    ...((data?.mobile as Snapshot | undefined)?.brands ?? []),
-  ];
+  const brands = ownedBrands(data?.brands, data?.mobile as Snapshot | undefined);
   const brand = brands.find((b) => b.id === brandId);
   const local = __DEV__ && process.env.EXPO_PUBLIC_LOCAL_TEST === '1';
   async function generate() {
@@ -75,30 +74,25 @@ export default function FormatLibrary() {
       setBusy(false);
     }
   }
-  if (!local) return <Screen>
-    <Back onPress={() => router.replace('/')} />
-    <Text style={styles.h1}>Format library</Text>
-    <Text style={styles.dim}>No formats are available yet. Your scripts and recording projects are ready in your library.</Text>
-  </Screen>;
   return (
     <Screen>
-      <Button secondary label="Back to library" onPress={() => router.back()} />
+      <Back onPress={() => router.replace('/')} />
       <Text style={styles.h1}>Format Library</Text>
       <ErrorText message={error} />
-      <Text style={styles.dim}>{ranking.reason}</Text>
+      <Text style={styles.dim}>Explore a structure for your next script. These authored designs have no measured performance ranking.</Text>
       {!chosen ? (
         formats.map((f) => (
           <View key={f.id} style={styles.card}>
             <Text style={styles.h2}>{f.name}</Text>
             <Text style={styles.dim}>
-              Synthetic design · internal prototype only · no performance
-              evidence
+              Authored structure · exploratory
             </Text>
             <Button
               label={`Inspect ${f.name}`}
               onPress={() => {
                 setChosen(f);
                 setConsent(false);
+                setEvidence(false);
               }}
             />
           </View>
@@ -130,9 +124,11 @@ export default function FormatLibrary() {
           <Text style={styles.body}>
             CTA: {chosen.cta.description}. Audience/niche: unknown.
           </Text>
-          <View style={styles.card}>
+          <Button secondary compact label="Evidence and permissions" onPress={() => setEvidence(!evidence)} />
+          {evidence && <View style={styles.card}>
             <Text style={styles.kicker}>Evidence and permissions</Text>
             <Text style={styles.body}>{chosen.provenance.reference}</Text>
+            <Text style={styles.dim}>{ranking.reason}</Text>
             <Text style={styles.dim}>
               {chosen.provenance.taxonomy} ·{' '}
               {chosen.provenance.taxonomyReference}
@@ -146,24 +142,23 @@ export default function FormatLibrary() {
               No cleared research videos are included. No commercial-reuse
               approval is claimed.
             </Text>
-          </View>
+          </View>}
           <Text style={styles.h2}>Intended brand</Text>
           {brands.map((b) => (
             <Button
               secondary
               key={b.id}
-              label={`${b.id === brandId ? '✓ ' : ''}${b.name}`}
+              label={`${b.id === brandId ? '✓ ' : ''}${brandDisplay(b)}`}
               disabled={busy}
               onPress={() => setBrand(b.id)}
             />
           ))}
           {!brands.length && (
             <Text style={styles.dim}>
-              Create a brand through the existing Make a script flow first. No
-              creator document is modified by this format demo.
+              Add your brand in Make a script first.
             </Text>
           )}
-          <Text style={styles.dim}>
+          {local && <><Text style={styles.dim}>
             This produces an explicitly synthetic editable script fixture, then
             opens it in Creator Studio. It uses no model, allowance or backend
             write. Brand descriptions are not verified evidence; the fixture
@@ -182,10 +177,10 @@ export default function FormatLibrary() {
             disabled={busy || !local || !consent || !brand?.description}
             onPress={() => void generate()}
           />
+          </>}
           {!local && (
             <Text style={styles.dim}>
-              Demo generation is restricted to the labelled local Debug
-              environment. Real generation needs approved staging integration.
+              Format-based generation isn’t connected yet. You can record and edit a saved script in Creator Studio.
             </Text>
           )}
         </>

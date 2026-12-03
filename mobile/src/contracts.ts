@@ -90,13 +90,14 @@ export function scriptSections(job: Adaptation): { title: string; lines: string[
   if (job.brandId || (job.adaptation && !job.source)) {
     if (!job.adaptation) return [];
     const { hook, beats, cta, caption } = job.adaptation;
+    const silent = job.adaptation.delivery === 'silent';
     return [
-      { title: 'Hook', lines: hook ? [hook] : [] },
+      { title: silent ? 'Opening card' : 'Hook', lines: hook ? [hook] : [] },
       ...(Array.isArray(beats) ? beats.filter(Boolean).map((beat, index) => ({
-        title: `Beat ${index + 1}`,
+        title: `Beat ${index + 1}${beat.t ? ` · ${beat.t}` : ''}`,
         lines: [beat.say, beat.do && `Do: ${beat.do}`, beat.show && `On screen: ${beat.show}`].filter(Boolean) as string[],
       })) : []),
-      { title: 'Call to action', lines: cta ? [cta] : [] },
+      { title: silent ? 'Final card' : 'Call to action', lines: cta ? [cta] : [] },
       { title: 'Caption', lines: caption ? [caption] : [] },
     ].filter(({ lines }) => lines.length);
   }

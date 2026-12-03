@@ -1,5 +1,11 @@
 # Lynxr internal iOS MVP
 
+Mission 013: [desktop/native parity audit and fixes](launch/mission013/PARITY.md),
+[current build/test evidence](launch/mission013/VERIFICATION.md). Existing web
+scripts remain available when the optional mobile contract cannot refresh;
+stale capabilities never enable generation. App information identifies the build
+without restoring persistent development banners.
+
 Mission 011 adds [Creator Studio](studio/README.md): local script-to-shot
 projects, a native recording teleprompter, retakes/recovery, manual trim/order/
 captions and AVFoundation MP4 export. See [studio setup and device gates](studio/TESTING.md).

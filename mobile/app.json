@@ -11,7 +11,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "io.lynxr.mobile",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "supportsTablet": false,
       "infoPlist": {
         "NSCameraUsageDescription": "Use your camera to record clips in Creator Studio.",
@@ -26,6 +26,6 @@
       "expo-secure-store",
       "./plugins/with-share-inbox"
     ],
-    "version": "1.0.0"
+    "version": "1.0.1"
   }
 }
