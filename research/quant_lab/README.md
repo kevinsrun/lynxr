@@ -1,5 +1,11 @@
 # Lynxr Quant Lab
 
+Mission 013 adds the [real-evidence audit and creator-contrast review](mission013.md).
+Run `python3 -m research.quant_lab.format_signals --help` for the read-only,
+frozen-split analysis. It leaves reserved payloads sealed and outputs **NOT
+EVALUABLE** for future prediction; it does not connect the research catalog to
+production generation or imply commercial media rights.
+
 Independent, loopback-only research catalog. Python 3.11+, standard library, SQLite and browser JavaScript. No Supabase, production-service imports, model calls, account signup or paid services. Data lives outside Git. This is an internal sample-evaluation proof of concept. It reuses the pure `pipeline.hook_views.MIN_OTHERS` constant without calling that module's production readers.
 
 ## Source and rights decision
