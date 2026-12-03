@@ -1,0 +1,275 @@
+{
+  "question_id": "a070",
+  "slug": "product-description-to-short-script",
+  "theme": "ugc-scripts",
+  "title": "How do you turn a long product description into a short script?",
+  "description": "How to turn a long product description into a short UGC script: sort the features, keep the one or two you can film, and turn them into moments.",
+  "short_answer": "Pick the one or two points in the description you can show on camera in your own life, and turn each into a moment, not a sentence. Sort every feature into show, say or skip, keep only what a viewer would notice in your video, and let the product page carry the rest.",
+  "sections": [
+    {
+      "heading": "Why can you not just shorten the product description?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A product description is written to be read and compared, while a script is heard once, so shortening the words still leaves you with a list.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The description has to answer every buyer's question, so it lists materials, sizes, care instructions and features side by side. A viewer of a [short-form video](/glossary/#short-form-video) is not shopping yet. They need one reason to care, shown in a situation they recognise. If you trim the description line by line, you keep its shape: feature, feature, feature. A [script](/glossary/#script) needs a different shape, with a [hook](/glossary/#hook), a few beats and a close, which [the parts of a UGC video script](/short-form-script-structure/) lays out piece by piece.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you sort what is in the description?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Copy every feature onto its own line, then mark each one show, say or skip, because that turns a wall of text into decisions.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Show means the camera can prove it in a few seconds. Say means it matters but has no picture, so it gets one short line. Skip means it belongs on the product page, not in your video. Before you mark anything, check the brief: anything the brand has asked you to include is not yours to skip, and [how to turn a brand brief into a script](/blog/brief-to-script/#placing-required-lines) covers where those lines can sit.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Line from the description",
+            "Mark",
+            "Why"
+          ],
+          "table_rows": [
+            [
+              "Double-walled steel keeps food warm",
+              "Show",
+              "Steam rising when you open it at lunch is visible"
+            ],
+            [
+              "Leak-proof screw lid",
+              "Show",
+              "Tipping it upside down over your bag takes a second"
+            ],
+            [
+              "Wide mouth for easy cleaning",
+              "Say",
+              "True and useful, but a cleaning shot slows the video"
+            ],
+            [
+              "Available in a range of colours",
+              "Skip",
+              "The viewer can see the colours on the page"
+            ],
+            [
+              "Made with food-safe materials",
+              "Skip",
+              "Leave safety claims to the product page and the brief"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you choose the one or two points to keep?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Keep the show points that solve a problem you really had, because you can talk about those without sounding like you are reading.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Ask which feature you noticed first when you used it, since that is the one with a real story behind it.",
+            "Ask which feature a viewer could not guess from a photo, because that is what the video adds.",
+            "If two features solve the same problem, keep the one that looks clearer on camera.",
+            "If you are torn between three, ask the brand which one it would rather lead with, then build around that one.",
+            "Write the kept points as moments: not keeps food warm, but opening it at my desk and seeing steam."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the brand has handed you its own short list of key points rather than a long description, the job is slightly different, and [fitting the brand's key points into a short script](/blog/fit-key-points-into-ugc-script/) deals with it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does the finished short script look like?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "It follows one ordinary moment in your day and lets the two kept features turn up inside it, with the say point as a single line.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for an insulated steel food flask with a screw lid",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "I used to eat cold leftovers at my desk and pretend I liked them.",
+              "do": "Push a plastic tub of cold pasta away across a desk, then pull a steel flask into frame."
+            },
+            {
+              "part": "setup",
+              "say": "So this morning the soup went in this instead, straight off the hob.",
+              "do": "Pour soup from a pan into the flask on a kitchen counter and screw the lid on."
+            },
+            {
+              "part": "beat 1",
+              "say": "Then it went in the bag on its side, next to my laptop, which is the bit I was nervous about.",
+              "do": "Hold the closed flask upside down over an open bag for a moment, then lay it in on its side."
+            },
+            {
+              "part": "beat 2",
+              "say": "Lunch. Lid off.",
+              "do": "Close-up at a desk: unscrew the lid and hold still on the steam coming off the soup."
+            },
+            {
+              "part": "turn",
+              "say": "The wide top means I can just eat out of it, and rinse it after.",
+              "do": "Dip a spoon straight into the flask and take a mouthful."
+            },
+            {
+              "part": "close",
+              "say": "This is the one I use. It is linked if your lunch is also cold by noon.",
+              "do": "Screw the lid back on, set it on the desk and point at the link on screen."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Notice what is missing: colours, materials, sizes, care instructions. The viewer who wants those will find them on the page, and the video stays about the moment.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you rewrite the brand's wording so it sounds like you?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Say what you saw or did instead of what the product is, because a description names qualities and a creator describes moments.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Swap adjectives for actions: leak-proof becomes I held it upside down over my laptop bag.",
+            "Swap the brand's we for your I, so the line sounds like your experience.",
+            "Cut words you would never say out loud, then read the line to yourself to check it.",
+            "Keep any exact wording the brief requires, and place it where it fits a moment."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Reading the draft out loud catches lines that still sound like the product page, and [reading a UGC script aloud to check it](/blog/read-ugc-script-aloud/) shows what to listen for. If you need more help finding your own phrasing, [writing a UGC script in your own voice](/blog/ugc-script-in-your-own-voice/) goes further.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What if the brand wants more features in the video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Show the brand your short version with a note on what you left out and why, so it can decide with the trade-off in front of it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A line like this works when you send the script: I kept the video to the warm lunch and the lid, because each extra feature adds a beat and the video gets longer. If you would like the wide mouth or the colours in too, I can add them, or put them in a second video. That keeps the decision with the brand, which is where it belongs. If the brand still wants everything, treat it like any brief that asks for a lot in one video and agree with them which beat to drop.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-02",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "I used to eat cold leftovers at my desk and pretend I liked them."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 5
+    }
+  }
+}

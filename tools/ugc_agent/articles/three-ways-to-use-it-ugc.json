@@ -1,0 +1,262 @@
+{
+  "question_id": "a067",
+  "slug": "three-ways-to-use-it-ugc",
+  "theme": "ugc-formats",
+  "title": "How do you script a 'three ways to use it' UGC video?",
+  "description": "How to script a three ways to use it UGC video for a product: pick uses that build, link them with one thread, and end on the use that matters most.",
+  "short_answer": "A three ways to use it video shows one product in three real situations that build on each other, tied together by one thread from your own day. Order the uses from expected to surprising, give each one a single clear action on camera, and end on the use you would miss most.",
+  "sections": [
+    {
+      "heading": "What makes a three ways to use it video different from a list?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A list shows three uses side by side, while this format links them so each use gives the viewer a reason to keep watching.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Three disconnected clips with a number on screen ask the viewer to care about the product three separate times. A thread asks once. The thread can be a single day, one room, one problem that keeps coming back, or one person you keep helping. Each use is then a [beat](/glossary/#beat) in a small story rather than an item on a shelf. It is the same idea as a [format](/glossary/#format) in general: the shape carries the video, and the product fills it. [What a UGC video format is](/what-is-a-video-format/#parts-of-a-format) breaks that shape into parts you can reuse.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you choose which three uses to show?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Choose one use the viewer expects, one they might not have thought of, and one that is clearly yours, because that order keeps raising the stakes.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Start by writing down every way you have actually used the product, then cut anything you have not done yourself. Only film uses you have tried, because the camera shows hesitation, and the viewer is trusting that you really live with this thing. If the brief lists uses the brand wants shown, those come first in your planning, and the guide to [turning a brand brief into a script](/blog/brief-to-script/#placing-required-lines) shows where required points can sit.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Slot",
+            "What it does",
+            "Test before you keep it"
+          ],
+          "table_rows": [
+            [
+              "First use",
+              "Confirms what the product is for, so nobody is confused",
+              "Would a viewer guess this use from the packaging?"
+            ],
+            [
+              "Second use",
+              "Shows it working somewhere new",
+              "Does it need a different room, time or person?"
+            ],
+            [
+              "Third use",
+              "Shows why you in particular keep it",
+              "Could only someone with your day have filmed it?"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you link the uses so it does not feel like a list?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Link each use with a short line about why the next situation came up, so the viewer follows your reason, not a counter.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Use time: then by the evening, it was doing something else.",
+            "Use a person: then my flatmate borrowed it, and I did not get it back for a week.",
+            "Use a problem: the same mess turned up again, this time in the hallway.",
+            "Use a place: I moved it from the bedroom to the car, and it stayed there.",
+            "Avoid saying number two or next use, because it turns the video back into a list."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The link line goes on the cut between uses. If you have no picture for it, put the line over the first frame of the next use instead, the way [a line with no picture](/blog/two-column-script/#line-with-no-picture) is handled in a two-column script.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a full three ways to use it script look like?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "It opens on the gap between what you bought it for and how you use it, then moves through three uses linked by your week.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a soft-sided fabric storage basket with handles",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "I bought this basket for laundry. It has not held laundry once.",
+              "do": "Hold the empty basket up to the camera in a hallway, then tip it to show the inside."
+            },
+            {
+              "part": "setup",
+              "say": "It folds flat, so the plan was to keep it under the bed between washes.",
+              "do": "Fold the basket flat in one movement and slide it halfway under the bed."
+            },
+            {
+              "part": "beat 1",
+              "say": "Monday it came out for the shoes by the door.",
+              "do": "Drop three pairs of shoes into the basket by the front door and push it against the wall with your foot."
+            },
+            {
+              "part": "beat 2",
+              "say": "By Wednesday it was in the living room, because the blankets had nowhere to go.",
+              "do": "Carry the basket by its handles to the sofa and fold two blankets into it."
+            },
+            {
+              "part": "beat 3",
+              "say": "And now it lives in the car, holding everything that used to roll around the boot.",
+              "do": "Open the boot, place the basket in, and drop in a folded shopping bag and a water bottle."
+            },
+            {
+              "part": "turn",
+              "say": "The laundry still goes in a bag. I am fine with that.",
+              "do": "Cut to a pile of laundry in a plain bag on the floor, then back to the basket in the boot."
+            },
+            {
+              "part": "close",
+              "say": "This is the one I have. It is linked, if you also have stuff with no home.",
+              "do": "Close the boot and point at the link on screen."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where do the hook and the close fit in this format?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "The hook names the surprise of using the product more than one way, and the close points to the use you would miss first.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Opening on all three uses at once gives away the reason to stay. A [hook](/glossary/#hook) built on a small contradiction, like bought it for one thing and used it for everything else, opens a question that only the full video answers. The hook shapes in [the guide to writing a UGC hook](/how-to-write-a-hook/) work here too. The close should match the strongest use rather than summing up all three, because one clear picture is easier to remember. The [call to action](/glossary/#call-to-action) then follows from it in one line.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What goes wrong with this format, and how do you fix it?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Watch for three problems: uses that look the same, a script that runs long, and lines that promise more than you showed.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "If two uses happen in the same spot, move one, because a new background tells the viewer something changed.",
+            "If the script feels long, cut words from the link lines first, since the actions carry the video.",
+            "If a use needs explaining, swap it for one that is obvious on camera.",
+            "Say what you did and noticed, never what the product will do for the viewer, so the video stays honest.",
+            "If the brand wants more than three uses, ask whether it would rather have a second video, so each one stays clear."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the product fits a single routine better than several situations, the format in [scripting a routine video around one product](/blog/ugc-routine-video-one-product/) may suit it more.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-02",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "I bought this basket for laundry. It has not held laundry once."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 4,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

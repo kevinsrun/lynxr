@@ -22,7 +22,7 @@
      Instagram players on an agency brief's "the original". Briefs now play the self-hosted clip in the
      same native <video> as a creator's own scripts (owner: "native to lynxr"), so nothing on this page
      frames anything and default-src 'none' refuses every frame again. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' https://api.allorigins.win https://api.codetabs.com https://www.tiktok.com https://www.youtube.com https://esakjfogplfszievvabi.supabase.co https://script.google.com https://script.googleusercontent.com; img-src 'self' https://esakjfogplfszievvabi.supabase.co https://cdn.lynxr.io https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokcdn-eu.com; media-src 'self' blob: https://esakjfogplfszievvabi.supabase.co https://cdn.lynxr.io; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' https://api.allorigins.win https://api.codetabs.com https://www.tiktok.com https://www.youtube.com https://esakjfogplfszievvabi.supabase.co https://script.google.com https://script.googleusercontent.com; img-src 'self' https://esakjfogplfszievvabi.supabase.co https://cdn.lynxr.io https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokcdn-eu.com; media-src 'self' blob: https://esakjfogplfszievvabi.supabase.co https://cdn.lynxr.io; form-action 'none'; base-uri 'none'; object-src 'none'">
 <!-- maximum-scale=1 SUPPRESSES iOS SAFARI'S FOCUS-ZOOM, and it is here in
      exchange for the find bar's type size: the search and sort controls came
      off the 16px floor on 2026-08-19 (owner's call) so they sit proportionally
@@ -60,28 +60,30 @@
      enterApp() in creator.js rewrites this meta to resizes-content when the
      app takes the page. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=overlays-content">
-<title>lynxr — the UGC creator tool</title>
+<title>lynxr | makes you viral</title>
 <meta name="description" content="lynxr is the UGC creator tool. Paste any TikTok or Instagram video and get a script for your next brand video: it reads the format underneath — hook, beats, turn, close — and rewrites it for the brand you make content for. Free to start: 3 scripts a week, no card.">
-<meta property="og:title" content="lynxr — the UGC creator tool">
+<meta property="og:title" content="lynxr | makes you viral">
 <meta property="og:description" content="Paste a link. Get a script for your next UGC video, written for the brand you make it for.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="lynxr">
 <meta property="og:url" content="https://lynxr.io/">
-<meta property="og:image" content="https://lynxr.io/og-v3.png">
+<meta property="og:image" content="https://lynxr.io/og-v5.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="lynxr — the UGC creator tool">
+<meta name="twitter:title" content="lynxr | makes you viral">
 <meta name="twitter:description" content="Paste a link. Get a script for your next UGC video, written for the brand you make it for.">
-<meta name="twitter:image" content="https://lynxr.io/og-v3.png">
+<meta name="twitter:image" content="https://lynxr.io/og-v5.png">
 <link rel="canonical" href="https://lynxr.io/">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261114i">
-<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261114i">
-<link rel="shortcut icon" href="/favicon.ico?v=20261114i">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261114i">
-<link rel="stylesheet" href="/app.css?v=20261114i">
-<script src="/theme.js?v=20261114i"></script>
-<script src="/backdrop.js?v=20261114i" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261129x">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261129x">
+<link rel="shortcut icon" href="/favicon.ico?v=20261129x">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261129x">
+<link rel="manifest" href="/site.webmanifest?v=20261129x">
+<script src="/lynxr-guy.js?v=20261129x" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261129x">
+<script src="/theme.js?v=20261129x"></script>
+<script src="/backdrop.js?v=20261129x" defer></script>
 <!-- BEGIN SHARED ENTITY JSON-LD -->
 <script type="application/ld+json">
 {
@@ -103,8 +105,8 @@
       "logo": {
         "@type": "ImageObject",
         "@id": "https://lynxr.io/#logo",
-        "url": "https://lynxr.io/lynxr-logo.png",
-        "contentUrl": "https://lynxr.io/lynxr-logo.png",
+        "url": "https://lynxr.io/lynxr-logo-v3.png",
+        "contentUrl": "https://lynxr.io/lynxr-logo-v3.png",
         "width": 512,
         "height": 512,
         "caption": "lynxr"
@@ -232,9 +234,9 @@
           "name": "free",
           "price": "0",
           "priceCurrency": "USD",
-          "availability": "https://schema.org/InStock",
+          "availability": "https://schema.org/LimitedAvailability",
           "url": "https://lynxr.io/pricing/",
-          "description": "Free to start: every account gets 3 scripts a week, no card required. Sign-up is open."
+          "description": "Free to start: every account gets 3 scripts a week, no card required. New accounts open in batches from the waitlist."
         },
         {
           "@type": "Offer",
@@ -283,7 +285,7 @@
   "about": { "@id": "https://lynxr.io/#lynxr" },
   "primaryImageOfPage": {
     "@type": "ImageObject",
-    "url": "https://lynxr.io/og-v3.png",
+    "url": "https://lynxr.io/og-v5.png",
     "width": 1200,
     "height": 630
   }
@@ -297,11 +299,12 @@
      scroll `.pane`'s own comment in app.css records. `body.home` is the flag
      the new CSS state machine and creator.js both key on instead. -->
 <body class="lp home">
-<svg class="lx-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="lx-glass" x1="10" y1="0" x2="110" y2="118" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb38a"/><stop offset=".48" stop-color="#ff7eb8"/><stop offset="1" stop-color="#7b61ff"/></linearGradient><linearGradient id="lx-shade" x1="0" y1="14" x2="0" y2="108" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a1478" stop-opacity=".32"/></linearGradient><filter id="lx-soft" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="3"/></filter><mask id="lx-idle" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(-45 60 62)"/><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(45 60 62)"/><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(135 60 62)"/><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(-135 60 62)"/></mask></defs></svg>
 
 <header class="lp-bar">
   <div class="lp-in lp-bar-in">
-    <a class="wordmark" href="/"><svg class="mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg><span>lynxr</span></a>
+    <!-- the corner guy is always awake on the landing (owner, 2026-11-25: "have it start shapeshifting ... and the blinking
+         automatically"): .is-active keeps lynxr-guy.js morphing and blinking him; under reduced motion he holds one still blob. -->
+    <a class="wordmark lx-guy lx-guy--black is-active" href="/"><svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></a>
     <!-- THE LANDING'S BAR IS THE WORDMARK AND "SIGN IN" (owner, 2026-11-13: "The top nav bar is pretty much gone ...
          There is no need for an FAQ or How It Works tab at the top"; plan ~/.claude/plans/landing-video-first.md).
          How it works, faq and pricing live in the footer. "sign in" is top right (Jakob) and a text link, not the ink
@@ -318,8 +321,10 @@
   <!-- THE FIRST SCREEN IS THE LAUNCH VIDEO, AT THE FULL SIZE OF THE SCREEN (owner, 2026-11-13: "I want the new landing page
        to be the demo video ... the first thing"; 2026-11-14: "Have it so that we use the full display size that is
        available on the screen"; plans ~/.claude/plans/landing-video-first.md, then the Mist-style restyle). One small
-       heading (the page's only h1), the video, and ONE primary action: "get started" opens the real sign-up gate
-       (creator.js's [data-gate] handler; with JS off it is a plain link to /?signup=1). DESKTOP: the section is exactly
+       heading (the page's only h1), the video, and ONE primary action: "join the waitlist" opens the waitlist card
+       (owner, 2026-11-20, plan ~/.claude/plans/waitlist-referral-queue.md: public sign-up is a referral queue released
+       in batches; creator.js's [data-gate="wait"] handler hands it to home.js; with JS off it is a plain link to
+       /?signup=1, which opens the same card once JS runs). DESKTOP: the section is exactly
        one screen tall (svh); the video is the largest 16:9 box that fits between the heading and the button, never
        cropped (the app window in the second half spans most of the frame, so a cover crop would cut it), and the
        button sits right under it. PHONE: one evenly spaced group: the video as a rounded card with its controls in
@@ -340,22 +345,103 @@
        under reduced motion, Save-Data or a stored session. There is no autoplay and no loop attribute on purpose.
        No inline styles (CSP). -->
   <section class="lp-sec lp-intro lp-first" id="lp-intro" aria-labelledby="lp-intro-h">
+    <!-- THE FLOATING COLLAGE (owner, 2026-11-25, from a marked-up screenshot): rectangles are videos in their recorded
+         shape (tall = filmed vertically, wide = filmed horizontally), circles are GIFs, images or small clickable objects.
+         Placed where the owner drew them, in screen units (vw/vh) so they hold the same spots on any desktop. PLACEHOLDERS
+         for now: no video, GIF or image is chosen yet (the GIPHY plan is pending its legal check), and nothing is clickable
+         until each circle has a job. Decorative: aria-hidden. -->
+    <div class="lp-float" aria-hidden="true">
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-hamster.webp"><img class="lpf-img lpf-pic lpf-hamster" src="/assets/landing/reaction-hamster-dance.webp" width="240" height="238" alt="" decoding="async"></picture>   <!-- the owner's dancing-hamster meme, tucked behind the left tile (2026-11-26) -->
+      <span class="lpf lpf-v lpf-1"></span>
+      <span class="lpf lpf-h lpf-2"></span>
+      <span class="lpf lpf-h lpf-3"></span>
+      <span class="lpf lpf-v lpf-4"></span>
+      <!-- the pixel camcorder (owner, 2026-11-25), in two pieces so its flip-out screen can swing shut and open again on a
+           loop ("have it flip in and out constantly"): the body (with the camera's side filled in behind the screen) and the
+           screen, hinged on its left edge; it folds LEFT over the hinge, toward the lens, showing its plain back while shut. -->
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-rangers.webp"><img class="lpf-img lpf-pic lpf-8" src="/assets/landing/reaction-rangers-dance.webp" width="300" height="225" alt="" decoding="async"></picture>   <!-- the owner's dancing Power Rangers GIF (2026-11-26) -->
+      <img class="lpf-img lpf-pic lpf-10" src="/assets/landing/reaction-shock.webp" width="480" height="264" alt="" decoding="async">   <!-- the owner's reaction image, his call (2026-11-25) -->
+    </div>
+    <!-- THE RING LIGHT, A REAL SWITCH (owner, 2026-11-26: "when i click it it brightens for 2 more clicks and then the third
+         turns off so its like a cycle ... like a real ringlight. and when it brightens have it showcase the lynxr text more").
+         Outside the decorative layer because it is a control. home.js ringLight cycles on -> brighter -> brightest -> off. -->
+    <span class="lp-ring-beam" id="lp-ring-beam" aria-hidden="true"></span>   <!-- the cone of light from the ring to the word (home.js aims it) -->
+    <!-- THE PORTRAIT IS A BUTTON (owner, 2026-11-26: "have this mp4 be a popup when i click on the portrait"). It opens
+         #lp-rick, the official Rick Astley video embedded from YouTube (the label allows embedding; no copy of the video is
+         hosted here). home.js rickPopup loads the player only when opened and unloads it on close. -->
+    <!-- HOLD TO PLAY (owner, 2026-11-26): pressing and holding the top meme plays a sound; letting go stops it. The sound is
+         whatever licensed clip sits at /assets/landing/hold-sound.mp3 (none ships yet, so holding plays nothing). home.js
+         holdSound. Keyboard: hold Space or Enter. -->
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-hamster.webp"><img class="lpf-img lpf-pic lpf-cat2" src="/assets/landing/reaction-hamster-dance.webp" width="240" height="238" alt="" decoding="async"></picture>   <!-- the cat again, peeking over the top of the hold-to-play meme from behind it (owner, 2026-11-26) -->
+    <button type="button" class="lp-hold lpf-6" id="lp-hold" aria-label="Hold to play a sound">
+      <img src="/assets/landing/reaction-distracted.webp" width="720" height="540" alt="" decoding="async">
+    </button>
+    <audio id="lp-hold-sound" src="/assets/landing/hold-sound.mp3" preload="none"></audio>
+    <!-- MOUNT RUSHMORE (owner, 2026-11-26): where the Power Rangers first sat. Clicking it opens the team photo, and two
+         iMessage bubbles pop up over the two of us: "CEO" over the left, "CMO" over the right. The trigger is a thumbnail of the photo itself (the
+         team's "mount rushmore"). home.js teamPopup. -->
+    <span class="lp-rush" aria-hidden="true">
+      <span class="lp-rush-ico" aria-hidden="true">📚</span>
+    </span>   <!-- the 📚 does nothing for now (owner, 2026-11-26) -->
+    <dialog class="lp-team" id="lp-team" aria-label="The team">
+      <figure class="lp-team-fig">
+        <img src="/assets/landing/team.webp" width="1800" height="1350" alt="The lynxr team: our CEO on the left, our CMO on the right" decoding="async" loading="lazy">
+        <span class="lp-imsg lp-imsg--in" aria-hidden="true">CEO<svg class="lp-imsg-tail" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M-10 20V0H10c0 8 3 15 9.5 19.6C13 20.6 6 20.3 0 20z"/></svg></span>
+        <span class="lp-imsg lp-imsg--out" aria-hidden="true">CMO<svg class="lp-imsg-tail" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M-10 20V0H10c0 8 3 15 9.5 19.6C13 20.6 6 20.3 0 20z"/></svg></span>
+      </figure>
+      <button type="button" class="lp-rick-x" id="lp-team-x" aria-label="Close">&times;</button>
+    </dialog>
+    <!-- the camcorder opens the Rickroll (owner, 2026-11-26: "have the camcorder once clicked or tapped to be the rickrolld") -->
+    <button type="button" class="lpf-cam lpf-5 lp-camb" id="lp-cam" aria-haspopup="dialog" aria-controls="lp-rick" aria-label="A surprise video"><img class="lpf-cam-body" src="/assets/landing/camcorder-body.webp" width="480" height="289" alt="" decoding="async"><span class="lpf-cam-screen"><img class="lpf-cam-front" src="/assets/landing/camcorder-screen.webp" width="273" height="185" alt="" decoding="async"><img class="lpf-cam-back" src="/assets/landing/camcorder-screen-back.webp" width="273" height="185" alt="" decoding="async"></span></button>
+    <!-- the "Mogged" pigeon opens the team photo with the CEO and CMO bubbles (owner, 2026-11-26) -->
+    <button type="button" class="lp-chad lpf-7" id="lp-chad" aria-haspopup="dialog" aria-controls="lp-team" aria-label="Meet the team">
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-pigeon.webp"><img src="/assets/landing/reaction-pigeon-dance.webp" width="360" height="354" alt="" decoding="async"></picture>
+    </button>
+    <dialog class="lp-rick" id="lp-rick" aria-label="A surprise video">
+      <div class="lp-rick-frame" id="lp-rick-frame"></div>
+      <button type="button" class="lp-rick-x" id="lp-rick-x" aria-label="Close">&times;</button>
+    </dialog>
+    <button type="button" class="lp-ring" id="lp-ring" aria-label="Ring light: on. Tap to brighten.">
+      <img class="lp-ring-head" src="/assets/landing/ring-head.webp" width="420" height="366" alt="" decoding="async"><img class="lp-ring-stand" src="/assets/landing/ring-stand.webp" width="420" height="310" alt="" decoding="async">
+    </button>
     <div class="lp-in">
       <div class="lp-first-mid">
-        <h1 class="lp-first-h" id="lp-intro-h">A content coach that <br>lives on your phone.</h1>
-        <div class="lp-intro-card">
-          <video class="lp-intro-video" id="lp-intro-video" width="1280" height="720"
-            poster="/assets/intro/intro-poster.jpg?r=20261114b"
-            controls muted playsinline preload="none" data-audio="on"
-            controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback
-            aria-label="lynxr intro video">
-            <source src="/assets/intro/intro.mp4?r=20261114b" type="video/mp4">
-          </video>
+        <!-- THE BIG WORD (owner, 2026-11-25: "have the word lynxr be large and centered horizontally. so the launch video is
+             kind of cut off and people have to scroll slightly to see it"). Decorative: the h1 below stays the heading. -->
+        <div class="lp-hero-top">
+          <p class="lp-hero-word" aria-hidden="true">lynxr</p>
+          <h1 class="lp-first-h" id="lp-intro-h">Let's go viral</h1>
+          <!-- the join button sits right under the big word (owner, 2026-11-25: "have this be above the lynxr text, and then
+               have the join the waitlist where this is"); the friend's banner travels with it. -->
+          <div class="lp-first-go">
+            <div class="lp-invite" id="lp-invite" hidden>
+              <span class="lp-invite-x" data-lx-mood="giggle" aria-hidden="true"></span>
+              <p class="lp-invite-t" id="lp-invite-t">A friend is inviting you to lynxr</p>
+              <p class="lp-invite-s" id="lp-invite-s">Join the waitlist and you'll help them move up 10 places.</p>
+            </div>
+            <a class="btn lp-first-cta onb-shim" id="lp-first-cta" href="/?signup=1" data-gate="wait">Join the waitlist</a>
+          </div>
+        </div>
+        <!-- THE LAUNCH VIDEO IS A PLACEHOLDER (owner, 2026-11-25: "make the launch video just a placeholder, remove this
+             current video"). The old cut showed the retired x. The same 16:9 card holds the guy and one line until the
+             new cut exists; with no #lp-intro-video, home.js introVideo() returns at its first line and builds no controls.
+             To bring a video back, put the <video id="lp-intro-video"> (see git history) back in place of .lp-intro-ph. -->
+        <div class="lp-intro-card lp-intro-card--ph">
+          <div class="lp-intro-ph">
+            <svg class="lp-ph-guy lx-guy" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+            <p class="lp-intro-ph-t">Launch video coming soon</p>
+          </div>
         </div>
       </div>
-      <div class="lp-first-go">
-        <a class="btn lp-first-cta onb-shim" id="lp-first-cta" href="/?signup=1" data-gate="up">Get started</a>
-      </div>
+      <!-- THE FRIEND'S BANNER (owner, 2026-11-20: "there is a nice banner the other user can see on their end"). A friend's
+           link (/?join=CODE) or invite link (/?gift=CODE) shows #lp-invite and home.js puts .is-invited on this block, which
+           turns it into one glass card: the x, one line saying a friend sent them, one short line, and the page's ONE
+           button under it, full width. The button is the same #lp-first-cta (the one thing that moves), so there is never a
+           second "join" next to it; the referral rides in the code home.js keeps at arrival (wlRef / wlGift). On a phone the
+           card sits in the thumb zone under the video; on a desktop right under it. THE NAME (owner, 2026-11-21: "[name]
+           is inviting you to lynxr", "really cute with the x"): the link carries only the code; home.js asks the
+           function for the name that code's owner chose (ref_peek) and says "a friend" without one. The guy (avatar.js renders [data-lx-mood]) rests
+           there, and wakes for 1.4 s as the words appear (lynxrGesture "hello"), never under reduced motion. Text by textContent in home.js; nothing here is interpolated. -->
     </div>
   </section>
 
@@ -367,23 +453,22 @@
        edge (top or outer side), never by the words. Facts only: no invented creators, numbers, reviews, results or
        scripts, and the coach (still "coming soon" in the app) is not claimed. The heading is for screen readers; the
        cards speak for themselves on screen. id="lp-how", NOT "how": body.home #how carries old padding rules. -->
+  <!-- EVERY SECTION IS A VIDEO (owner, 2026-11-26: "for each section, starting with the first, i want it to
+       eventually just be a video that we put out that people watch and can understand the applications for lynxr";
+       "horizontal videos"). Each card holds a 16:9 frame in the launch placeholder's look until its cut exists; the
+       one nearest the middle of the screen is in full colour and full size, the others fade (home.js howFocus). When a
+       cut exists, put a <video controls playsinline> in place of that card's .lp-how-vid-ph and drop aria-hidden from its
+       .lp-how-art (a real video is content). The old drawn pictures are in git history. -->
   <section class="lp-sec lp-how" id="lp-how" aria-labelledby="lp-how-h">
     <div class="lp-in">
       <h2 class="sr-only" id="lp-how-h">What lynxr is and how it works</h2>
       <ol class="lp-how-list">
         <li class="lp-how-card">
-          <div class="lp-how-art lp-art-phone" aria-hidden="true">
-            <span class="lp-ph">
-              <span class="lp-ph-screen">
-                <span class="lp-ph-msg lp-ph-link">tiktok.com/@name/video/…</span>
-                <span class="lp-ph-script">
-                  <span class="lp-ph-row"><b>say</b><i class="lp-lead"></i></span>
-                  <span class="lp-ph-row"><b>do</b><i></i></span>
-                  <span class="lp-ph-row"><b>show</b><i></i></span>
-                </span>
-                <span class="lp-ph-compose"><span>paste a link</span><span class="lp-ph-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span></span>
-              </span>
-            </span>
+          <div class="lp-how-art lp-art-video" aria-hidden="true">
+            <div class="lp-how-vid lp-how-vid-ph">
+              <svg class="lp-ph-guy lx-guy" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+              <p class="lp-how-vid-t">Video coming soon</p>
+            </div>
           </div>
           <div class="lp-how-text">
             <h3 class="lp-how-t">Turn videos into <span class="acr">UGC</span> scripts.</h3>
@@ -391,12 +476,11 @@
           </div>
         </li>
         <li class="lp-how-card">
-          <div class="lp-how-art lp-art-links" aria-hidden="true">
-            <svg class="mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg>
-            <span class="lp-lks">
-              <span class="lp-lk"><span class="lp-lk-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>tiktok.com/@name/video/…</span>
-              <span class="lp-lk"><span class="lp-lk-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>instagram.com/reel/…</span>
-            </span>
+          <div class="lp-how-art lp-art-video" aria-hidden="true">
+            <div class="lp-how-vid lp-how-vid-ph">
+              <svg class="lp-ph-guy lx-guy" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+              <p class="lp-how-vid-t">Video coming soon</p>
+            </div>
           </div>
           <div class="lp-how-text">
             <h3 class="lp-how-t">Paste a TikTok or Instagram link.</h3>
@@ -404,8 +488,11 @@
           </div>
         </li>
         <li class="lp-how-card">
-          <div class="lp-how-art lp-art-beats" aria-hidden="true">
-            <span class="lp-bt">hook</span><span class="lp-bt">beats</span><span class="lp-bt">turn</span><span class="lp-bt">close</span>
+          <div class="lp-how-art lp-art-video" aria-hidden="true">
+            <div class="lp-how-vid lp-how-vid-ph">
+              <svg class="lp-ph-guy lx-guy" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+              <p class="lp-how-vid-t">Video coming soon</p>
+            </div>
           </div>
           <div class="lp-how-text">
             <h3 class="lp-how-t">lynxr reads the format.</h3>
@@ -413,12 +500,11 @@
           </div>
         </li>
         <li class="lp-how-card">
-          <div class="lp-how-art lp-art-script" aria-hidden="true">
-            <span class="lp-sc">
-              <span class="lp-sc-row"><b>say</b><span><i class="lp-lead"></i><i></i></span></span>
-              <span class="lp-sc-row"><b>do</b><span><i></i></span></span>
-              <span class="lp-sc-row"><b>show</b><span><i></i><i></i></span></span>
-            </span>
+          <div class="lp-how-art lp-art-video" aria-hidden="true">
+            <div class="lp-how-vid lp-how-vid-ph">
+              <svg class="lp-ph-guy lx-guy" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+              <p class="lp-how-vid-t">Video coming soon</p>
+            </div>
           </div>
           <div class="lp-how-text">
             <h3 class="lp-how-t">Get a script for your brand.</h3>
@@ -426,12 +512,11 @@
           </div>
         </li>
         <li class="lp-how-card">
-          <div class="lp-how-art lp-art-track" aria-hidden="true">
-            <span class="lp-tr">
-              <span class="lp-tr-row"><span class="lp-tr-thumb"></span><span class="lp-tr-lines"><b>TikTok</b><i></i></span><span class="lp-tr-on">tracked</span></span>
-              <span class="lp-tr-row"><span class="lp-tr-thumb"></span><span class="lp-tr-lines"><b>Instagram</b><i></i></span><span class="lp-tr-on">tracked</span></span>
-              <span class="lp-tr-row"><span class="lp-tr-thumb"></span><span class="lp-tr-lines"><b>TikTok</b><i></i></span><span class="lp-tr-on">tracked</span></span>
-            </span>
+          <div class="lp-how-art lp-art-video" aria-hidden="true">
+            <div class="lp-how-vid lp-how-vid-ph">
+              <svg class="lp-ph-guy lx-guy" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+              <p class="lp-how-vid-t">Video coming soon</p>
+            </div>
           </div>
           <div class="lp-how-text">
             <h3 class="lp-how-t">Post it. lynxr tracks it.</h3>
@@ -442,23 +527,18 @@
     </div>
   </section>
 
-  <!-- THE CLOSING LINE AND THE PASTE BOX: Mist's "one small line, then the action again", with lynxr's #1 growth path
-       (paste a link) as the action. Restyled calm (a small line, the cards' tinted white) in the Mist restyle. -->
+  <!-- THE CLOSING LINE AND THE ACTION AGAIN: Mist's "one small line, then the action again". The paste box that stood
+       here became a plain "join the waitlist" button on 2026-11-20 (plan ~/.claude/plans/waitlist-referral-queue.md,
+       D11): public sign-up is a waitlist now, so a pasted link would have nowhere to go. No .onb-shim: the page's one
+       moving button is the first screen's. -->
   <section class="lp-sec lp-close">
     <div class="lp-in">
-      <h2 class="lp-h2">ready to build your script?</h2>
-      <div class="composer composer-inline lp-composer">
-        <form class="composer-row" data-hero data-note="lp-composer-note" novalidate data-lx-spot>
-          <input type="url" placeholder="paste instagram/tiktok link"
-            autocomplete="off" spellcheck="false" aria-label="Paste a video link">
-          <span class="bp-plat"></span>
-          <button type="submit" class="composer-send" aria-label="Get the script">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-          </button>
-        </form>
-        <p class="composer-note" id="lp-composer-note" role="status" aria-live="polite"></p>
-      </div>
+      <!-- THE GIF IN PLACE OF THE LINE (owner, 2026-11-26: "replace the we let people in 100 at a time. have it be this
+           gif", the One Piece cheer). The heading stays for screen readers only; the GIF is decoration (alt=""), still
+           under reduced motion. LEGAL REVIEW PENDING (anime clip), with the other meme images in the ledger. -->
+      <h2 class="lp-h2 sr-only">we let people in 100 at a time.</h2>
+      <picture class="lp-close-gif"><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-luffy.webp"><img src="/assets/landing/reaction-luffy-dance.webp" width="480" height="384" alt="" decoding="async" loading="lazy"></picture>
+      <a class="btn lp-close-cta" href="/?signup=1" data-gate="wait">Join the waitlist</a>
     </div>
   </section>
 
@@ -470,8 +550,8 @@
     <div class="foot-wordmark" id="foot-wordmark" aria-hidden="true">lynxr</div>
     <div class="foot-grid foot-grid-wide">
       <div class="foot-brand">
-        <svg class="mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg>
-        <p>your <span class="acr">UGC</span> buddy</p>
+        <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+        <p>Let's go viral</p>
       </div>
       <div class="foot-col">
         <div class="foot-label">lynxr</div>
@@ -480,10 +560,10 @@
         <a class="foot-link" href="/faq/">faq</a>
         <a class="foot-link" href="/pricing/">pricing</a>
         <a class="foot-link" href="/about/">about</a>
-        <!-- Visible label "try it", accessible name "try it — join the wait
-             list". The .sr-only tail is inside the <a>, so it is part of the
-             name computation rather than a title attribute nobody hears. -->
-        <a class="foot-link" href="/" data-gate="up">get started<span class="sr-only"> &mdash; sign-up is open to everyone</span></a>
+        <!-- Visible label "join the waitlist", accessible name "join the waitlist — lynxr opens in batches of
+             100". The .sr-only tail is inside the <a>, so it is part of the name computation rather than a
+             title attribute nobody hears. -->
+        <a class="foot-link" href="/" data-gate="wait">join the waitlist<span class="sr-only"> &mdash; lynxr opens in batches of 100</span></a>
       </div>
       <div class="foot-col">
         <div class="foot-label">guides</div>
@@ -547,7 +627,7 @@
          opened (see showGate() in creator.js), so Back does the same thing;
          this is the same action for someone who never touched the URL bar. -->
     <button type="button" class="linkish gate-back" id="gate-back">&larr; back to lynxr</button>
-    <div class="wordmark"><svg class="mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg><span>lynxr</span></div>
+    <div class="wordmark"><svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></div>
     <p class="tagline" id="gate-tagline">for creators</p>
     <!-- THE AGREEMENT (owner, 2026-09-25: replace the tick box with a plain line, the way the landing's
          .hxs card already reads). Above every way to continue — the Google button and the email form — so
@@ -632,6 +712,82 @@
       <p class="gate-other" id="gate-sent-done" hidden>You're signed in on the tab the link opened.
         <button type="button" class="linkish" id="gate-sent-here">Continue here</button></p>
     </div>
+    <!-- THE WAITLIST (owner, 2026-11-20; plans ~/.claude/plans/waitlist-referral-queue.md, waitlist-beli-referrals.md, and
+         the simplification the same day: "the most simple and easy to follow thing ever ... enter their email and then they
+         get sent to a refer a friend ... but they can also just leave that page and go to their queue position display").
+         Four more modes of this card, set by creator.js setGateMode and painted by home.js (WL_UI):
+           "wait"   the join card: one field, one button, the one legal line.
+           "spot"   THE QUEUE PAGE, their home while they wait, and where a join lands ("lynxr sent you an email" over the
+                    number, 2026-11-23): no card and no app chrome (body.wl-page), the backdrop, the x in the corner, the
+                    place in line huge with its label small, ONE button (Invite a friend), at most two quiet links.
+           "refer"  from the queue page's button: +10 places a friend, the optional first name the first time, INVITE A
+                    FRIEND (an sms: link on a phone, the share sheet on a computer), copy the link, back.
+           "gift"   a friend's ?gift= invite ("you're invited").
+         "refer" and "spot" are pages (body.wl-page), "wait" and "gift" stay cards. Every string a server answer fills is
+         set with textContent by home.js; nothing here is interpolated, the sms: href is built by home.js, and the Discord
+         link has no href until home.js has checked one. The one moving thing per screen is one .onb-shim button: #wl-go
+         once an email is typed, #wlr-text (phone), #wlr-share (computer with a share sheet) or #wlr-copy (without) on
+         the refer screen, the queue page's one button (made by home.js), #wlg-go on the gift card. -->
+    <div class="gate-wait" id="gate-wait" hidden>
+      <!-- FILL IN THE BLANK (owner, 2026-11-26: "have it be like this style of fill in the blank [an Instagram post of a
+           form written as a sentence with blanks in it], but our style"). The join card is one sentence with the email
+           as its blank, big soft-white words on the night, the blank an underline that grows as you type. Still ONE
+           field (the email, nothing new is collected) and the same ids, so home.js and creator.js are unchanged. -->
+      <form class="field login wl-form wl-mad" id="wl-form" novalidate>
+        <p class="wl-mad-line"><span class="wl-mad-w wl-mad-1">Hi lynxr, save my spot.</span> <span class="wl-mad-w">Email me at</span>
+          <input type="email" id="wl-email" placeholder="your email" aria-label="Your email" autocomplete="email"
+               autocapitalize="none" autocorrect="off" spellcheck="false"><span class="wl-mad-w">when it's my turn.</span></p>
+        <button type="submit" class="btn onb-shim" id="wl-go" disabled>Join the waitlist</button>
+      </form>
+      <!-- "remove whatever we dont need" (owner, 2026-11-26): the promise is cut to what someone must know before
+           pressing: we email them (their spot, then the occasional update) and where the rules are. The unsubscribe
+           link is in every email itself. -->
+      <p class="wl-promise">We'll email your spot and the occasional update. <a href="/privacy/">Privacy</a></p>
+    </div>
+    <div class="gate-refer" id="gate-refer" hidden>
+      <div class="wl-main">
+        <p class="wl-num is-plus" id="wlr-big" tabindex="-1"><span class="sr-only">Move up </span>+10</p>
+        <p class="wl-num-lbl" id="wlr-lbl">places for every friend who joins with your link</p>
+        <form class="wl-name" id="wlr-name-form" novalidate hidden>
+          <label class="wl-name-lbl" for="wlr-name">Your first name</label>
+          <input type="text" id="wlr-name" maxlength="20" autocomplete="given-name" autocapitalize="words"
+                 spellcheck="false" placeholder="First name" aria-describedby="wlr-name-hint">
+          <p class="wl-name-hint" id="wlr-name-hint" aria-live="polite"></p>
+        </form>
+        <p class="wl-name-set" id="wlr-name-set" hidden><span id="wlr-name-says"></span> <button type="button" class="linkish" id="wlr-name-change">Change</button></p>
+        <p class="wl-link" id="wlr-link" hidden></p>
+      </div>
+      <div class="wl-acts wl-r-acts">
+        <a class="btn onb-shim wl-r-go" id="wlr-text" href="sms:" hidden>Invite a friend</a>
+        <button type="button" class="btn onb-shim wl-r-go" id="wlr-share" hidden>Invite a friend</button>
+        <button type="button" class="ghost wl-r-alt" id="wlr-copy">Copy link</button>
+        <p class="gate-other"><button type="button" class="linkish" id="wlr-skip">Back to my place in line</button></p>
+      </div>
+    </div>
+    <div class="gate-spot" id="gate-spot" hidden>
+      <div class="wl-main">
+        <p class="wl-num" id="wl-num" tabindex="-1"></p>
+        <p class="wl-num-lbl" id="wl-num-lbl"></p>
+        <p class="wl-title" id="wl-title" hidden><svg class="wl-title-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.4l-5.4 3 1.2-5.9-4.4-4.1 6-.7z"/></svg><span>Founding creator</span></p>
+        <p class="wl-line" id="wl-line"></p>
+        <p class="wl-batch" id="wl-batch" hidden></p>
+        <p class="wl-friends" id="wl-friends" hidden></p>
+      </div>
+      <div class="wl-acts" id="wl-acts"></div>
+      <p class="wl-discord-row" id="wl-discord-row" hidden><a class="wl-discord" id="wl-discord" target="_blank" rel="noopener noreferrer">Join the lynxr Discord</a></p>
+    </div>
+    <div class="gate-gift" id="gate-gift" hidden>
+      <p class="wl-num is-word" id="wlg-big" tabindex="-1">You're invited</p>
+      <p class="wl-num-lbl" id="wlg-lbl">A friend gave you an invite to lynxr.</p>
+      <p class="wl-line" id="wlg-line">Claim it with your email and make your account now.</p>
+      <form class="field login wl-form" id="wlg-form" novalidate>
+        <input type="email" id="wlg-email" placeholder="Email" aria-label="Your email" autocomplete="email"
+               autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button type="submit" class="btn onb-shim" id="wlg-go" disabled>Claim my invite</button>
+      </form>
+      <p class="wl-promise" id="wlg-promise">We'll email you a link to make your account. Nothing else. <a href="/privacy/">Privacy policy</a></p>
+      <div class="wl-acts" id="wlg-acts"></div>
+    </div>
     <div class="err" id="err" role="status" aria-live="polite"></div>
     <!-- SEATS-FULL FALLBACK, HOME ONLY. applySeatState() in creator.js reveals
          this when SEATS_OPEN === false; hidden otherwise. data-carry-utm is
@@ -640,6 +796,9 @@
     <p class="gate-other" id="gate-full" hidden>
       <a id="gate-full-link" href="/" data-carry-utm>back to the homepage</a>
     </p>
+    <!-- A refused sign-up (not invited, not released yet): creator.js signupError() unhides this, and the button
+         opens the waitlist card with the typed email. Hidden again on every mode change. -->
+    <p class="gate-other" id="gate-wl-offer" hidden><button type="button" class="linkish" id="gate-wl-offer-go">join the waitlist</button></p>
     <p class="gate-other" id="resend-wrap" hidden>
       <button type="button" class="linkish" id="gate-resend">Send me the confirmation link again</button>
     </p>
@@ -674,8 +833,8 @@
              them is a button of its own and cannot sit inside another. The
              name keeps the visible word "lynxr" in it, so "click lynxr" by
              voice still finds it. Wired in creator.js next to #nav-new. -->
-        <button type="button" class="side-home" id="nav-home" aria-label="lynxr — New script">
-          <svg class="mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg>
+        <button type="button" class="side-home lx-guy lx-guy--black" id="nav-home" aria-label="lynxr — New script">
+          <svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
           <span class="wordmark"><span>lynxr</span></span>
         </button>
         <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch between light and dark mode">
@@ -743,7 +902,8 @@
           <span class="quota-bar" aria-hidden="true"><i id="side-quota-fill"></i></span>
         </div>
         <!-- THE ACCOUNT ROW (owner, 2026-10-03, after Claude's sidebar footer): initial, name, plan, a chevron. It opens a
-             menu UPWARD with the email and sync state, then Plan, Feedback and Settings (and, for staff, the Agency app link
+             menu UPWARD with the email and sync state, then Plan, Invite friends (only while sign-up is closed and the account has
+             invites: creator.js paintInviteNav), Feedback and Settings (and, for staff, the Agency app link
              that revealAgencySwitch() adds). The menu items keep the ids they had as rail rows. Sign out lives inside
              Settings, not here: a rare, irreversible-feeling action one slip away from Feedback. The two dots: red when
              sync is failing (it wins), otherwise #nav-you-dot while setup is unfinished. Wired in creator.js (acctMenu). -->
@@ -760,6 +920,11 @@
             <button type="button" class="side-link" id="nav-plan" role="menuitem" tabindex="-1">
               <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg>
               <span class="side-label">Plan</span>
+            </button>
+            <button type="button" class="side-link" id="nav-invite" role="menuitem" tabindex="-1" hidden>
+              <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg>
+              <span class="side-label">Invite friends</span>
+              <span class="side-count" id="nav-invite-n"></span>
             </button>
             <button type="button" class="side-link" id="nav-feedback" role="menuitem" tabindex="-1">
               <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-5a8.4 8.4 0 0 1-.8-3.6 8.4 8.4 0 0 1 8.4-8.4h.5a8.4 8.4 0 0 1 8 8Z"/></svg>
@@ -783,7 +948,7 @@
     <div class="pane">
       <!-- Phones only (see .pane-mark): the rail is a drawer there, so this is
            the only lynxr mark on screen once it is closed. -->
-      <svg class="pane-mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg>
+      <svg class="pane-mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
       <div class="pane-scroll" id="pane-scroll">
         <div class="pane-head" id="pane-head" tabindex="-1"></div>
         <div class="pane-body" id="pane-body"></div>
@@ -799,8 +964,8 @@
           <div class="foot-wordmark" aria-hidden="true">lynxr</div>
           <div class="foot-grid">
             <div class="foot-brand">
-              <svg class="mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg>
-              <p>your <span class="acr">UGC</span> buddy</p>
+              <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+              <p>Let's go viral</p>
             </div>
             <div class="foot-col">
               <div class="foot-label">lynxr</div>
@@ -977,10 +1142,10 @@
      the seats-full link when nothing inbound has already claimed one, and
      home.js's carry-utm loop must have run first for that check to mean
      anything. -->
-<script src="/site.js?v=20261114i" defer></script>
-<script src="/footer.js?v=20261114i" defer></script>
-<script src="/home.js?v=20261114i" defer></script>
-<script src="/avatar.js?v=20261114i" defer></script>
-<script src="/creator.js?v=20261114i" defer></script>
+<script src="/site.js?v=20261129x" defer></script>
+<script src="/footer.js?v=20261129x" defer></script>
+<script src="/home.js?v=20261129x" defer></script>
+<script src="/avatar.js?v=20261129x" defer></script>
+<script src="/creator.js?v=20261129x" defer></script>
 </body>
 </html>
