@@ -1,0 +1,256 @@
+{
+  "question_id": "a066",
+  "slug": "clarify-a-line-in-a-ugc-brief",
+  "theme": "ugc-briefs",
+  "title": "How do you ask a brand to clarify one line in the brief?",
+  "description": "How to clarify one unclear line in a UGC brief: quote the line, offer two readings, suggest a default and a reply-by date, all in one short message.",
+  "short_answer": "Quote the exact line, say what you think it means, and ask the brand to confirm or correct it in one short message. Offer two possible readings so they can answer with one word, name the reading you will use if you hear nothing, and give a date you need the answer by.",
+  "sections": [
+    {
+      "heading": "Why ask about one line instead of the whole brief?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A question about one quoted line is quick to answer, so you get a reply sooner and the rest of the brief stays settled.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If most of the [brief](/glossary/#brief) is clear and one sentence is not, a long list of questions makes the whole job look uncertain. The person reading your message has to work out which points matter, and that takes time they may not have today. One line, quoted word for word, shows you have read everything else and only need help with this. When the whole brief is thin, that is a different problem, and [what to do when a UGC brief is vague](/blog/vague-ugc-brief/) covers it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Asking early also protects your time. A line you guessed at can turn into a reshoot after delivery, and a reshoot costs far more than a two-line message before you write the [script](/glossary/#script).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you tell if a line is unclear enough to ask about?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Ask when two sensible readings of the line would lead to different footage, because that is where a wrong guess costs you a reshoot.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A quick test: write the line at the top of a page, then write the two ways you could film it underneath. If both versions would look the same on camera, pick one and move on. If one version needs a different location, a second person, a different part of the product or a different opening, ask. Marking up the brief line by line, as in [how to turn a brand brief into a script](/blog/brief-to-script/#marking-up-the-brief), makes these lines easy to spot before you start writing.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Words that mean different things to different people, such as natural, casual, premium or bright.",
+            "A required line with no place given, so you cannot tell if it belongs in the hook or the close.",
+            "A shot you are asked to include that would need something you do not have, like a bathroom with a window.",
+            "Two instructions that pull against each other, such as keep it short and show every feature.",
+            "A reference to an earlier video or a style the brief does not link or describe."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What should the message actually say?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "The message needs four parts: the quoted line, two readings, the one you will use by default, and the date you need an answer.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Putting the readings side by side lets the brand reply with a single letter. Naming your default means silence does not stall the job, and the date tells them when silence becomes a yes. Here is wording you can copy and adjust:",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Hi [NAME], one quick check on the brief for [PRODUCT] before I write the script.",
+            "The brief says: show it in a real morning routine. I can read that two ways. A: I film my own routine at home, start to finish. B: the product is the only step shown, filmed in the morning.",
+            "I am planning on A unless you tell me otherwise.",
+            "Could you reply with A or B by [DATE]? If I have not heard by then, I will go ahead with A so the deadline stays on track.",
+            "Everything else in the brief is clear, thank you."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Keep it in the same thread as the brief, so whoever answers can see the original wording without searching for it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you write the two readings so they are easy to pick from?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Describe each reading as something the camera would show, because a picture is easier to choose between than an idea.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Abstract readings like more relaxed or more polished give the brand nothing to compare. A filmable description does. Keep both readings about the same length and tone, so neither one looks like the answer you are hoping for.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Line in the brief",
+            "Reading A",
+            "Reading B"
+          ],
+          "table_rows": [
+            [
+              "Keep it natural",
+              "No lighting setup, filmed on the sofa in daylight",
+              "Clean, lit shots, but no scripted lines read to camera"
+            ],
+            [
+              "Mention the refill",
+              "Say it in the close as the next step",
+              "Show the refill being used as one of the beats"
+            ],
+            [
+              "Show it on the go",
+              "Film outside, walking",
+              "Film packing it into a bag at home"
+            ],
+            [
+              "Speak to busy parents",
+              "You talk as a parent about your own day",
+              "You talk to parents without claiming to be one"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What if the brand does not reply in time?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Go ahead with the default you named, and say so in the same thread, because that keeps a clear record of what you were working to.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Send one short follow-up on the day you said: Hi [NAME], no answer on the routine line, so I am going with A as planned. Then film it. If the brand comes back later and wanted B, you can point to the message, and the change becomes a revision rather than a mistake. How that revision is handled depends on what you agreed up front, which [how revisions should work on a UGC job](/blog/ugc-revisions/) walks through.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the answer changes your plan after you have started, you may need more time. Ask for it straight away rather than squeezing the work, using the approach in [asking a brand for an extension on a UGC deadline](/blog/ask-for-a-ugc-deadline-extension/).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What do you do once you get an answer?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Repeat the answer back in one line and write it into your script notes, so the decision travels with the job.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A reply like great, going with B, thanks for confirming closes the loop and gives you a dated record. Then add the decision next to the line in your copy of the brief. When you send the script for approval, mention it in a sentence, so the person approving sees that the line was settled and by whom. If more than one line needs checking before you film, gather them into a single message, the way [confirming a brief before filming](/blog/confirm-a-ugc-brief-before-filming/) describes.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-02",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 5
+    }
+  }
+}

@@ -471,18 +471,18 @@
     "published": "2026-11-28"
   },
   "a057": {
-    "fails": 2,
-    "last_fail": "2026-12-01",
-    "last_error": "shape: first sentence of short_answer is 33 words (max 30)"
+    "fails": 3,
+    "last_fail": "2026-12-03",
+    "last_error": "shape: first sentence of short_answer is 36 words (max 30)"
   },
   "a061": {
     "fails": 0,
     "published": "2026-11-29"
   },
   "a062": {
-    "fails": 2,
-    "last_fail": "2026-12-01",
-    "last_error": "originality: breadcrumb+title shares a 12-word run with blog/film-ugc-on-a-phone (question wording, not fixable in the candidate)"
+    "fails": 3,
+    "last_fail": "2026-12-03",
+    "last_error": "originality: shared 12-word run with blog/film-ugc-on-a-phone/index.html from breadcrumb+title 'lynxr questions filming and editing how do you film ugc on a'"
   },
   "a063": {
     "fails": 0,
@@ -495,5 +495,21 @@
   "a065": {
     "fails": 0,
     "published": "2026-12-01"
+  },
+  "a066": {
+    "fails": 0,
+    "published": "2026-12-02"
+  },
+  "a067": {
+    "fails": 0,
+    "published": "2026-12-02"
+  },
+  "a070": {
+    "fails": 0,
+    "published": "2026-12-02"
+  },
+  "a068": {
+    "fails": 0,
+    "published": "2026-12-03"
   }
 }
