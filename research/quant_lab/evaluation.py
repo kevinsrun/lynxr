@@ -1,5 +1,9 @@
 """Offline bridges to existing evaluation concepts, without importing service-bearing runners."""
 
+import math
+import re
+from itertools import pairwise
+
 from pipeline import script_checks
 from research.observation_ledger.schema import instant
 
@@ -31,10 +35,24 @@ def script_diagnostics(adaptation, annotation):
             or not isinstance(adaptation.get("beats"), list)
             or not all(isinstance(b, dict) and all(isinstance(b.get(k), str) for k in ("t", "say", "do", "show")) for b in adaptation["beats"])):
         raise ValueError("expected the existing explicit adaptation shape")
+    timings = []
+    for beat in adaptation["beats"]:
+        match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*s?\s*[-–—]\s*(\d+(?:\.\d+)?)\s*s?\s*", beat["t"])
+        timings.append([float(match[1]), float(match[2])] if match and all(math.isfinite(float(v)) for v in match.groups()) and float(match[2]) > float(match[1]) else None)
+    comparable = bool(timings) and all(t is not None for t in timings)
     return {"review_input": script_review_input(annotation),
             "deterministic_diagnostics": {"spoken_words": script_checks.shown_words(adaptation),
-                                          "hook_repeated": script_checks.hook_repeated(adaptation)},
-            "human_review": ["Timing/role fidelity, product truth, source-to-script preservation and filmability remain unscored."],
+                                          "hook_repeated": script_checks.hook_repeated(adaptation),
+                                          "cta_repeated": script_checks.cta_repeated(adaptation),
+                                          "placeholder_text": script_checks.slots(adaptation),
+                                          "beat_count": len(adaptation["beats"]), "beat_intervals_s": timings,
+                                          "timing_gaps_or_overlaps": sum(a[1] != b[0] for a, b in pairwise(timings)) if comparable else None,
+                                          "empty_visual_directions_n": sum(not b["do"].strip() for b in adaptation["beats"]),
+                                          "unsupported_claims_verified": None},
+            "human_review": ["Opening promise clarity and narrative coherence", "Intentional repetition versus redundancy",
+                             "Speaking pace and timing feasibility; a timestamp is not a recording", "Product facts and truthful integration",
+                             "Observed format fidelity and actionable visual directions", "Filming feasibility and source-to-script preservation",
+                             "Intervals, missing directions and placeholders are diagnostics, not automatic quality grades."],
             "performance_claim": None}
 
 

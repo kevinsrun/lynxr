@@ -7,5 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 if __name__ == "__main__":
-    suite = unittest.defaultTestLoader.loadTestsFromNames(["research.quant_lab.test_lab", "research.quant_lab.test_intelligence"])
+    suite = unittest.defaultTestLoader.loadTestsFromNames([
+        "research.quant_lab.test_lab", "research.quant_lab.test_intelligence",
+        "research.quant_lab.test_format_signals.SignalMathTests",
+    ])
     raise SystemExit(not unittest.TextTestRunner().run(suite).wasSuccessful())

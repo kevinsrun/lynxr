@@ -263,6 +263,9 @@ class IntelligenceTests(unittest.TestCase):
         diagnostic = script_diagnostics({"delivery":"spoken","hook":"A test hook","cta":"","caption":"",
                  "beats":[{"t":"0-3","say":"A test hook","do":"","show":""}]}, current["features"][0])
         self.assertTrue(diagnostic["deterministic_diagnostics"]["hook_repeated"])
+        self.assertEqual(diagnostic["deterministic_diagnostics"]["beat_intervals_s"], [[0.0, 3.0]])
+        self.assertEqual(diagnostic["deterministic_diagnostics"]["empty_visual_directions_n"], 1)
+        self.assertIsNone(diagnostic["deterministic_diagnostics"]["unsupported_claims_verified"])
         self.assertEqual(current["scored_recommendations"], 0)
         self.assertIsNone(diagnostic["performance_claim"])
 
