@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, Linking, Text } from 'react-native';
+import { Alert, Linking, Text, View } from 'react-native';
+import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { shareInbox } from '../../modules/lynxr-share-inbox';
 import { useSession } from '../../src/auth';
@@ -13,6 +14,7 @@ export default function Settings() {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState<string|null>(null);
   const [requested,setRequested]=useState(false);
+  const [info,setInfo]=useState(false);
   async function deletion() {
     setBusy(true); setError(null);
     try { await mobileApi(client!,session.user.id).deletion(); setRequested(true); }
@@ -34,6 +36,12 @@ export default function Settings() {
     <ErrorText message={error}/>
     <Button secondary label="Privacy policy" onPress={()=>void Linking.openURL(brand.privacy)}/>
     <Button secondary label="Contact support" onPress={()=>void Linking.openURL(brand.support)}/>
+    <Button secondary compact label="App information" onPress={()=>setInfo(!info)}/>
+    {info && <View style={styles.card}>
+      <Text style={styles.body}>Version {Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? 'unknown'} · build {Constants.nativeBuildVersion ?? Constants.expoConfig?.ios?.buildNumber ?? 'unknown'}</Text>
+      <Text style={styles.dim}>{process.env.EXPO_PUBLIC_LOCAL_TEST === '1' ? 'Isolated environment · example accounts · real generation disconnected' : 'Configured service · capability availability is controlled by the server'}</Text>
+      <Text style={styles.dim}>Recording projects are stored on this device. App information contains no account credentials.</Text>
+    </View>}
     <Button label="Sign out" disabled={busy} onPress={()=>void signOut()}/>
     <Text style={styles.h2}>Delete account</Text>
     <Text style={styles.body}>Request permanent deletion of your entire Lynxr account and associated personal data, including your web account. Fulfillment is manual, within 30 days; we’ll confirm completion by email. This is a deletion request, not immediate deletion. New mobile generation is disabled once requested.</Text>

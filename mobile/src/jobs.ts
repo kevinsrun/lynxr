@@ -3,6 +3,15 @@ import type { Adaptation, Database } from './contracts';
 import { videoUrl } from './video-url';
 
 export type Brand = { id: string; name: string; description?: string };
+export function ownedBrands(legacy: unknown, snapshot?: Snapshot): Brand[] {
+  const byId = new Map<string, Brand>();
+  for (const b of [...(Array.isArray(legacy) ? legacy : []), ...(snapshot?.brands ?? [])]) {
+    if (b && typeof b.id === 'string' && b.id && typeof b.name === 'string' && b.name.trim()) {
+      byId.set(b.id, { id: b.id, name: b.name, ...(typeof b.description === 'string' ? { description: b.description } : {}) });
+    }
+  }
+  return [...byId.values()];
+}
 export type Snapshot = { enabled: boolean; deletionPending: boolean; brands: Brand[]; jobs: Adaptation[];
   allowance: { used: number; granted: number; plan: string; next_room_at?: string | null } };
 export type Submission = { id: string; userId: string; url: string; brand: string; consent: true };
