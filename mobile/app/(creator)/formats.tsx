@@ -1,5 +1,6 @@
+import { Text } from '../../src/ui';
 import { useMemo, useRef, useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Switch, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import {

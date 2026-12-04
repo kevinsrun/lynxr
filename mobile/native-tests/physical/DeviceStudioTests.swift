@@ -30,6 +30,8 @@ final class DeviceStudioTests: XCTestCase {
     }
   }
   func tap(_ label: String) {
+    if ["Creator projects", "Format Library", "New script"].contains(label), !app.buttons[label].exists, app.buttons["Menu"].exists { app.buttons["Menu"].tap() }
+    if label.hasPrefix("script-"), !app.buttons[label].exists, app.buttons["All videos"].exists { app.buttons["All videos"].tap() }
     let button = app.buttons[label].firstMatch
     XCTAssertTrue(button.waitForExistence(timeout: 20), label)
     for _ in 0..<10 where !button.isHittable {
@@ -83,7 +85,7 @@ final class DeviceStudioTests: XCTestCase {
     XCTAssertTrue(saved.waitForExistence(timeout: 20))
   }
   func test02PhysicalThreeClipsRetakeAndExport() {
-    signIn(); tap("Refresh library")
+    signIn(); tap("Refresh library"); tap("All videos")
     let script = app.buttons["script-11000000-0000-4000-8000-000000000011"].firstMatch
     XCTAssertTrue(script.waitForExistence(timeout: 20)); script.tap()
     tap("Open Creator Studio"); tap("record-shot"); permissions()
@@ -106,7 +108,7 @@ final class DeviceStudioTests: XCTestCase {
     XCTAssertTrue(app.otherElements["Video preview"].waitForExistence(timeout: 15))
   }
   func test03PhysicalSignOutAndProjectIsolation() {
-    signIn(); tap("Refresh library")
+    signIn(); tap("Refresh library"); tap("All videos")
     let title = "project-11000000-0000-4000-8000-000000000011"
     let script = app.buttons["script-11000000-0000-4000-8000-000000000011"].firstMatch
     XCTAssertTrue(script.waitForExistence(timeout: 20)); script.tap()
@@ -116,7 +118,7 @@ final class DeviceStudioTests: XCTestCase {
     tap("Back to library"); tap("Account"); tap("Sign out")
     XCTAssertTrue(app.buttons["Sign in"].waitForExistence(timeout: 15))
     signIn(address: "ios-local-b@example.invalid")
-    XCTAssertTrue(app.staticTexts["Your saved scripts will appear here."].waitForExistence(timeout: 20))
+    XCTAssertTrue(app.staticTexts["Paste a video link below to get started."].waitForExistence(timeout: 20))
     XCTAssertFalse(app.buttons[title].exists)
     tap("Creator projects")
     XCTAssertTrue(app.staticTexts["Open a script to start recording."].waitForExistence(timeout: 15))
@@ -141,7 +143,7 @@ final class DeviceStudioTests: XCTestCase {
   }
   /// Continue after physical camera acceptance; retain every original and earlier export.
   func test04PhysicalEditingAndBackgroundRecovery() {
-    signIn(); tap("Refresh library")
+    signIn(); tap("Refresh library"); tap("All videos")
     let script = app.buttons["script-11000000-0000-4000-8000-000000000011"].firstMatch
     XCTAssertTrue(script.waitForExistence(timeout: 20)); script.tap(); tap("Open Creator Studio")
     tap("Edit clips")
@@ -206,11 +208,34 @@ final class DeviceStudioTests: XCTestCase {
 /// Visual/layout verification on an isolated simulator; never camera acceptance.
 final class InterfaceReviewTests: XCTestCase {
   let app = XCUIApplication(bundleIdentifier: "io.lynxr.mobile.dev.mission012")
-  override func setUpWithError() throws { continueAfterFailure = false }
+  override func setUpWithError() throws {
+    continueAfterFailure = false
+    addUIInterruptionMonitor(withDescription: "Do not store disposable test passwords") { alert in
+      guard alert.staticTexts["Save Password?"].exists, alert.buttons["Not Now"].exists else { return false }
+      alert.buttons["Not Now"].tap(); return true
+    }
+    addUIInterruptionMonitor(withDescription: "Requested Studio camera and microphone access") { alert in
+      let text = alert.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " ").lowercased()
+      guard ["camera", "microphone"].contains(where: text.contains), alert.buttons["Allow"].exists else { return false }
+      alert.buttons["Allow"].tap(); return true
+    }
+  }
+  func dismissPasswordPrompt() {
+    for surface in [app, XCUIApplication(bundleIdentifier: "com.apple.springboard")] {
+      if surface.staticTexts["Save Password?"].exists, surface.buttons["Not Now"].exists { surface.buttons["Not Now"].tap() }
+    }
+  }
   func tap(_ id: String) {
+    dismissPasswordPrompt()
+    if ["Creator projects", "Format Library", "New script"].contains(id), !app.buttons[id].exists, app.buttons["Menu"].exists { tap("Menu") }
     let b = app.buttons[id].firstMatch
     XCTAssertTrue(b.waitForExistence(timeout: 20), id)
-    for _ in 0..<12 where !b.isHittable {
+    // Password sheets and native modal dismissals finish after element existence.
+    let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in b.isHittable }, object: nil)
+    _ = XCTWaiter.wait(for: [ready], timeout: 3)
+    for _ in 0..<12 {
+      dismissPasswordPrompt()
+      if b.isHittable { break }
       if b.frame.minY < 100 { app.swipeDown() } else { app.swipeUp() }
     }
     XCTAssertTrue(b.isHittable, id); b.tap()
@@ -231,26 +256,81 @@ final class InterfaceReviewTests: XCTestCase {
     for c in "LynxrLocalOnly42!" { password.typeText(String(c)) }
     password.typeText("\n")
     XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 30))
-    if app.buttons["Not Now"].waitForExistence(timeout: 1) { tap("Not Now") }
+    if app.buttons["Not Now"].waitForExistence(timeout: 2) { app.buttons["Not Now"].tap() }
     app.terminate(); app.launch()
     XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 20))
     tap("Account"); tap("App information")
-    XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "build 2")).firstMatch.waitForExistence(timeout: 10))
-    shot("07 App information"); tap("Back to library")
-    shot("02 Your studio")
+    XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "build 4")).firstMatch.waitForExistence(timeout: 10))
+    shot("12 App information"); tap("Back to library")
+    shot("02 Brand library")
+    tap("Menu"); shot("03 Native drawer"); tap("Close menu")
+    tap("All videos"); shot("04 All videos")
+    let search = app.textFields["Search library"]; search.tap(); search.typeText("no-matching-title-014\n")
+    XCTAssertTrue(app.staticTexts["No matching scripts"].waitForExistence(timeout: 10))
+    shot("05 Empty search")
+    search.tap(); search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 22)); search.typeText("\n")
     tap("Format Library")
     tap("Inspect Question → demonstration → invitation")
     XCTAssertFalse(app.buttons["Create labelled brand-script demo"].exists)
     XCTAssertTrue(app.staticTexts["Format-based generation isn’t connected yet. You can record and edit a saved script in Creator Studio."].waitForExistence(timeout: 10))
-    shot("08 Format structure"); tap("Back to library")
-    tap("Make a script"); XCTAssertTrue(app.textFields["Video URL"].waitForExistence(timeout: 15))
-    shot("03 Create script"); tap("Back to library")
+    shot("13 Format structure"); tap("Back to library")
+    tap("New script"); XCTAssertTrue(app.textFields["Video URL"].waitForExistence(timeout: 15))
+    shot("06 Create script"); tap("Back to library")
+    let composer = app.textFields["Paste a video link"]; composer.tap(); for c in "https://example.com/reel/test/" { composer.typeText(String(c)) }
+    shot("07 Focused composer"); composer.typeText("\n")
+    XCTAssertTrue(app.staticTexts["Use an Instagram post/Reel or a TikTok video/share link. Profiles and other links aren’t supported."].waitForExistence(timeout: 5))
+    shot("08 Invalid source")
+    tap("Choose brand"); tap("Example brand"); shot("19 Brand scope")
+    composer.tap(); let clear = composer.buttons.firstMatch; XCTAssertTrue(clear.waitForExistence(timeout: 5)); clear.tap()
+    for c in "https://www.instagram.com/reel/StudioSynthetic/" { composer.typeText(String(c)) }
+    XCTAssertEqual(composer.value as? String, "https://www.instagram.com/reel/StudioSynthetic/")
+    composer.typeText("\n")
+    XCTAssertTrue(app.textFields["Video URL"].waitForExistence(timeout: 15))
+    XCTAssertEqual(app.textFields["Video URL"].value as? String, "https://www.instagram.com/reel/StudioSynthetic/")
+    XCTAssertFalse(app.switches["Content rights and AI processing consent"].value as? String == "1")
+    XCTAssertTrue(app.buttons["✓ Example brand"].exists)
+    tap("Back to library"); tap("All videos")
     tap("script-11000000-0000-4000-8000-000000000011")
     XCTAssertTrue(app.staticTexts["Example script · not AI-generated"].waitForExistence(timeout: 15))
-    shot("04 Script detail"); tap("Open Creator Studio")
+    shot("09 Script detail"); tap("Open Creator Studio")
     XCTAssertTrue(app.buttons["record-shot"].waitForExistence(timeout: 15))
-    app.swipeDown(); app.swipeDown(); shot("05 Shot editor")
-    tap("Back to projects"); shot("06 Projects")
+    app.swipeDown(); app.swipeDown(); shot("10 Shot editor")
+    tap("Edit clips"); shot("16 Clip editor")
+    tap("Export"); shot("17 Export view")
+    tap("Shots"); tap("record-shot")
+    XCTAssertTrue(app.buttons["Back to shots"].waitForExistence(timeout: 20))
+    shot("18 Recorder interface"); tap("Back to shots")
+    tap("Back to projects"); shot("11 Projects")
     tap("Back to library"); XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 15))
   }
+  func login(_ address: String) {
+    let email = app.textFields["Email"]; XCTAssertTrue(email.waitForExistence(timeout: 20)); email.tap()
+    for c in address { email.typeText(String(c)) }
+    let pass = app.secureTextFields["Password"]; pass.tap()
+    for c in "LynxrLocalOnly42!" { pass.typeText(String(c)) }
+    pass.typeText("\n"); XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 30))
+    if app.buttons["Not Now"].waitForExistence(timeout: 2) { app.buttons["Not Now"].tap() }
+    dismissPasswordPrompt()
+  }
+  func testAccountIsolationWithoutMediaMutation() {
+    app.launch()
+    if app.buttons["Account"].waitForExistence(timeout: 3) { tap("Account"); tap("Sign out") }
+    login("ios-local@example.invalid"); tap("All videos")
+    XCTAssertTrue(app.buttons["script-11000000-0000-4000-8000-000000000011"].waitForExistence(timeout: 15))
+    tap("script-11000000-0000-4000-8000-000000000011"); tap("Open Creator Studio"); tap("Back to projects")
+    let project = "project-11000000-0000-4000-8000-000000000011"
+    XCTAssertTrue(app.buttons[project].waitForExistence(timeout: 15))
+    tap("Back to library"); tap("Account"); tap("Sign out")
+    login("ios-local-b@example.invalid")
+    XCTAssertTrue(app.staticTexts["No scripts yet"].waitForExistence(timeout: 15))
+    tap("All videos"); XCTAssertFalse(app.buttons["script-11000000-0000-4000-8000-000000000011"].exists)
+    tap("Creator projects"); XCTAssertFalse(app.buttons[project].exists)
+    XCTAssertTrue(app.staticTexts["Open a script to start recording."].waitForExistence(timeout: 15))
+    shot("14 Account B isolation")
+    tap("Back to library"); tap("Account"); tap("Sign out")
+    login("ios-local@example.invalid"); tap("Creator projects")
+    XCTAssertTrue(app.buttons[project].waitForExistence(timeout: 15))
+    shot("15 Account A projects retained"); tap("Back to library")
+  }
+
 }

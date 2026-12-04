@@ -1,16 +1,18 @@
+import { Text } from '../../../src/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { randomUUID } from 'expo-crypto';
 import { newProject } from '../../../src/studio/model';
 import { studioService } from '../../../src/studio/service';
 import * as Clipboard from 'expo-clipboard';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, View } from 'react-native';
 import { entries, scriptSections, scriptTitle, statusLabel } from '../../../src/contracts';
 import { useSession } from '../../../src/auth';
 import { mobileApi, jobMessage } from '../../../src/jobs';
 import { client } from '../../../src/native-client';
 import { useLibrary } from '../../../src/library';
-import { scriptDisplay } from '../../../src/script-display';
+import { brandDisplay, scriptDisplay } from '../../../src/script-display';
+import { videoUrl } from '../../../src/video-url';
 import { Back, Button, ErrorText, Screen, styles } from '../../../src/ui';
 
 export default function ScriptDetail() {
@@ -23,9 +25,12 @@ export default function ScriptDetail() {
   const { data, error, loading, refresh } = useLibrary();
   const job = entries(data).find((entry) => entry.id === id);
   const sections = job ? scriptSections(job) : [];
+  const source = job?.sourceUrl || (Array.isArray(data?.library) ? data.library.find(item => item.id === job?.libraryId)?.url : undefined);
+  let sourceUrl: string | undefined;
+  try { if (source) sourceUrl = videoUrl(source); } catch { /* Unrecognized legacy sources remain text, never arbitrary links. */ }
   return <Screen>
     <View style={styles.bar}>
-      <Back onPress={() => router.replace('/')} />
+      <Back onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
       <Button secondary compact label={loading ? 'Refreshing…' : 'Refresh'} disabled={loading} onPress={() => void refresh()} />
     </View>
     <Text accessibilityRole="header" style={styles.h1}>{job ? scriptDisplay(job, scriptTitle(job, data)).title : 'Script'}</Text>
@@ -33,6 +38,12 @@ export default function ScriptDetail() {
     <ErrorText message={error || actionError} />
     {!job && !error && <Text style={styles.dim}>{data ? 'This script isn’t in your library.' : 'Loading script…'}</Text>}
     {job && <>
+      {(source || job.brandName || job.format?.name) && <View style={styles.card}>
+        {job.brandName && <Text style={styles.kicker}>{brandDisplay({ id: job.brandId || '', name: job.brandName })}</Text>}
+        {job.format?.name && <Text style={styles.dim}>{job.format.name}</Text>}
+        {source && <Text selectable style={styles.dim}>{source}</Text>}
+        {sourceUrl && <Button secondary label="Open original video" onPress={() => { void Linking.openURL(sourceUrl!).catch(() => setActionError('Couldn’t open this source.')); }} />}
+      </View>}
       {(job.status !== 'done' || sections.length === 0) && <View style={styles.card} accessibilityLiveRegion="polite">
         <Text style={styles.kicker}>{statusLabel(job)}</Text>
         {job.status === 'queued' && <Text style={styles.body}>Waiting for the worker. Check your library later.</Text>}
@@ -58,8 +69,9 @@ export default function ScriptDetail() {
           router.push({ pathname: '/studio/[project]', params: { project: project.id } });
         }).catch(e => setActionError(e.message)).finally(() => setBusy(false));
       }} />}
+      {job.status === 'done' && <Text style={styles.dim}>Edit your shot list and script in Creator Studio. Changes stay with your recording project.</Text>}
       {sections.map(({ title, lines }) => <View key={title} style={styles.card}>
-        <Text accessibilityRole="header" style={styles.h2}>{title}</Text>
+        <Text accessibilityRole="header" style={styles.h2}>{title.split(' · ')[0]}{title.includes(' · ') && <Text style={[styles.mono, { fontWeight: '400' }]}> · {title.split(' · ').slice(1).join(' · ')}</Text>}</Text>
         {lines.map((line, index) => <Text key={index} selectable style={styles.body}>{line}</Text>)}
       </View>)}
       {job.mobile === true && job.status === 'done' && <Pressable accessibilityRole="button" accessibilityLabel="Report an unsafe or inappropriate script" style={{ minHeight: 44, justifyContent: 'center' }} onPress={()=>Alert.alert('Report script?', 'The support team will review this script. Do not use unsafe output.',[{text:'Cancel',style:'cancel'},{text:'Report',onPress:()=>void mobileApi(client!,session.user.id).report(job.id,'Creator flagged unsafe or inappropriate output').then(()=>Alert.alert('Report received')).catch(e=>setActionError(e.message))}])}><Text style={styles.dim}>Report this script</Text></Pressable>}

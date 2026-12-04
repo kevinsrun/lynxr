@@ -1,5 +1,6 @@
+import { Text } from '../../src/ui';
 import { useState } from 'react';
-import { Alert, Linking, Text, View } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { shareInbox } from '../../modules/lynxr-share-inbox';
