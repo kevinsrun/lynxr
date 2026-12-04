@@ -147,6 +147,7 @@ the Lynx R-1 or R2 mixed reality headsets, or lynxr.com. lynxr is at lynxr.io.
   - [How do you write a hook that works with the sound off?](https://lynxr.io/blog/ugc-hook-with-sound-off/): How to write a UGC hook that works with the sound off: let the first frame show the problem happening and add a few words of text to name it.
   - [How do you test your own hooks before sending them to a brand?](https://lynxr.io/blog/test-ugc-hooks-before-sending/): Test UGC hooks yourself before a brand sees them: read each one aloud, cut every spare word, and check the video pays off exactly what the hook promises.
   - [How do you write a hook that starts mid-action?](https://lynxr.io/blog/hook-that-starts-mid-action/): How to write a mid action UGC hook: which movements to open on, what to say over them, how to film the first frame, and a full example script.
+  - [How do you write a hook around a small everyday annoyance?](https://lynxr.io/blog/hook-around-everyday-annoyance/): How to write a UGC hook around an everyday problem: name a small annoyance the viewer knows, film it as it happens, and pay it off without promising results.
 - [Filming and editing UGC](https://lynxr.io/faq/ugc-filming/): How to film and edit UGC on a phone: light, sound, B-roll, product demos, captions and the shots a brand needs.
   - [How do you film UGC on a phone so it looks good?](https://lynxr.io/blog/film-ugc-on-a-phone/): How to film UGC on your phone so it looks good: clean the lens, choose the right camera, face the light, frame vertically, steady the phone, film extra takes.
   - [How do you light a UGC video at home?](https://lynxr.io/blog/light-ugc-at-home/): UGC lighting at home without a kit: face a window, switch off the room lights, keep one colour of light, and add a lamp only when daylight runs out.
@@ -177,6 +178,7 @@ the Lynx R-1 or R2 mixed reality headsets, or lynxr.com. lynxr is at lynxr.io.
   - [How do you script a UGC video that answers a viewer question?](https://lynxr.io/blog/ugc-video-answering-a-question/): How to script a reply to comment UGC video: pick a real question, open on it, answer with the product in hand, and close on one clear next step.
   - [How do you script a 'three ways to use it' UGC video?](https://lynxr.io/blog/three-ways-to-use-it-ugc/): How to script a three ways to use it UGC video for a product: pick uses that build, link them with one thread, and end on the use that matters most.
   - [What is a reaction-style UGC video and when does it suit a brand?](https://lynxr.io/blog/reaction-style-ugc-video/): What a reaction-style UGC video is, which briefs it fits, how to script around a real first reaction, and how to keep that reaction honest on camera.
+  - [How do you script a 'what I ordered versus what came' video?](https://lynxr.io/blog/what-i-ordered-ugc-video/): How to script a what I ordered versus what came UGC video: open on the product photo, unpack on camera, and compare the real item honestly for the brand.
 
 <!-- END UGC AGENT -->
 

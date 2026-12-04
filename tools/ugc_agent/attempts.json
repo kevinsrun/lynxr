@@ -511,5 +511,18 @@
   "a068": {
     "fails": 0,
     "published": "2026-12-03"
+  },
+  "a069": {
+    "fails": 0,
+    "published": "2026-12-04"
+  },
+  "a071": {
+    "fails": 0,
+    "published": "2026-12-04"
+  },
+  "a074": {
+    "fails": 1,
+    "last_fail": "2026-12-04",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/brief-asks-for-too-much/index.html, e.g. 'lynxr questions briefs and revisions what do you do when a brief' (breadcrumb + question title overlap, not fix"
   }
 }
