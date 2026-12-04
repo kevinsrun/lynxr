@@ -1,5 +1,6 @@
+import { Text } from '../../src/ui';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSession } from '../../src/auth';
 import { studioService } from '../../src/studio/service';
@@ -55,7 +56,7 @@ export default function Projects() {
             })
           }
         >
-          <View style={styles.bar}><Text style={styles.kicker}>{p.damaged ? 'Needs recovery' : display.example ? 'Example script' : 'In your studio'}</Text><Text style={{ color: color.dim, fontSize: 22 }}>↗</Text></View>
+          <View style={styles.bar}><Text style={styles.kicker}>{p.damaged ? 'Needs recovery' : display.example ? 'Example script' : 'In your studio'}</Text><Text style={{ color: color.dim, fontSize: 22 }}>›</Text></View>
           <Text style={styles.h2}>{p.damaged ? 'Project needs recovery' : display.title}</Text>
           {!p.damaged && <View style={styles.bar}><Text style={styles.dim}>{complete} of {p.shots.length} shots recorded</Text><Text style={styles.pillText}>{p.exports.filter(e => e.status === 'done').length} exports</Text></View>}
         </Pressable>;

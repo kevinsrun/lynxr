@@ -1,7 +1,14 @@
 # Lynxr internal iOS MVP
 
+Mission 014: [native workspace, fonts and design-source review](launch/mission014/REVIEW.md),
+[current verification and installation evidence](launch/mission014/VERIFICATION.md).
+Brand-grouped Library, a compact floating drawer and bottom link composer replace
+the dashboard. Native uses the active November light creator theme, derived from
+rendered components and late CSS overrides. Studio editing remains local; shared
+creator JSON is never overwritten.
+
 Mission 013: [desktop/native parity audit and fixes](launch/mission013/PARITY.md),
-[current build/test evidence](launch/mission013/VERIFICATION.md). Existing web
+[Mission 013 build/test evidence](launch/mission013/VERIFICATION.md). Existing web
 scripts remain available when the optional mobile contract cannot refresh;
 stale capabilities never enable generation. App information identifies the build
 without restoring persistent development banners.

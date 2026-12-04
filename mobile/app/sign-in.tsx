@@ -1,5 +1,6 @@
+import { Text, Field as TextInput } from '../src/ui';
 import { useRef, useState } from 'react';
-import { Keyboard, Text, TextInput, View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { client, storage } from '../src/native-client';
 import { Button, color, ErrorText, Screen, styles, Wordmark } from '../src/ui';
 
@@ -36,10 +37,9 @@ export default function SignIn() {
 
   return <Screen>
     <Wordmark />
-    <View style={{ paddingTop: 56, paddingBottom: 18, gap: 16 }}>
-      <Text style={styles.kicker}>Your creator workspace</Text>
-      <Text accessibilityRole="header" style={[styles.h1, { fontSize: 45, lineHeight: 49, letterSpacing: -2 }]}>From idea to{ '\n' }your next take.</Text>
-      <Text style={[styles.dim, { maxWidth: 270 }]}>Your scripts, your shots, your studio. Pick up where you left off.</Text>
+    <View style={{ paddingTop: 38, paddingBottom: 8, gap: 10 }}>
+      <Text accessibilityRole="header" style={styles.h1}>Sign in</Text>
+      <Text style={styles.dim}>Your brands, scripts and creator workspace.</Text>
     </View>
     <View style={[styles.card, { padding: 0, borderWidth: 0, backgroundColor: 'transparent', gap: 12 }]}>
       <Text style={styles.kicker}>Email</Text>

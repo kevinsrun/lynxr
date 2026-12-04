@@ -1,14 +1,6 @@
+import { Text, Field as TextInput } from '../../../src/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  AppState,
-  Platform,
-  Pressable,
-  Switch,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, AppState, Platform, Pressable, Switch, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useSession } from '../../../src/auth';
@@ -195,7 +187,7 @@ export default function Studio() {
                 accessibilityLabel={m === 'shots' ? 'Shots' : m === 'edit' ? 'Edit clips' : 'Export'}
                 accessibilityState={{ selected: mode === m, disabled: busy }}
                 disabled={busy || mode === m}
-                style={{ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: mode === m ? color.panel : 'transparent' }}
+                style={{ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: mode === m ? color.fill : 'transparent' }}
                 onPress={() =>
                   void perform(async () => {
                     await saveDraft();
@@ -203,7 +195,7 @@ export default function Studio() {
                     setPreview(null);
                   })
                 }
-              ><Text style={{ fontSize: 14, fontWeight: '600', color: mode === m ? color.ink : color.dim }}>{m === 'shots' ? 'shots' : m === 'edit' ? 'edit clips' : 'export'}</Text></Pressable>
+              ><Text style={{ fontSize: 14, fontWeight: '600', color: mode === m ? color.onFill : color.dim }}>{m === 'shots' ? 'shots' : m === 'edit' ? 'edit clips' : 'export'}</Text></Pressable>
             ))}
           </View>
           {mode !== 'export' && shot && (
@@ -230,7 +222,7 @@ export default function Studio() {
                 ><Text style={{ color: color.ink, fontSize: 26 }}>›</Text></Pressable>
               </View>
               <Text style={styles.h2}>{shot.label}</Text>
-              <Text style={styles.dim}>
+              <Text style={styles.mono}>
                 Script timing ·{' '}
                 {shot.startSeconds === null
                   ? 'No timing supplied'
@@ -266,7 +258,7 @@ export default function Studio() {
                   />
                   <TextInput
                     accessibilityLabel="Target seconds"
-                    style={styles.input}
+                    style={[styles.input, styles.mono]}
                     keyboardType="decimal-pad"
                     value={draft.target}
                     onChangeText={(v) => setDraft({ ...draft, target: v })}
@@ -307,14 +299,14 @@ export default function Studio() {
                   </Text>
                   <TextInput
                     accessibilityLabel="Trim start seconds"
-                    style={styles.input}
+                    style={[styles.input, styles.mono]}
                     keyboardType="decimal-pad"
                     value={draft.start}
                     onChangeText={(v) => setDraft({ ...draft, start: v })}
                   />
                   <TextInput
                     accessibilityLabel="Trim end seconds"
-                    style={styles.input}
+                    style={[styles.input, styles.mono]}
                     keyboardType="decimal-pad"
                     value={draft.end}
                     onChangeText={(v) => setDraft({ ...draft, end: v })}

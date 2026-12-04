@@ -2,6 +2,7 @@ import XCTest
 final class StudioUITests: XCTestCase {
   let app = XCUIApplication(bundleIdentifier: "io.lynxr.mobile")
   func tap(_ label: String) {
+    if ["Creator projects", "Format Library"].contains(label), !app.buttons[label].exists, app.buttons["Menu"].exists { app.buttons["Menu"].tap() }
     let b = app.buttons[label].firstMatch
     XCTAssertTrue(b.waitForExistence(timeout: 15), label)
     for _ in 0..<10 where !b.isHittable { if b.frame.minY < 100 { app.swipeDown() } else { app.swipeUp() } }
@@ -16,7 +17,7 @@ final class StudioUITests: XCTestCase {
     }
     XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 20))
     if app.buttons["Not Now"].waitForExistence(timeout: 2) { app.buttons["Not Now"].tap() }
-    tap("Refresh library")
+    tap("Refresh library"); tap("All videos")
     let row=app.buttons["script-11000000-0000-4000-8000-000000000011"].firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 15)); row.tap(); tap("Open Creator Studio")
     XCTAssertTrue(app.staticTexts["Creator Studio"].waitForExistence(timeout: 15))

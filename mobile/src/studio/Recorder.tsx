@@ -1,13 +1,7 @@
+import { Text } from '../ui';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import {
-  AppState,
-  Linking,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { AppState, Linking, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StudioCamera } from '../../modules/lynxr-studio';
 import { Button, color } from '../ui';
 import type { Shot } from './model';
@@ -38,6 +32,7 @@ export function Recorder({
   const [useCountdown, setUseCountdown] = useState(true);
   const [message, setMessage] = useState('');
   const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
   const max = useRef(0);
@@ -81,7 +76,7 @@ export function Recorder({
     state === 'finishing' ||
     countdown !== null;
   return (
-    <View style={{ flex: 1, backgroundColor: color.ink }}>
+    <View style={{ flex: 1, backgroundColor: color.bg }}>
       <StudioCamera
         style={StyleSheet.absoluteFill}
         ownerId={owner}
@@ -106,24 +101,26 @@ export function Recorder({
       />
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, paddingTop: 56, gap: 8, flexGrow: 1 }}
+        contentContainerStyle={{ padding: 16, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16, gap: 8, flexGrow: 1 }}
       >
-        <Text style={{ color: color.panel, fontSize: 20, fontWeight: '700' }}>
+        <View style={{ backgroundColor: color.glass, padding: 12, borderRadius: 18, gap: 6 }}>
+        <Text style={{ color: color.ink, fontSize: 20, fontWeight: '700' }}>
           {shot.label} · {state}
         </Text>
-        <Text style={{ color: color.panel }}>
+        <Text style={{ color: color.ink }}>
           {message ||
             'Front preview mirrors; recorded video does not. Hold the phone upright.'}
         </Text>
+        </View>
         <View
           style={{
-            backgroundColor: '#14122bcc',
+            backgroundColor: color.glass,
             borderRadius: 16,
             padding: 14,
             height: Math.min(320, Math.max(160, height * 0.32)),
           }}
         >
-          <Text style={{ color: color.edge, marginBottom: 8 }}>
+          <Text style={{ color: color.dim, marginBottom: 8 }}>
             SPOKEN WORDS · drag to scroll
           </Text>
           <ScrollView
@@ -139,7 +136,7 @@ export function Recorder({
           >
             <Text
               style={{
-                color: color.panel,
+                color: color.ink,
                 fontSize: font,
                 lineHeight: font * 1.4,
               }}
@@ -150,21 +147,24 @@ export function Recorder({
             </Text>
           </ScrollView>
         </View>
-        <Text style={{ color: color.panel }}>
+        <View style={{ backgroundColor: color.glass, padding: 12, borderRadius: 18, gap: 6 }}>
+        <Text style={{ color: color.ink }}>
           FILMING: {shot.visual || 'No filming direction supplied.'}
         </Text>
         {!!shot.onScreen && (
-          <Text style={{ color: color.panel }}>ON SCREEN: {shot.onScreen}</Text>
+          <Text style={{ color: color.ink }}>ON SCREEN: {shot.onScreen}</Text>
         )}
+        </View>
         {countdown !== null && (
           <Text
             accessibilityLiveRegion="polite"
-            style={{ fontSize: 54, color: color.panel }}
+            style={{ fontSize: 54, color: color.ink }}
           >
             {countdown}
           </Text>
         )}
         <View style={{ flex: 1 }} />
+        <View style={{ backgroundColor: color.glass, padding: 12, borderRadius: 18, gap: 8 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Button
             compact
@@ -252,6 +252,7 @@ export function Recorder({
             onPress={() => void Linking.openSettings()}
           />
         )}
+        </View>
       </ScrollView>
     </View>
   );

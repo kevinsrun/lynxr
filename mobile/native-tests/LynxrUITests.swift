@@ -4,7 +4,7 @@ final class LynxrUITests: XCTestCase {
   let app = XCUIApplication(bundleIdentifier: "io.lynxr.mobile")
   override func setUpWithError() throws { continueAfterFailure = false }
   func button(_ title: String) -> XCUIElement { app.buttons[title].firstMatch }
-  func tap(_ title: String) { if button("Not Now").exists { button("Not Now").tap() }; let b = button(title); if !b.isHittable { app.swipeUp() }; XCTAssertTrue(b.waitForExistence(timeout: 10), title); b.tap() }
+  func tap(_ title: String) { if title == "New script", !button(title).exists, button("Menu").exists { button("Menu").tap() }; if button("Not Now").exists { button("Not Now").tap() }; let b = button(title); if !b.isHittable { app.swipeUp() }; XCTAssertTrue(b.waitForExistence(timeout: 10), title); b.tap() }
   func signIn(address: String = "ios-local@example.invalid") {
     app.launch()
     if button("Account").waitForExistence(timeout: 4) {
@@ -29,11 +29,11 @@ final class LynxrUITests: XCTestCase {
     signIn()
     app.terminate(); app.launch()
     XCTAssertTrue(button("Account").waitForExistence(timeout: 20))
-    XCTAssertTrue(button("Make a script").exists)
+    XCTAssertTrue(button("Menu").exists)
     let shot = XCTAttachment(screenshot: app.screenshot()); shot.name="Authenticated library"; shot.lifetime = .keepAlways; add(shot)
   }
   func test02SubmitRecoverAndCopy() {
-    signIn(); tap("Make a script")
+    signIn(); tap("New script")
     let url = app.textFields["Video URL"]; XCTAssertTrue(url.waitForExistence(timeout: 10))
     url.tap(); for c in "Watch (https://www.instagram.com/reel/LocalUITest/)." { url.typeText(String(c)) }
     // Dismiss keyboard without changing the form.
@@ -45,7 +45,7 @@ final class LynxrUITests: XCTestCase {
     tap("Generate script")
     XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES[c] %@", "Queued|Processing|Completed")).firstMatch.waitForExistence(timeout: 10))
     app.terminate(); app.launch()
-    XCTAssertTrue(button("Account").waitForExistence(timeout: 15))
+    XCTAssertTrue(button("Account").waitForExistence(timeout: 15)); tap("All videos")
     let row=app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "Script walkthrough")).firstMatch
     // Manual refresh avoids assuming the background polling interval.
     for _ in 0..<5 where !row.exists { tap("Refresh library"); Thread.sleep(forTimeInterval: 2) }
@@ -70,11 +70,11 @@ final class LynxrUITests: XCTestCase {
     XCTAssertTrue(host.staticTexts.matching(NSPredicate(format:"label BEGINSWITH %@","Link saved.")).firstMatch.waitForExistence(timeout: 10))
     let shot=XCTAttachment(screenshot:host.screenshot()); shot.name="Native Share Extension saved URL"; shot.lifetime = .keepAlways; add(shot)
     host.buttons["Done"].firstMatch.tap()
-    host.terminate(); app.launch(); tap("Make a script")
+    host.terminate(); app.launch(); tap("New script")
     XCTAssertTrue(button("Use shared link").waitForExistence(timeout: 10))
   }
   func test04SignOutAndAccountIsolation() {
-    signIn()
+    signIn(); tap("All videos")
     XCTAssertTrue(app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "Script walkthrough")).firstMatch.waitForExistence(timeout: 10))
     tap("Account"); tap("Sign out")
     XCTAssertTrue(button("Sign in").waitForExistence(timeout: 10))
@@ -82,9 +82,9 @@ final class LynxrUITests: XCTestCase {
     tap("Account")
     XCTAssertTrue(app.staticTexts["ios-local-b@example.invalid"].waitForExistence(timeout: 10))
     tap("Back to library")
-    XCTAssertTrue(app.staticTexts["Your saved scripts will appear here."].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts["Paste a video link below to get started."].waitForExistence(timeout: 10))
     XCTAssertFalse(app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "Script walkthrough")).firstMatch.exists)
-    tap("Make a script")
+    tap("New script")
     let formExists = app.textFields["Video URL"].waitForExistence(timeout: 10)
     if !formExists { print(app.debugDescription) }
     XCTAssertTrue(formExists)

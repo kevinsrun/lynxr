@@ -2,6 +2,7 @@ import XCTest
 final class FormatUITests: XCTestCase {
   let app = XCUIApplication(bundleIdentifier: "io.lynxr.mobile")
   func tap(_ label: String) {
+    if ["Creator projects", "Format Library"].contains(label), !app.buttons[label].exists, app.buttons["Menu"].exists { app.buttons["Menu"].tap() }
     let button = app.buttons[label].firstMatch
     XCTAssertTrue(button.waitForExistence(timeout: 20),label)
     for _ in 0..<12 where !button.isHittable { if button.frame.minY < 100 { app.swipeDown() } else { app.swipeUp() } }

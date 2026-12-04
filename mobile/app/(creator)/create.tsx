@@ -1,6 +1,7 @@
+import { Text, Field as TextInput } from '../../src/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState, Switch, Text, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Alert, AppState, Switch, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { shareInbox } from '../../modules/lynxr-share-inbox';
 import type { SharedLink } from '../../modules/lynxr-share-inbox';
@@ -16,18 +17,20 @@ import { Back, Button, ErrorText, Screen, styles } from '../../src/ui';
 export default function Create() {
   const session = useSession()!;
   const router = useRouter();
+  const input = useLocalSearchParams<{ url?: string; brand?: string; addBrand?: string }>();
   const { data, refresh } = useLibrary();
   const api = useMemo(() => mobileApi(client!, session.user.id), [session.user.id]);
   const outbox = useMemo(() => submissionOutbox(storage, session.user.id), [session.user.id]);
   const snapshot = data?.mobile as Snapshot | undefined;
   const generationUnavailable = process.env.EXPO_PUBLIC_LOCAL_TEST === '1' && !__DEV__;
   const brands = ownedBrands(data?.brands, snapshot);
-  const [url, setUrl] = useState('');
-  const [brand, setBrand] = useState('');
+  // Navigation pre-fills fields only. Rights consent and confirmation remain explicit.
+  const [url, setUrl] = useState(typeof input.url === 'string' ? input.url : '');
+  const [brand, setBrand] = useState(brands.some(b => b.id === input.brand) ? input.brand! : '');
   const selectedBrand = brands.find(b => b.id === brand);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [addingBrand, setAddingBrand] = useState(false);
+  const [addingBrand, setAddingBrand] = useState(input.addBrand === '1');
   const [consent, setConsent] = useState(false);
   const [confirmed, setConfirmed] = useState<string | null>(null);
   const [pending, setPending] = useState<Submission | null>(null);
