@@ -521,13 +521,21 @@
     "published": "2026-12-04"
   },
   "a074": {
-    "fails": 1,
-    "last_fail": "2026-12-04",
-    "last_error": "originality: 1 shared 12-word run(s) with blog/brief-asks-for-too-much/index.html, e.g. 'lynxr questions briefs and revisions what do you do when a brief' (breadcrumb + question title overlap, not fix"
+    "fails": 2,
+    "last_fail": "2026-12-06",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/brief-asks-for-too-much/index.html (breadcrumb + question title 'lynxr questions briefs and revisions what do you do when a brief', not fixable in the ca"
   },
   "a072": {
     "fails": 1,
     "last_fail": "2026-12-05",
     "last_error": "originality: 1 shared 12-word run with blog/hook-for-a-familiar-product/index.html ('lynxr questions hooks how do you write a hook for a product', breadcrumb + question title, not fixable in the candi"
+  },
+  "a073": {
+    "fails": 0,
+    "published": "2026-12-06"
+  },
+  "a076": {
+    "fails": 0,
+    "published": "2026-12-06"
   }
 }
