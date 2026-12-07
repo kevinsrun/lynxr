@@ -160,6 +160,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/brand-says-maybe-later-ugc/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/brief-asks-for-too-much/</loc>
     <lastmod>2026-11-13</lastmod>
     <priority>0.6</priority>
@@ -367,6 +372,11 @@
   <url>
     <loc>https://lynxr.io/blog/pitch-brand-that-already-uses-ugc/</loc>
     <lastmod>2026-11-29</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/blog/point-out-mistake-in-ugc-brief/</loc>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -756,12 +766,12 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-brand-deals/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-briefs/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
