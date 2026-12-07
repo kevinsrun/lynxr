@@ -1,7 +1,7 @@
 import { Text, Field as TextInput } from '../../../src/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, Platform, Pressable, Switch, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useSession } from '../../../src/auth';
 import { editShot, move, selected, trim } from '../../../src/studio/model';
@@ -127,19 +127,24 @@ export default function Studio() {
       throw new Error(
         'Camera and microphone permission are needed to record. Enable them in iOS Settings.',
       );
+    setPreview(null);
     setCamera(true);
   }
   if (camera && p && shot)
-    return (
+    return (<>
+      <Stack.Screen options={{ statusBarStyle: 'light', orientation: 'portrait' }} />
       <Recorder
         owner={owner}
         project={id}
         shot={shot}
+        position={index + 1}
+        total={p.shots.length}
         close={() => {
           setCamera(false);
           void perform(load);
         }}
         saved={() => {
+          setPreview(null);
           void perform(load);
         }}
         previous={index > 0 ? () => setIndex(index - 1) : undefined}
@@ -147,9 +152,14 @@ export default function Studio() {
           index < p.shots.length - 1 ? () => setIndex(index + 1) : undefined
         }
       />
-    );
+    </>);
   return (
-    <Screen>
+    <Screen footer={p && shot ? <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6, backgroundColor: color.bg, borderTopWidth: 1, borderTopColor: color.edge }}>
+      <Text style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>Camera + teleprompter · Shot {index + 1} of {p.shots.length}</Text>
+      <Button label="Record with prompter" testID="record-shot" secondary={mode === 'export'}
+        disabled={busy || Platform.OS !== 'ios'} onPress={() => void perform(openCamera)} />
+    </View> : undefined}>
+      <Stack.Screen options={{ statusBarStyle: 'dark', orientation: 'default' }} />
       <Back
         label="Back to projects"
         disabled={busy}
@@ -264,12 +274,6 @@ export default function Studio() {
                     onChangeText={(v) => setDraft({ ...draft, target: v })}
                     placeholder="Target length in seconds (optional)"
                   />
-                  <Button
-                    label="Record with prompter"
-                    testID="record-shot"
-                    disabled={busy || Platform.OS !== 'ios'}
-                    onPress={() => void perform(openCamera)}
-                  />
                   {__DEV__ && process.env.EXPO_PUBLIC_LOCAL_TEST === '1' && (
                     <Button
                       secondary
@@ -375,6 +379,7 @@ export default function Studio() {
               </Text>
               {p.takes
                 .filter((t) => t.shotId === shot.id)
+                .reverse()
                 .map((t) => (
                   <View key={t.id} style={styles.card}>
                     <Text style={styles.body}>
@@ -382,6 +387,7 @@ export default function Studio() {
                       {t.state} · {t.duration?.toFixed(2) ?? '?'}s{' '}
                       {t.interrupted ? '· recovered/interrupted' : ''}
                     </Text>
+                    <Text style={styles.dim}>{new Date(t.createdAt).toLocaleString()}</Text>
                     <Text style={styles.dim}>
                       {t.kind === 'synthetic_fixture' ? 'Example media' : 'Recorded video'} ·{' '}
                       {t.hasAudio ? 'With sound' : 'No sound'}
@@ -412,6 +418,7 @@ export default function Studio() {
                                   trimEnd: t.duration,
                                 }),
                               );
+                              setPreview(null);
                             })
                           }
                         />

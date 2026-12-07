@@ -1,5 +1,14 @@
 # Physical-only Creator Studio acceptance
 
+**Camera/microphone prerequisite (Mission 015):** stop Device Hub screen sharing
+before testing either sensor on a physical iPhone (**More → Stop Screen Sharing**;
+confirm the canvas returns to **View Screen**). Apple documents that remote
+interaction can record empty video and silence. A valid MOV/audio track alone is
+not acceptance. Record directly on the phone or run XCTest without Device Hub
+interaction, then inspect the retained originals. Do not re-enable screen sharing
+until recording has stopped. See [Mission 015](../../launch/mission015/ACCEPTANCE.md).
+
+
 These are acceptance tests, not new app features. `DeviceStudioTests.swift`
 requires a physical iPhone and deliberately skips a simulator. It uses the
 existing synthetic **script** but creates actual camera takes. It does not inject

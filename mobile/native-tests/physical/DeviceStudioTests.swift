@@ -91,7 +91,7 @@ final class DeviceStudioTests: XCTestCase {
     tap("Open Creator Studio"); tap("record-shot"); permissions()
     let ready = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", "· ready")).firstMatch
     XCTAssertTrue(ready.waitForExistence(timeout: 30))
-    tap("Text 27"); tap("Speed 24"); tap("Countdown on") // Turn the countdown off.
+    tap("Prompter settings"); tap("Text 27"); tap("Speed 24"); tap("Countdown on"); tap("Prompter settings") // Turn the countdown off.
     recordTake("PRIVATE physical front camera and prompter during recording")
     tap("Next beat"); tap("Use rear camera")
     XCTAssertTrue(ready.waitForExistence(timeout: 20))
@@ -302,6 +302,41 @@ final class InterfaceReviewTests: XCTestCase {
     shot("18 Recorder interface"); tap("Back to shots")
     tap("Back to projects"); shot("11 Projects")
     tap("Back to library"); XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 15))
+  }
+  func testIntegratedRecorderControlsWithoutCapture() {
+    app.launch()
+    XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 20))
+    tap("All videos"); tap("script-11000000-0000-4000-8000-000000000011")
+    tap("Open Creator Studio")
+    let entry = app.buttons["record-shot"].firstMatch
+    XCTAssertTrue(entry.waitForExistence(timeout: 15))
+    XCTAssertTrue(entry.isHittable, "Camera entry is visible without scrolling past the editor")
+    app.swipeUp(); app.swipeUp()
+    XCTAssertTrue(entry.isHittable, "Camera entry stays visible below the scrolling editor")
+    XCUIDevice.shared.orientation = .landscapeLeft
+    defer { XCUIDevice.shared.orientation = .portrait }
+    XCTAssertTrue(entry.isHittable, "Camera entry is reachable when the phone is sideways")
+    tap("record-shot")
+    XCTAssertTrue(app.buttons["Record take"].waitForExistence(timeout: 15))
+    XCTAssertTrue(app.buttons["Hide prompter"].exists)
+    XCTAssertFalse(app.buttons["Text 27"].exists, "Detailed settings start closed")
+    tap("Prompter settings"); tap("Text 27"); tap("Speed 24")
+    XCTAssertTrue(app.buttons["Text 33"].exists)
+    XCTAssertTrue(app.buttons["Speed 36"].exists)
+    tap("Countdown on"); XCTAssertTrue(app.buttons["Countdown off"].exists)
+    tap("Prompter settings"); tap("Hide prompter")
+    XCTAssertFalse(app.staticTexts["Teleprompter"].exists)
+    tap("Show prompter"); tap("Play prompter")
+    // Short scripts may finish immediately; assert the control remains usable.
+    XCTAssertTrue(app.buttons["Hide prompter"].exists)
+    let record = app.buttons["Record take"]
+    XCTAssertGreaterThan(app.frame.height, app.frame.width, "Capture locks to portrait")
+    XCTAssertTrue(record.isHittable)
+    XCTAssertGreaterThanOrEqual(record.frame.width, 80)
+    XCTAssertGreaterThanOrEqual(record.frame.height, 80)
+    shot("20 Full-screen integrated recorder")
+    tap("Back to shots")
+    XCTAssertTrue(app.buttons["record-shot"].waitForExistence(timeout: 15))
   }
   func login(_ address: String) {
     let email = app.textFields["Email"]; XCTAssertTrue(email.waitForExistence(timeout: 20)); email.tap()
