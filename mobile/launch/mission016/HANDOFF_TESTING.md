@@ -69,3 +69,11 @@ Test large text/VoiceOver/Reduce Motion and deny Photos before allowing it.
 Direct publishing/OAuth/token-expiration/state/PKCE/revocation/provider retries
 remain blocked pending the reviewed server and official app configuration in
 SOCIAL_REQUIREMENTS.md. Mock tests are not an end-to-end integration pass.
+
+## Final observed result
+
+See ACCEPTANCE.md: 50 mobile, 5 native logic, 2 social-sheet and 3 recovery/
+permissions tests passed, plus the earlier full simulator walkthrough and 30
+repository tests. No physical target-app success is claimed. The simulator-only
+Photos-denied test explicitly checks the retained export/share fallback, then
+its prior add-only grant is restored. No physical permissions are changed.
