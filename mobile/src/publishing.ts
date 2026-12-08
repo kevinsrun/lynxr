@@ -1,8 +1,10 @@
 import type { Export, Project } from './studio/model';
 
-export type Destination = 'instagram' | 'other';
-export const destinations: { id: Destination; label: string }[] = [
-  { id: 'instagram', label: 'Instagram' }, { id: 'other', label: 'Other apps' },
+export type Destination = 'instagram' | 'tiktok' | 'other';
+export const destinations: { id: Destination; label: string; openURL?: string }[] = [
+  { id: 'instagram', label: 'Instagram', openURL: 'https://www.instagram.com/' },
+  { id: 'tiktok', label: 'TikTok', openURL: 'https://www.tiktok.com/' },
+  { id: 'other', label: 'Other apps' },
 ];
 export type HandoffResult = 'saved' | 'shared' | 'cancelled';
 export const outcomeText: Record<HandoffResult, string> = {

@@ -57,3 +57,15 @@ test('unverifiable responses cannot become a published, uploaded or submitted ou
 test('every destination remains fail-closed for official OAuth and API publishing', () => {
   for (const destination of destinations) assert.equal(publishingGate(destination.id).enabled, false);
 });
+
+test('Instagram and TikTok expose supported web/app fallbacks with no private schemes', () => {
+  assert.deepEqual(destinations.filter(d => d.openURL).map(d => d.id), ['instagram', 'tiktok']);
+  for (const destination of destinations) {
+    if (!destination.openURL) continue;
+    const url = new URL(destination.openURL);
+    assert.equal(url.protocol, 'https:');
+    assert.ok(['www.instagram.com', 'www.tiktok.com'].includes(url.hostname));
+    assert.equal(url.search, ''); assert.equal(url.username, ''); assert.equal(url.password, '');
+    assert.equal(publishingGate(destination.id).enabled, false);
+  }
+});

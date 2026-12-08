@@ -46,8 +46,9 @@ export default function Settings() {
     <View style={styles.card}>
       <Text accessibilityRole="header" style={styles.h2}>Connected accounts</Text>
       <Text style={styles.body}>Instagram · not connected</Text>
-      <Text style={styles.dim}>Account connection and direct publishing aren’t configured yet. You can share a finished MP4 and choose your account in Instagram.</Text>
-      <Text style={styles.dim}>Lynxr holds no Instagram grant to disconnect. Manage any sharing permissions in the destination app.</Text>
+      <Text style={styles.body}>TikTok · not connected</Text>
+      <Text style={styles.dim}>Account connection and direct publishing aren’t configured yet. You can share a finished MP4 and choose your account in the destination app.</Text>
+      <Text style={styles.dim}>Lynxr holds no Instagram or TikTok grant to disconnect. Manage any sharing permissions in the destination app.</Text>
     </View>
     <Button label="Sign out" disabled={busy} onPress={()=>void signOut()}/>
     <Text style={styles.h2}>Delete account</Text>
