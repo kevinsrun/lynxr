@@ -89,6 +89,8 @@ export default function Studio() {
     }
   }
   async function save(next: Project) {
+    // Viewing a project must not churn its revision or overwrite a recording manifest.
+    if (p && JSON.stringify(next) === JSON.stringify(p)) return p;
     const saved = await api.save(next);
     if (alive.current) setProject(saved);
     return saved;
@@ -155,8 +157,10 @@ export default function Studio() {
     </>);
   return (
     <Screen footer={p && shot ? <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6, backgroundColor: color.bg, borderTopWidth: 1, borderTopColor: color.edge }}>
-      <Text style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>Camera + teleprompter · Shot {index + 1} of {p.shots.length}</Text>
-      <Button label="Record with prompter" testID="record-shot" secondary={mode === 'export'}
+      <Text accessibilityLiveRegion="polite" style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>{p.shots.filter(s => selected(p, s)).length} of {p.shots.length} shots ready · originals retained</Text>
+      {mode === 'shots' && p.shots.every(s => selected(p, s)) && <Button label="Continue to edit" disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setMode('edit'); setPreview(null); })} />}
+      {mode === 'edit' && <Button label="Review export" disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setMode('export'); setPreview(null); })} />}
+      <Button label="Record with prompter" testID="record-shot" secondary={mode !== 'shots' || p.shots.every(s => selected(p, s))}
         disabled={busy || Platform.OS !== 'ios'} onPress={() => void perform(openCamera)} />
     </View> : undefined}>
       <Stack.Screen options={{ statusBarStyle: 'dark', orientation: 'default' }} />
@@ -371,9 +375,7 @@ export default function Studio() {
                   })
                 }
               />
-              <Text style={styles.dim}>
-                Save your changes before closing. Each take can be up to 3 minutes.
-              </Text>
+              <Text style={styles.dim}>Changes save when switching shots, stages or returning to projects. Save before leaving the app.</Text>
               <Text style={styles.h2}>
                 Takes · {p.takes.filter((t) => t.shotId === shot.id).length}
               </Text>
@@ -406,7 +408,8 @@ export default function Studio() {
                         />
                         <Button
                           secondary
-                          label="Select this take"
+                          compact
+                        label={t.id === shot.selectedTakeId ? 'Selected take' : 'Select this take'}
                           disabled={busy || t.id === shot.selectedTakeId}
                           onPress={() =>
                             void perform(async () => {

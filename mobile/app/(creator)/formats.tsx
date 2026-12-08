@@ -1,6 +1,6 @@
 import { Text } from '../../src/ui';
 import { useMemo, useRef, useState } from 'react';
-import { Switch, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import {
@@ -15,7 +15,7 @@ import { brandDisplay } from '../../src/script-display';
 import { useSession } from '../../src/auth';
 import { newProject } from '../../src/studio/model';
 import { studioService } from '../../src/studio/service';
-import { Back, Button, ErrorText, Screen, styles } from '../../src/ui';
+import { Back, Button, color, Icon, ErrorText, Screen, styles } from '../../src/ui';
 export default function FormatLibrary() {
   const owner = useSession()!.user.id;
   const router = useRouter();
@@ -83,20 +83,15 @@ export default function FormatLibrary() {
       <Text style={styles.dim}>Explore a structure for your next script. These authored designs have no measured performance ranking.</Text>
       {!chosen ? (
         formats.map((f) => (
-          <View key={f.id} style={styles.card}>
-            <Text style={styles.h2}>{f.name}</Text>
-            <Text style={styles.dim}>
-              Authored structure · exploratory
-            </Text>
-            <Button
-              label={`Inspect ${f.name}`}
-              onPress={() => {
-                setChosen(f);
-                setConsent(false);
-                setEvidence(false);
-              }}
-            />
-          </View>
+          <Pressable key={f.id} accessibilityRole="button" accessibilityLabel={`Inspect ${f.name}`}
+            style={({ pressed }) => [styles.card, { flexDirection: 'row', alignItems: 'center', opacity: pressed ? 0.7 : 1 }]}
+            onPress={() => { setChosen(f); setConsent(false); setEvidence(false); }}>
+            <View style={{ flex: 1, gap: 6 }}>
+              <Text style={styles.h2}>{f.name}</Text>
+              <Text style={styles.dim}>Authored structure · exploratory</Text>
+            </View>
+            <Icon name="chevron.right" fallback="›" size={16} tint={color.dim} />
+          </Pressable>
         ))
       ) : (
         <>

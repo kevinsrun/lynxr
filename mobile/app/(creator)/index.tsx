@@ -8,10 +8,11 @@ import { brandDisplay, scriptDisplay } from '../../src/script-display';
 import { workspace, type LibraryMode } from '../../src/workspace';
 import { desktop } from '../../src/theme';
 import { videoUrl } from '../../src/video-url';
-import { color, ErrorText, Field, Screen, styles, Text, Wordmark } from '../../src/ui';
+import { color, ErrorText, Field, Icon, useReducedMotion, Screen, styles, Text, Wordmark } from '../../src/ui';
 
 export default function Home() {
   const router = useRouter();
+  const reducedMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { data, error, loading, refresh } = useLibrary();
   const [mode, setMode] = useState<LibraryMode | null>(null);
@@ -45,7 +46,7 @@ export default function Home() {
     <Screen contentStyle={{ paddingHorizontal: 10 }} header={<View style={{ marginHorizontal: 10, marginTop: 10, padding: 6, borderRadius: 28, borderWidth: 1, borderColor: color.edge, backgroundColor: color.panel, boxShadow: desktop.shadowCard, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Menu" accessibilityState={{ expanded: menu }} onPress={() => setMenu(true)} style={{ width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><View accessible={false} style={{ gap: 3 }}>{[0, 1, 2].map(i => <View key={i} style={{ width: 16, height: 2, borderRadius: 1, backgroundColor: color.text2 }} />)}</View></Pressable>
       <Text accessibilityRole="header" style={[styles.dim, { flex: 1, textAlign: 'center', fontSize: 13, paddingLeft: 44 }]}>library</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={loading ? 'Refreshing…' : 'Refresh library'} disabled={loading} onPress={() => void refresh()} style={{ width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, color: color.dim }}>↻</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={loading ? 'Refreshing…' : 'Refresh library'} disabled={loading} onPress={() => void refresh()} style={{ width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="arrow.clockwise" fallback="↻" tint={color.dim} /></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Account" onPress={() => router.push('/settings')} style={{ width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Image source={require('../../assets/mark.png')} style={{ width: 28, height: 28 }} accessible={false} /></Pressable>
     </View>}
     footer={<View style={{ paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, backgroundColor: color.bg, gap: 6 }}>
@@ -57,7 +58,7 @@ export default function Home() {
         <Field accessibilityLabel="Paste a video link" clearButtonMode="while-editing" placeholder="Paste a video link…" value={url} onChangeText={v => { setUrl(v); setUrlError(null); }} autoCapitalize="none" autoCorrect={false} keyboardType="url" returnKeyType="go" onSubmitEditing={review}
           style={{ flex: 1, minWidth: 0, borderRadius: 999, borderColor: 'transparent', minHeight: 48, paddingHorizontal: 12 }} />
         <Pressable accessibilityRole="button" accessibilityLabel="Review video link" testID="create-script" accessibilityState={{ disabled: !url.trim() }} disabled={!url.trim()} onPress={review}
-          style={({ pressed }) => ({ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: color.fill, opacity: !url.trim() ? 0.5 : pressed ? 0.8 : 1 })}><Text style={{ color: color.onFill, fontSize: 25 }}>↑</Text></Pressable>
+          style={({ pressed }) => ({ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: color.fill, opacity: !url.trim() ? 0.5 : pressed ? 0.8 : 1 })}><Icon name="arrow.up" fallback="↑" tint={color.onFill} /></Pressable>
       </View>
       <Text style={[styles.dim, { fontSize: 11, textAlign: 'center' }]}>Instagram or TikTok · review before generating</Text>
     </View>}>
@@ -80,12 +81,12 @@ export default function Home() {
           const display = scriptDisplay(job, scriptTitle(job, data));
           return <Pressable key={job.id} testID={`script-${job.id}`} accessibilityRole="button" accessibilityLabel={`${display.title}, ${display.example ? 'Example script' : statusLabel(job)}`} onPress={() => router.push({ pathname: '/scripts/[id]', params: { id: job.id } })}
             style={({ pressed }) => [styles.card, { borderRadius: desktop.scriptRadius, minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, opacity: pressed ? 0.8 : 1 }]}>
-            <View style={{ flex: 1, gap: 7 }}><Text style={[styles.body, { fontWeight: '600' }]}>{view.mode === 'brand' ? display.title : job.brandId ? brandDisplay({ id: job.brandId, name: job.brandName || view.brands.find(b => b.id === job.brandId)?.name || 'Brand script' }) : 'Original script'}</Text><Text style={styles.pillText}>{statusLabel(job)}{display.example ? ' · Example' : ''}{job.brandName ? ` · ${brandDisplay({ id: job.brandId || '', name: job.brandName })}` : ''}</Text></View><Text style={{ fontSize: 21, color: color.dim }}>›</Text>
+            <View style={{ flex: 1, gap: 7 }}><Text style={[styles.body, { fontWeight: '600' }]}>{view.mode === 'brand' ? display.title : job.brandId ? brandDisplay({ id: job.brandId, name: job.brandName || view.brands.find(b => b.id === job.brandId)?.name || 'Brand script' }) : 'Original script'}</Text><Text style={styles.pillText}>{statusLabel(job)}{display.example ? ' · Example' : ''}{job.brandName ? ` · ${brandDisplay({ id: job.brandId || '', name: job.brandName })}` : ''}</Text></View><Icon name="chevron.right" fallback="›" size={16} tint={color.dim} />
           </Pressable>;
         })}
       </View>)}
     </Screen>
-    <Modal visible={menu} transparent animationType="fade" onRequestClose={() => closeMenu()}
+    <Modal visible={menu} transparent animationType={reducedMotion ? "none" : "fade"} onRequestClose={() => closeMenu()}
       onDismiss={() => { const action = afterDismiss.current; afterDismiss.current = null; action?.(); }}>
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: desktop.scrim, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 10, paddingHorizontal: 10 }}>
         {/* Keep dark system status icons legible; the modal inherits iOS bar style. */}
