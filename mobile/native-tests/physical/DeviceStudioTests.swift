@@ -357,20 +357,7 @@ final class InterfaceReviewTests: XCTestCase {
     app.swipeUp()
     tap("Copy caption"); XCTAssertTrue(app.buttons["Caption copied"].waitForExistence(timeout: 10))
     tap("Share to Instagram"); tap("Choose app")
-    let activity = app.otherElements["ActivityListView"].firstMatch
-    XCTAssertTrue(activity.waitForExistence(timeout: 15))
-    shot("22 Native MP4 share sheet")
-    let close = app.buttons["Close"].firstMatch
-    if close.exists { close.tap() }
-    else {
-      let dismiss = app.otherElements["PopoverDismissRegion"].firstMatch
-      XCTAssertTrue(dismiss.exists)
-      // iOS 27 can present the native activity grid as a popover. Tap outside its actual frame.
-      let popup = app.popovers.firstMatch
-      let frame = popup.frame
-      let outside = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 20, dy: max(110, frame.minY - 30)))
-      outside.tap()
-    }
+    cancelNativeActivity("22 Native MP4 share sheet")
     XCTAssertTrue(app.staticTexts["Sharing cancelled. Your video is still in Lynxr."].waitForExistence(timeout: 10))
     tap("Save video to Photos")
     let photosPrompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
@@ -383,6 +370,51 @@ final class InterfaceReviewTests: XCTestCase {
     shot("23 Saved outcome")
     tap("Done")
     XCTAssertTrue(app.buttons["Share finished video"].firstMatch.waitForExistence(timeout: 10))
+  }
+  func cancelNativeActivity(_ name: String) {
+    let activity = app.otherElements["ActivityListView"].firstMatch
+    XCTAssertTrue(activity.waitForExistence(timeout: 15))
+    shot(name)
+    let close = app.buttons["Close"].firstMatch
+    if close.exists { close.tap() }
+    else {
+      let dismiss = app.otherElements["PopoverDismissRegion"].firstMatch
+      XCTAssertTrue(dismiss.exists)
+      // iOS 27 can present the native activity grid as a popover. Tap outside its actual frame.
+      let popup = app.popovers.firstMatch
+      let frame = popup.frame
+      let outside = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 20, dy: max(110, frame.minY - 30)))
+      outside.tap()
+    }
+  }
+  func testTikTokHandoffWithoutSocialAccount() throws {
+    #if !targetEnvironment(simulator)
+    throw XCTSkip("Disposable simulator project only; no physical social accounts.")
+    #endif
+    app.launch(); XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 20))
+    tap("Creator projects"); tap("project-16000000-0000-4000-8000-000000000016")
+    tap("Export"); tap("Share finished video"); tap("TikTok")
+    XCTAssertTrue(app.buttons["Share to TikTok"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["Open TikTok"].exists)
+    shot("24 TikTok publishing sheet")
+    tap("Share to TikTok"); tap("Choose app")
+    cancelNativeActivity("25 TikTok native activity fallback")
+    XCTAssertTrue(app.staticTexts["Sharing cancelled. Your video is still in Lynxr."].waitForExistence(timeout: 10))
+    tap("Done")
+  }
+  func testPhotosDeniedRetainsExport() throws {
+    #if !targetEnvironment(simulator)
+    throw XCTSkip("Simulator-only permission denial; never change phone permissions.")
+    #endif
+    app.launch(); XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 20))
+    tap("Creator projects"); tap("project-16000000-0000-4000-8000-000000000016")
+    tap("Export"); tap("Share finished video"); tap("Save video to Photos")
+    let message = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Allow Photos additions in iOS Settings")).firstMatch
+    XCTAssertTrue(message.waitForExistence(timeout: 15))
+    XCTAssertTrue(app.buttons["Share to Instagram"].isEnabled)
+    XCTAssertFalse(app.buttons["Saved to Photos"].exists)
+    shot("26 Photos denial fallback")
+    tap("Done"); XCTAssertTrue(app.buttons["Share finished video"].firstMatch.waitForExistence(timeout: 10))
   }
   func login(_ address: String) {
     let email = app.textFields["Email"]; XCTAssertTrue(email.waitForExistence(timeout: 20)); email.tap()

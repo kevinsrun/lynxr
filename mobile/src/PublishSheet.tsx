@@ -13,6 +13,8 @@ export function PublishSheet({ project, exportID, owner, close }: {
   const api = useMemo(() => studioService(owner), [owner]);
   const reduced = useReducedMotion();
   const [destination, setDestination] = useState<Destination>('instagram');
+  const destinationInfo = destinations.find(d => d.id === destination)!;
+  const shareLabel = destination === 'other' ? 'Share video' : `Share to ${destinationInfo.label}`;
   const [caption, setCaption] = useState('');
   const [uri, setURI] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,7 +42,7 @@ export function PublishSheet({ project, exportID, owner, close }: {
     finally { lock.current = false; if (live.current) setBusy(false); }
   }
   function share() {
-    Alert.alert(destination === 'instagram' ? 'Share to Instagram?' : 'Share this video?',
+    Alert.alert(`${shareLabel}?`,
       'iOS will open its share sheet. Choose the destination there. Only the MP4 is sent; copy your caption separately. Finish and confirm posting in the receiving app.', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Choose app', onPress: () => void perform(async () => {
@@ -54,7 +56,7 @@ export function PublishSheet({ project, exportID, owner, close }: {
       <Text accessibilityRole="header" style={styles.h2}>Share your video</Text>
       <Button secondary compact label="Done" disabled={busy} onPress={close} />
     </View>} footer={<View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}>
-      <Button label={destination === 'instagram' ? 'Share to Instagram' : 'Share video'} disabled={busy || !uri} onPress={share} />
+      <Button label={shareLabel} disabled={busy || !uri} onPress={share} />
       <Text style={[styles.dim, { fontSize: 12, textAlign: 'center' }]}>Choose the app in the iOS share sheet · original retained</Text>
     </View>}>
       {uri && <Preview uri={uri} height={220} />}
@@ -78,6 +80,7 @@ export function PublishSheet({ project, exportID, owner, close }: {
       <View style={styles.card}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="person.crop.circle" fallback="○" /><Text style={styles.body}>Account chosen in the destination app</Text></View>
         <Text style={styles.dim}>{publishingGate(destination).reason}</Text>
+        {destination === 'tiktok' && <Text style={styles.dim}>Finish editing and choose privacy in TikTok. Sharing does not confirm a public post or an API draft upload.</Text>}
         {destination === 'instagram' && <Text style={styles.dim}>Choose Reel inside Instagram. Lynxr does not send to Stories or confirm publication.</Text>}
       </View>
       <ErrorText message={error} />
@@ -86,11 +89,11 @@ export function PublishSheet({ project, exportID, owner, close }: {
         const result = await api.saveVideo(project.id, exportID);
         if (live.current) { setOutcome(result); setSaved(result === 'saved'); }
       })} />
-      {destination === 'instagram' && <Button secondary compact label="Open Instagram" disabled={busy} onPress={() => void perform(async () => {
+      {destinationInfo.openURL && <Button secondary compact label={`Open ${destinationInfo.label}`} disabled={busy} onPress={() => void perform(async () => {
         // A universal link opens the supported website/app. It never transfers the MP4 or posts it.
-        await Linking.openURL('https://www.instagram.com/');
+        await Linking.openURL(destinationInfo.openURL!);
       })} />}
-      <Text style={styles.dim}>If the app is missing from sharing, save the video, open the app and select the saved MP4. Save to Files is also available in iOS sharing. The receiving app controls supported formats and account eligibility.</Text>
+      <Text style={styles.dim}>Open uses the app or its website; it does not transfer the video. If the app is missing from sharing, save the video, open the app and select the saved MP4. Save to Files is also available in iOS sharing. The receiving app controls supported formats and account eligibility.</Text>
     </Screen>
   </Modal>;
 }

@@ -1,8 +1,9 @@
 # Social integration requirements — verified 2026-12-08
 
 This is a configuration/approval matrix, not a claim that Lynxr has platform
-approval. No developer-app identifiers or approved disposable social accounts
-have been supplied in this session. No social token, API upload, public hosting,
+approval. No developer-app identifiers have been supplied in this session. The owner
+confirmed that both social apps are installed but approved disposable accounts
+are unavailable. No social token, API upload, public hosting,
 OAuth redirect or production backend is enabled by this increment.
 
 ## Instagram
@@ -37,6 +38,8 @@ force a Reel destination or establish a media ID. Stories is a different flow.
 
 [Media insights](https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights)
 are account/media/permission dependent; missing/unsupported metrics remain unknown.
+The detailed insights reference was unavailable through the documentation reader;
+endpoint-specific metric eligibility must be rechecked before implementation.
 No insights access or engagement measurements are implemented here.
 
 ## TikTok
