@@ -33,3 +33,31 @@ are recorded separately; visual polish is not a claim of complete accessibility.
 allows the documented native accessibility exception for action text; all other
 active desktop token/provenance checks remain. Native simulator and physical
 checks will be reported independently. No reinstall/uninstall or recording reset.
+
+## Observed results — 2026-12-08
+
+TypeScript and all 41 offline mobile tests passed. The existing backend suite
+passed 30/30; stamp check passed on 157 pages. GitHub mobile CI additionally ran
+17 real isolated Postgres tests in 6.239s; all five checks on PR #6 passed.
+
+The full simulator interface/authentication/cold-session walkthrough passed
+1/1 (151.212s), `Mission016UX02.xcresult`, using build 6. Fresh screenshots in
+`screenshots/` are unaltered XCTest captures with explicit example content.
+The first run failed a stale test assertion requiring build 4; the corrected
+assertion checks the displayed version/build without pinning a historic build.
+
+| Before | After |
+| --- | --- |
+| ![Script before](../mission014/screenshots/native/09-script-detail.png) | ![Script after](screenshots/09-script-detail.png) |
+| ![Formats before](../mission014/screenshots/native/13-format-structure.png) | ![Formats after](screenshots/13-format-structure.png) |
+
+Physical-device verification remains blocked: owner cannot connect the phone now.
+No device installation, signing renewal, sensor validation or social handoff was
+claimed. No physical recordings/metadata were accessed or changed in this mission.
+Personal Team signature needs renewal before a future over-install. The simulator
+build is not a signed physical-device distribution build.
+
+`npm audit` reports inherited Expo/fingerprint/minimatch, cross-spawn and terser
+findings. No SDK downgrade or broad dependency fix was folded into this UX patch;
+review dependency remediation separately before distribution. No new service or
+secret was introduced.
