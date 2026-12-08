@@ -425,6 +425,25 @@ final class InterfaceReviewTests: XCTestCase {
     if app.buttons["Not Now"].waitForExistence(timeout: 2) { app.buttons["Not Now"].tap() }
     dismissPasswordPrompt()
   }
+  func testAnalyticsDisabledWithoutProject() {
+    app.launch()
+    if !app.buttons["Account"].waitForExistence(timeout: 5) { login("ios-local@example.invalid") }
+    tap("Account")
+    let toggle = app.switches["Share usage analytics"]
+    XCTAssertTrue(toggle.waitForExistence(timeout: 15))
+    for _ in 0..<8 where !toggle.isHittable { app.swipeUp() }
+    XCTAssertFalse(toggle.isEnabled)
+    XCTAssertEqual(toggle.value as? String, "0")
+    XCTAssertTrue(app.staticTexts["Usage analytics isn’t available in this build yet."].exists)
+    shot("27 Usage analytics disabled without project")
+    tap("Back to library"); app.terminate(); app.launch()
+    XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 20))
+    tap("Account")
+    XCTAssertTrue(toggle.waitForExistence(timeout: 15))
+    XCTAssertFalse(toggle.isEnabled); XCTAssertEqual(toggle.value as? String, "0")
+    tap("Back to library")
+  }
+
   func testAccountIsolationWithoutMediaMutation() {
     app.launch()
     if app.buttons["Account"].waitForExistence(timeout: 3) { tap("Account"); tap("Sign out") }

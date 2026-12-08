@@ -1,3 +1,4 @@
+import { analytics } from '../../../src/analytics';
 import { Text, Field as TextInput } from '../../../src/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, Platform, Pressable, Switch, View } from 'react-native';
@@ -20,6 +21,10 @@ export default function Studio() {
   const [p, setProject] = useState<Project | null>(null);
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState<'shots' | 'edit' | 'export'>('shots');
+  const hasProject = p !== null;
+  useEffect(() => {
+    if (hasProject) analytics.capture(owner, { event: 'mobile_studio_stage_viewed', stage: mode });
+  }, [owner, mode, hasProject]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -511,6 +516,7 @@ export default function Studio() {
                     setPreview(null);
                     const result = await api.export(id);
                     setProject(result);
+                    analytics.capture(owner, { event: 'mobile_export_completed' });
                     const last = result.exports.at(-1)!;
                     setPreview(await api.uri(id, last.file));
                   })

@@ -1,5 +1,8 @@
 import { Text } from '../src/ui';
-import { Stack } from 'expo-router';
+import { Stack, useSegments } from 'expo-router';
+import { useEffect, useSyncExternalStore } from 'react';
+import { analytics } from '../src/analytics';
+import { screenName } from '../src/analytics/policy';
 import { StatusBar } from 'expo-status-bar';
 
 import { useFonts } from 'expo-font';
@@ -9,6 +12,13 @@ import { color, Loading, Screen, styles } from '../src/ui';
 
 function Routes() {
   const session = useSession();
+  const segments = useSegments();
+  const screen = screenName(segments);
+  const owner = session?.user.id;
+  const { enabled } = useSyncExternalStore(analytics.subscribe, analytics.getState, analytics.getState);
+  useEffect(() => {
+    if (owner && screen && enabled) analytics.capture(owner, { event: 'mobile_screen_viewed', screen });
+  }, [owner, screen, enabled]);
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
     <Stack.Protected guard={!session}>
       <Stack.Screen name="sign-in" />

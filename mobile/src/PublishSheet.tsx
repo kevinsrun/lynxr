@@ -1,3 +1,4 @@
+import { analytics } from './analytics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Modal, Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -41,12 +42,22 @@ export function PublishSheet({ project, exportID, owner, close }: {
     catch (e) { if (live.current) setError(e instanceof Error ? e.message : 'Couldn’t complete this action. Your video is retained.'); }
     finally { lock.current = false; if (live.current) setBusy(false); }
   }
+  async function handoff(method: 'system_share' | 'photos', action: () => Promise<HandoffResult>) {
+    try {
+      const result = await action();
+      analytics.capture(owner, { event: 'mobile_handoff_result', destination, method, outcome: result });
+      return result;
+    } catch (error) {
+      analytics.capture(owner, { event: 'mobile_handoff_result', destination, method, outcome: 'failed' });
+      throw error;
+    }
+  }
   function share() {
     Alert.alert(`${shareLabel}?`,
       'iOS will open its share sheet. Choose the destination there. Only the MP4 is sent; copy your caption separately. Finish and confirm posting in the receiving app.', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Choose app', onPress: () => void perform(async () => {
-          const result = await api.share(project.id, exportID);
+          const result = await handoff('system_share', () => api.share(project.id, exportID));
           if (live.current) { setOutcome(result); if (result === 'saved') setSaved(true); }
         }) },
       ]);
@@ -86,7 +97,7 @@ export function PublishSheet({ project, exportID, owner, close }: {
       <ErrorText message={error} />
       {outcome && <Text accessibilityLiveRegion="polite" style={styles.body}>{outcomeText[outcome]}</Text>}
       <Button secondary label={saved ? 'Saved to Photos' : 'Save video to Photos'} disabled={busy || !uri || saved} onPress={() => void perform(async () => {
-        const result = await api.saveVideo(project.id, exportID);
+        const result = await handoff('photos', () => api.saveVideo(project.id, exportID));
         if (live.current) { setOutcome(result); setSaved(result === 'saved'); }
       })} />
       {destinationInfo.openURL && <Button secondary compact label={`Open ${destinationInfo.label}`} disabled={busy} onPress={() => void perform(async () => {
