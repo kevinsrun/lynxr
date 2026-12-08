@@ -11,11 +11,12 @@
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "io.lynxr.mobile",
-      "buildNumber": "6",
+      "buildNumber": "7",
       "supportsTablet": false,
       "infoPlist": {
         "NSCameraUsageDescription": "Use your camera to record clips in Creator Studio.",
-        "NSMicrophoneUsageDescription": "Record sound with your video clips."
+        "NSMicrophoneUsageDescription": "Record sound with your video clips.",
+        "NSPhotoLibraryAddUsageDescription": "Save a finished video to Photos when you choose Save video."
       }
     },
     "android": {

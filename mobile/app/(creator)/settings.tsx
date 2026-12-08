@@ -43,6 +43,12 @@ export default function Settings() {
       <Text style={styles.dim}>{process.env.EXPO_PUBLIC_LOCAL_TEST === '1' ? 'Isolated environment · example accounts · real generation disconnected' : 'Configured service · capability availability is controlled by the server'}</Text>
       <Text style={styles.dim}>Recording projects are stored on this device. App information contains no account credentials.</Text>
     </View>}
+    <View style={styles.card}>
+      <Text accessibilityRole="header" style={styles.h2}>Connected accounts</Text>
+      <Text style={styles.body}>Instagram · not connected</Text>
+      <Text style={styles.dim}>Account connection and direct publishing aren’t configured yet. You can share a finished MP4 and choose your account in Instagram.</Text>
+      <Text style={styles.dim}>Lynxr holds no Instagram grant to disconnect. Manage any sharing permissions in the destination app.</Text>
+    </View>
     <Button label="Sign out" disabled={busy} onPress={()=>void signOut()}/>
     <Text style={styles.h2}>Delete account</Text>
     <Text style={styles.body}>Request permanent deletion of your entire Lynxr account and associated personal data, including your web account. Fulfillment is manual, within 30 days; we’ll confirm completion by email. This is a deletion request, not immediate deletion. New mobile generation is disabled once requested.</Text>

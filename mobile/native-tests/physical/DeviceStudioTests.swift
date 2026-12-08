@@ -338,6 +338,52 @@ final class InterfaceReviewTests: XCTestCase {
     tap("Back to shots")
     XCTAssertTrue(app.buttons["record-shot"].waitForExistence(timeout: 15))
   }
+  func testPublishingSheetCancellationAndSave() throws {
+    #if !targetEnvironment(simulator)
+    throw XCTSkip("Requires disposable simulator publishing_fixture.py media, never physical recordings.")
+    #endif
+    app.launch()
+    XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 20))
+    tap("Creator projects"); tap("project-16000000-0000-4000-8000-000000000016")
+    tap("Export"); tap("Export playable MP4")
+    XCTAssertTrue(app.buttons["Share finished video"].firstMatch.waitForExistence(timeout: 60))
+    tap("Share finished video")
+    XCTAssertTrue(app.buttons["Share to Instagram"].waitForExistence(timeout: 15))
+    XCTAssertTrue(app.buttons["Done"].isHittable)
+    shot("21 Instagram publishing sheet")
+    XCTAssertFalse(app.buttons["Copy caption"].isEnabled)
+    let caption = app.descendants(matching: .any).matching(identifier: "post-caption").firstMatch; XCTAssertTrue(caption.exists)
+    caption.tap(); caption.typeText("Artificial video for UI acceptance only.")
+    app.swipeUp()
+    tap("Copy caption"); XCTAssertTrue(app.buttons["Caption copied"].waitForExistence(timeout: 10))
+    tap("Share to Instagram"); tap("Choose app")
+    let activity = app.otherElements["ActivityListView"].firstMatch
+    XCTAssertTrue(activity.waitForExistence(timeout: 15))
+    shot("22 Native MP4 share sheet")
+    let close = app.buttons["Close"].firstMatch
+    if close.exists { close.tap() }
+    else {
+      let dismiss = app.otherElements["PopoverDismissRegion"].firstMatch
+      XCTAssertTrue(dismiss.exists)
+      // iOS 27 can present the native activity grid as a popover. Tap outside its actual frame.
+      let popup = app.popovers.firstMatch
+      let frame = popup.frame
+      let outside = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 20, dy: max(110, frame.minY - 30)))
+      outside.tap()
+    }
+    XCTAssertTrue(app.staticTexts["Sharing cancelled. Your video is still in Lynxr."].waitForExistence(timeout: 10))
+    tap("Save video to Photos")
+    let photosPrompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+    if photosPrompt.waitForExistence(timeout: 3) {
+      let allow = photosPrompt.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Allow")).firstMatch
+      XCTAssertTrue(allow.exists); allow.tap()
+    }
+    XCTAssertTrue(app.buttons["Saved to Photos"].waitForExistence(timeout: 20))
+    XCTAssertFalse(app.buttons["Saved to Photos"].isEnabled)
+    shot("23 Saved outcome")
+    tap("Done")
+    XCTAssertTrue(app.buttons["Share finished video"].firstMatch.waitForExistence(timeout: 10))
+  }
   func login(_ address: String) {
     let email = app.textFields["Email"]; XCTAssertTrue(email.waitForExistence(timeout: 20)); email.tap()
     for c in address { email.typeText(String(c)) }

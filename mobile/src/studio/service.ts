@@ -1,4 +1,5 @@
 import { studioNative } from '../../modules/lynxr-studio';
+import { handoffSession } from '../publishing';
 import type { Project } from './model';
 let target: string | null = null;
 let initialized = false;
@@ -15,6 +16,7 @@ export function setStudioOwner(owner: string | null) {
   return ready;
 }
 export function studioService(owner: string) {
+  const handoff = handoffSession(() => target, owner);
   async function call<T>(run: () => Promise<T>) {
     await ready;
     if (!studioNative)
@@ -54,6 +56,8 @@ export function studioService(owner: string) {
       call<string>(() => studioNative!.uri(owner, id, file)),
     export: (id: string) =>
       call(async () => decode(await studioNative!.exportMovie(owner, id))),
+    share: (id: string, exportID: string) => call(() => handoff(() => studioNative!.shareVideo(owner, id, exportID))),
+    saveVideo: (id: string, exportID: string) => call(() => handoff(() => studioNative!.saveVideo(owner, id, exportID))),
     cancel: () => studioNative?.cancelExport(),
     freeBytes: () => call<number>(() => studioNative!.freeBytes()),
     permissions: () => call<boolean>(() => studioNative!.permissions()),

@@ -35,6 +35,7 @@ if (
       `${name}/StudioNativeTests.swift`,
       '../modules/lynxr-studio/ios/StudioStore.swift',
       '../modules/lynxr-studio/ios/StudioMedia.swift',
+      '../modules/lynxr-studio/ios/StudioHandoff.swift',
     ],
     'PBXSourcesBuildPhase',
     'Sources',
