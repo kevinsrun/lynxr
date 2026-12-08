@@ -1,3 +1,4 @@
+import { AnalyticsSettings } from '../../src/analytics/Settings';
 import { Text } from '../../src/ui';
 import { useState } from 'react';
 import { Alert, Linking, View } from 'react-native';
@@ -50,6 +51,7 @@ export default function Settings() {
       <Text style={styles.dim}>Account connection and direct publishing aren’t configured yet. You can share a finished MP4 and choose your account in the destination app.</Text>
       <Text style={styles.dim}>Lynxr holds no Instagram or TikTok grant to disconnect. Manage any sharing permissions in the destination app.</Text>
     </View>
+    <AnalyticsSettings />
     <Button label="Sign out" disabled={busy} onPress={()=>void signOut()}/>
     <Text style={styles.h2}>Delete account</Text>
     <Text style={styles.body}>Request permanent deletion of your entire Lynxr account and associated personal data, including your web account. Fulfillment is manual, within 30 days; we’ll confirm completion by email. This is a deletion request, not immediate deletion. New mobile generation is disabled once requested.</Text>

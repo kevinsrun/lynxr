@@ -1,3 +1,4 @@
+import { analytics } from '../../src/analytics';
 import { Text, Field as TextInput } from '../../src/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, Switch, View } from 'react-native';
@@ -70,6 +71,7 @@ export default function Create() {
     await outbox.save(s); setPending(s);
     if (selectedShare) await shareInbox.acknowledge(selectedShare, session.user.id);
     const id = await api.submit(s);
+    analytics.capture(session.user.id, { event: 'mobile_generation_acknowledged', kind: s.brand ? 'brand' : 'original' });
     await outbox.clear(); setPending(null);
     await refresh(); router.replace({ pathname: '/scripts/[id]', params: { id } });
   }

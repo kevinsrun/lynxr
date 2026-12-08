@@ -1,3 +1,4 @@
+import { analytics } from '../analytics';
 import { Text } from '../ui';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { AppState, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -82,7 +83,7 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
         const { state: value, message: detail } = e.nativeEvent;
         setState(value); setMessage(detail || '');
         if (value === 'recording') { setElapsed(0); setPlaying(prompt); }
-        if (value === 'saved') { setRecording(false); setPlaying(false); saved(); }
+        if (value === 'saved') { setRecording(false); setPlaying(false); analytics.capture(owner, { event: 'mobile_recording_saved' }); saved(); }
         if (value === 'error') { setCountdown(null); setRecording(false); setPlaying(false); }
       }} />
     <View pointerEvents="box-none" style={[s.overlay, { paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 16) }]}>

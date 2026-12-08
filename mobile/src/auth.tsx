@@ -1,3 +1,4 @@
+import { analytics } from './analytics';
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -19,7 +20,7 @@ export function AuthProvider({ children, loading }: { children: ReactNode; loadi
     if (!client) return;
     const auth = client.auth;
     storage.clearIssue();
-    const stop = observeSession(auth, next => { void setStudioOwner(next.session?.user.id ?? null).catch(() => {}); setState(next); }, storage.hasIssue);
+    const stop = observeSession(auth, next => { void analytics.setOwner(next.session?.user.id ?? null); void setStudioOwner(next.session?.user.id ?? null).catch(() => {}); setState(next); }, storage.hasIssue);
     const activate = (state: string | null | undefined) => {
       // Supabase handles refresh failures internally. Never log raw auth errors.
       if (state == null || state === 'active') void auth.startAutoRefresh().catch(() => {});
@@ -29,6 +30,7 @@ export function AuthProvider({ children, loading }: { children: ReactNode; loadi
     activate(AppState.currentState);
     return () => {
       stop();
+      void analytics.setOwner(null);
       listener.remove();
       void auth.stopAutoRefresh().catch(() => {});
     };
