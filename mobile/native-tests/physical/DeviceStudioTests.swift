@@ -260,7 +260,7 @@ final class InterfaceReviewTests: XCTestCase {
     app.terminate(); app.launch()
     XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 20))
     tap("Account"); tap("App information")
-    XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "build 4")).firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Version ", " · build ")).firstMatch.waitForExistence(timeout: 10))
     shot("12 App information"); tap("Back to library")
     shot("02 Brand library")
     tap("Menu"); shot("03 Native drawer"); tap("Close menu")

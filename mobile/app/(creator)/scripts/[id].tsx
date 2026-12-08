@@ -28,7 +28,15 @@ export default function ScriptDetail() {
   const source = job?.sourceUrl || (Array.isArray(data?.library) ? data.library.find(item => item.id === job?.libraryId)?.url : undefined);
   let sourceUrl: string | undefined;
   try { if (source) sourceUrl = videoUrl(source); } catch { /* Unrecognized legacy sources remain text, never arbitrary links. */ }
-  return <Screen>
+  return <Screen footer={job?.status === 'done' ? <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}><Button label="Open Creator Studio" disabled={busy} onPress={() => {
+        setBusy(true); setActionError(null);
+        const api = studioService(session.user.id);
+        void api.list().then(async projects => {
+          const existing = projects.find(p => !p.damaged && p.script.id === job.id);
+          const project = existing ?? await api.save(newProject(session.user.id, job, scriptTitle(job, data), randomUUID, new Date().toISOString()), true);
+          router.push({ pathname: '/studio/[project]', params: { project: project.id } });
+        }).catch(e => setActionError(e.message)).finally(() => setBusy(false));
+      }} /><Text style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>script → record → edit → share</Text></View> : undefined}>
     <View style={styles.bar}>
       <Back onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
       <Button secondary compact label={loading ? 'Refreshing…' : 'Refresh'} disabled={loading} onPress={() => void refresh()} />
@@ -59,15 +67,6 @@ export default function ScriptDetail() {
       </View>}
       {!!sections.length && <Button secondary label={copied ? 'Copied' : 'Copy script'} onPress={() => {
         void Clipboard.setStringAsync(sections.map(s=>s.title+'\n'+s.lines.join('\n')).join('\n\n')).then(ok=>{if(ok)setCopied(true);else setActionError('Couldn’t copy this script.');}).catch(()=>setActionError('Couldn’t copy this script.'));
-      }} />}
-      {job.status === 'done' && <Button label="Open Creator Studio" disabled={busy} onPress={() => {
-        setBusy(true); setActionError(null);
-        const api = studioService(session.user.id);
-        void api.list().then(async projects => {
-          const existing = projects.find(p => !p.damaged && p.script.id === job.id);
-          const project = existing ?? await api.save(newProject(session.user.id, job, scriptTitle(job, data), randomUUID, new Date().toISOString()), true);
-          router.push({ pathname: '/studio/[project]', params: { project: project.id } });
-        }).catch(e => setActionError(e.message)).finally(() => setBusy(false));
       }} />}
       {job.status === 'done' && <Text style={styles.dim}>Edit your shot list and script in Creator Studio. Changes stay with your recording project.</Text>}
       {sections.map(({ title, lines }) => <View key={title} style={styles.card}>

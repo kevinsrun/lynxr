@@ -1,6 +1,6 @@
 import { Text, Field as TextInput } from '../src/ui';
-import { useRef, useState } from 'react';
-import { Keyboard, View } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { Keyboard, View, TextInput as NativeInput } from 'react-native';
 import { client, storage } from '../src/native-client';
 import { Button, color, ErrorText, Screen, styles, Wordmark } from '../src/ui';
 
@@ -10,6 +10,7 @@ export default function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const lock = useRef(false);
+  const passwordInput = useRef<ComponentRef<typeof NativeInput>>(null);
 
   async function submit() {
     if (!client || lock.current || !email.trim() || !password) return;
@@ -45,9 +46,10 @@ export default function SignIn() {
       <Text style={styles.kicker}>Email</Text>
       <TextInput accessibilityLabel="Email" style={styles.input} value={email} onChangeText={setEmail}
         placeholder="you@example.com" placeholderTextColor={color.dim} autoCapitalize="none"
-        autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!busy} />
+        autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!busy}
+        returnKeyType="next" onSubmitEditing={() => passwordInput.current?.focus()} />
       <Text style={styles.kicker}>Password</Text>
-      <TextInput accessibilityLabel="Password" style={styles.input} value={password} onChangeText={setPassword}
+      <TextInput ref={passwordInput} accessibilityLabel="Password" style={styles.input} value={password} onChangeText={setPassword}
         secureTextEntry autoCapitalize="none" autoComplete="current-password" editable={!busy}
         returnKeyType="go" onSubmitEditing={submit} />
       <ErrorText message={error} />

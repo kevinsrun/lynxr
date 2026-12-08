@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text as NativeText, TextInput as NativeInput, View, type TextProps, type TextInputProps, type ViewStyle } from 'react-native';
+import { useEffect, useState } from 'react';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { AccessibilityInfo, ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text as NativeText, TextInput as NativeInput, View, type TextProps, type TextInputProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { brand } from './branding';
 import { desktop, face } from './theme';
@@ -43,7 +44,7 @@ export function Text({ style, ...props }: TextProps) {
   return <NativeText {...props} style={[{ fontFamily: face.ui, color: color.ink }, style]} />;
 }
 
-export function Field({ style, onFocus, onBlur, ...props }: TextInputProps) {
+export function Field({ style, onFocus, onBlur, ...props }: TextInputProps & { ref?: import('react').Ref<import('react').ComponentRef<typeof NativeInput>> }) {
   const [focused, setFocused] = useState(false);
   return <NativeInput placeholderTextColor={color.dim} selectionColor={color.accent} keyboardAppearance="light" {...props}
     onFocus={e => { setFocused(true); onFocus?.(e); }} onBlur={e => { setFocused(false); onBlur?.(e); }}
@@ -54,7 +55,7 @@ export function Screen({ children, header, footer, contentStyle }: { children: R
   return <SafeAreaView style={styles.screen} edges={['top', 'bottom', 'left', 'right']}>
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {header}
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, contentStyle]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, contentStyle]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
         {children}
       </ScrollView>
       {footer}
@@ -82,7 +83,7 @@ export function Button({ label, onPress, secondary, disabled, testID, compact }:
 export function Back({ onPress, label = 'Back to library', disabled }: { onPress: () => void; label?: string; disabled?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => ({ minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 9, opacity: pressed ? 0.5 : 1 })}>
-    <Text style={{ color: color.ink, fontSize: 25 }}>‹</Text>
+    <Icon name="chevron.left" fallback="‹" size={18} />
     <Text style={{ color: color.dim, fontSize: 14, textTransform: 'lowercase' }}>{label}</Text>
   </Pressable>;
 }
@@ -96,4 +97,22 @@ export function Loading({ label }: { label: string }) {
 
 export function ErrorText({ message }: { message: string | null }) {
   return message ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{message}</Text> : null;
+}
+
+/** Static symbols avoid decorative motion. Labels belong to their parent control. */
+export function Icon({ name, fallback, size = 20, tint = color.ink }: {
+  name: SymbolViewProps['name']; fallback: string; size?: number; tint?: string;
+}) {
+  return Platform.OS === 'ios' ? <SymbolView name={name} size={size} tintColor={tint} accessible={false} />
+    : <Text accessible={false} style={{ fontSize: size, color: tint }}>{fallback}</Text>;
+}
+export function useReducedMotion() {
+  const [reduced, setReduced] = useState(true);
+  useEffect(() => {
+    let active = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (active) setReduced(value); });
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
+    return () => { active = false; sub.remove(); };
+  }, []);
+  return reduced;
 }
