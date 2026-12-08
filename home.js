@@ -514,100 +514,6 @@ for (const el of document.querySelectorAll("[data-carry-utm]")) {
   });
 })();
 
-/* THE CARDS' PICTURES MOVE WITH THE SCROLL, SLOWLY ENOUGH TO SEE (owner, 2026-11-14: "slight animations ... that relates to
-   the scroll ... all displays possible"; then "have the effects be slower. right now its too quick to even see"; app.css
-   "THE CARDS' PICTURES MOVE WITH THE SCROLL"). This script drives them in EVERY browser: CSS's own scroll-linked
-   animations (the @supports path in app.css) can never move slower than the scroll itself, and a quick flick finished
-   them in a fraction of a second. #lp-how gets .lp-scrub-js, which makes every moving piece a PAUSED 1 s CSS animation;
-   this sets each one's currentTime (Web Animations API, no style attribute: CSP-safe) from its card's progress through
-   the screen (0 = the card's top at the bottom of the screen, 1 = its bottom at the top: CSS's `cover` range), mapped
-   through the piece's own --lpm-a / --lpm-b window. THE DRAWN PROGRESS FOLLOWS THE SCROLL AT A CAPPED SPEED: at most
-   SPEED of the card's progress per second, easing into where the scroll put it over its last stretch (TAU). So a
-   slow scroll moves the pictures with it (a quarter-second behind), while a fast one plays each card's sequence over
-   about 1.5 s instead of in one frame (the stretches where no piece moves, below .10 and above .48, are skipped, so
-   there is no dead wait). Scrolling back up runs it backwards the same way. A rAF loop runs only while a
-   card on screen is still catching up, then stops: nothing runs on a still page once the pictures have settled.
-   Cards off screen are set at once (0 below, 1 above): nothing animates where nobody sees it. A card already on
-   screen when the page loads starts settled. Under reduced motion it stops (app.css gives the pieces no animation
-   then) and starts again if reduced motion is switched back off. Without IntersectionObserver or
-   element.getAnimations it never starts, and app.css's CSS-only path (where supported) or the static design remains. */
-(function cardScrub() {
-  const how = document.getElementById("lp-how");
-  if (!how || !document.body.classList.contains("home")) return;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  if (!("IntersectionObserver" in window) || typeof how.getAnimations !== "function") return;
-  const SPEED = 0.25;  // card progress per second, at most: a card's pieces (between .10 and .48) take ~1.5 s or more
-  const TAU = 0.25;    // seconds: the ease into the target once it is close
-  const LO = 0.1, HI = 0.48;   // app.css: no piece moves below .10 or above .48, so the drawn progress skips those stretches
-  const cards = [...how.querySelectorAll(".lp-how-card")];
-  const span = new WeakMap();                                     // animation -> [a, b], read once from its piece's CSS
-  const windowOf = (anim) => {
-    let w = span.get(anim);
-    if (!w) {
-      const fx = anim.effect, cs = getComputedStyle(fx.target, fx.pseudoElement || null);
-      w = [parseFloat(cs.getPropertyValue("--lpm-a")) || 0, parseFloat(cs.getPropertyValue("--lpm-b")) || 1];
-      span.set(anim, w);
-    }
-    return w;
-  };
-  const shown = new Map();                                        // card -> the progress drawn now
-  const setCard = (card, p) => {
-    shown.set(card, p);
-    for (const anim of card.getAnimations({ subtree: true })) {
-      const [a, b] = windowOf(anim);
-      anim.currentTime = Math.min(1, Math.max(0, (p - a) / (b - a))) * 1000;
-    }
-  };
-  const live = new Set();
-  let raf = 0, last = 0;
-  const frame = (now) => {
-    raf = 0;
-    const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
-    last = now;
-    const vh = innerHeight;
-    let busy = false;
-    for (const c of live) {
-      const r = c.getBoundingClientRect();
-      const goal = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-      if (!shown.has(c)) { setCard(c, goal); continue; }          // on screen at load: start settled
-      let p = shown.get(c);
-      if (goal > p && p < LO) p = Math.min(goal, LO);            // nothing to see down there: no dead wait before it moves
-      else if (goal < p && p > HI) p = Math.max(goal, HI);
-      const d = goal - p;
-      if (Math.abs(d) < 0.0005) { if (p !== shown.get(c) || d) setCard(c, goal); continue; }
-      let step = d * (1 - Math.exp(-dt / TAU));
-      const cap = SPEED * dt;
-      if (Math.abs(step) > cap) step = Math.sign(d) * cap;
-      setCard(c, p + step);
-      busy = true;
-    }
-    if (busy) raf = requestAnimationFrame(frame);
-    else last = 0;
-  };
-  const ask = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  const io = new IntersectionObserver((list) => {
-    for (const en of list) {
-      if (en.isIntersecting) live.add(en.target);
-      else { live.delete(en.target); setCard(en.target, en.boundingClientRect.top < 0 ? 1 : 0); }
-    }
-    ask();
-  });
-  const start = () => {                                           // the class first: it creates the paused animations
-    how.classList.add("lp-scrub-js");
-    for (const c of cards) io.observe(c);                         // observing reports every card once, so each gets set
-    addEventListener("scroll", ask, { passive: true });
-    addEventListener("resize", ask, { passive: true });
-  };
-  const stop = () => {
-    io.disconnect(); live.clear(); shown.clear();
-    cancelAnimationFrame(raf); raf = 0; last = 0;
-    removeEventListener("scroll", ask);
-    removeEventListener("resize", ask);
-    how.classList.remove("lp-scrub-js");
-  };
-  calm.addEventListener("change", () => (calm.matches ? stop() : start()));
-  if (!calm.matches) start();
-})();
 
 /* ===========================================================================================================
    THE WAITLIST — client logic (owner, 2026-11-20; plan ~/.claude/plans/waitlist-referral-queue.md, step 7).
@@ -695,6 +601,7 @@ const WL_UI = {
   loading: null,   // (what: "spot" | "join")            a call is in flight
   wait: null,      // (email)                            the wait card was opened (email prefill, or "")
   joined: null,    // (answer, email)                    the answer to a join: {status: new|exists|account|bad_email|limited|off|error, ...}
+  joinedSays: null, // (answer) -> the join card's line for an answer that is not "new" (the landing's email field shows it too)
   spot: null,      // (answer, {token, confirm, stop})   the answer to a spot load: {state: waiting|released|left|none|limited|off|error, name?, ...}
                    //                                    ("unconfirmed" from a database not yet re-run is painted exactly as waiting)
   gift: null,      // (answer, {code, phase: "peek"|"claim", email})   a gift link: peek {state: ok|used_up|none|off|limited|error},
@@ -1031,7 +938,26 @@ function wlOpen(email) {
   }
   if (WL_UI.wait) WL_UI.wait(addr);
 }
-window.lynxrWaitlist = { open: wlOpen };
+/** THE LANDING'S EMAIL FIELD (owner, 2026-12-08, landing mockup main-21: "change this to just the email input"). It joins
+    through wlSubmit, the join card's own path: the same address check (a bad one sends nothing), the same request with
+    the same consent tag, source and friend's code, the same private link kept on this device and the same "account"
+    handling. Then the person lands where the card would have taken them:
+    - a brand-new entry: THE QUEUE PAGE (wlSubmit's painter has already drawn it; this shows it, and Back returns);
+    - this email already has access: the join card with their email in it and the card's "Sign in below" line, so the
+      card's own Sign in switch is right there;
+    - anything else (already on the list, limited, paused, offline, trouble): the landing says the card's own line in
+      place (WL_UI.joinedSays). Nothing else moves.
+    Resolves {out, say}: the join answer, and the line for the landing to show ("" when a card took over or the address
+    was refused, which the landing words itself). */
+async function wlJoinInline(raw) {
+  const email = String(raw || "").trim().toLowerCase();
+  const out = await wlSubmit(email);
+  if (out.status === "new") { if (typeof showGate === "function") showGate("spot"); return { out, say: "" }; }
+  if (out.status === "account") { wlOpen(email); if (WL_UI.joined) WL_UI.joined(out, email); return { out, say: "" }; }
+  if (out.status === "bad_email") return { out, say: "" };
+  return { out, say: WL_UI.joinedSays ? WL_UI.joinedSays(out) : "" };
+}
+window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline };
 
 /* ===========================================================================================================
    THE WAITLIST SCREENS — the painters (plan ~/.claude/plans/waitlist-referral-queue.md, step 10; the crew line, title,
@@ -1537,6 +1463,9 @@ window.lynxrWaitlist = { open: wlOpen };
     cta.textContent = b[2];
     inv.classList.toggle("is-pending", pending);
     inv.hidden = false;
+    /* the landing's email field steps aside: a friend's card keeps its one button, exactly as before (2026-12-08) */
+    cta.hidden = false;
+    if ($("lp-join-row")) $("lp-join-row").hidden = true;
     inv.parentElement.classList.add("is-invited");
     document.body.classList.add("wl-invited");
     if (!pending && (k === "join" || k === "gift")) wave();
@@ -1821,6 +1750,11 @@ window.lynxrWaitlist = { open: wlOpen };
     busy(SAYS.loading);
   };
   WL_UI.wait = () => paintWait();
+  /* THE CARD'S LINE FOR A JOIN ANSWER THAT IS NOT A BRAND-NEW ENTRY. One mapping, used by the card (WL_UI.joined below) and
+     by the landing's email field (wlJoinInline), so the two never say different things. */
+  const joinedSays = (out) => (out.status === "account" ? SAYS.access : out.status === "bad_email" ? SAYS.bad
+    : out.status === "exists" ? (out.mailed ? SAYS.exists : SAYS.existsQuiet) : failSays(out.status));
+  WL_UI.joinedSays = joinedSays;
   /* A new join lands on the queue page itself, its first view saying "lynxr sent you an email" (owner, 2026-11-21; D1):
      one screen, one button, Invite a friend. The refer screen no longer opens by itself. */
   WL_UI.joined = (out, email) => {
@@ -1828,8 +1762,8 @@ window.lynxrWaitlist = { open: wlOpen };
     go.removeAttribute("aria-busy");
     ready();
     const s = out.status;
-    if (s === "account") { say(SAYS.access); return; }             // no password box from the waitlist (owner, 2026-11-20)
-    if (s === "bad_email") { say(SAYS.bad); flag(true); field.focus(); return; }
+    if (s === "account") { say(joinedSays(out)); return; }        // no password box from the waitlist (owner, 2026-11-20)
+    if (s === "bad_email") { say(joinedSays(out)); flag(true); field.focus(); return; }
     if (s === "new") {
       const a = { state: "waiting", position: out.position, ref_code: out.ref_code, referrals: 0,
         batch_size: out.batch_size, places: out.places };
@@ -1838,8 +1772,7 @@ window.lynxrWaitlist = { open: wlOpen };
       paintSpot(a, c);
       return;
     }
-    if (s === "exists") { say(out.mailed ? SAYS.exists : SAYS.existsQuiet); return; }
-    say(failSays(s));
+    say(joinedSays(out));                                         // already on the list, limited, paused, offline, trouble
   };
   WL_UI.spot = (out, ctx) => paintSpot(out, ctx || {});
 })();
@@ -1896,465 +1829,323 @@ if (document.readyState === "complete") wlBoot();
 else document.addEventListener("DOMContentLoaded", wlBoot);
 })();
 
-/* THE RING LIGHT (owner, 2026-11-26). index.html #lp-ring, app.css .lp-ring and .lp-first[data-ring]. Like a real ring
-   light's button: each press steps on -> brighter -> brightest -> off -> on. The hero section carries the level, so the
-   light and the warm glow on the big word follow it. A short tap of haptics where the browser has it. */
-(function ringLight() {
-  const btn = document.getElementById("lp-ring"), hero = btn && btn.closest(".lp-first");
-  if (!btn || !hero) return;
-  const SAY = ["on. Tap to brighten.", "brighter. Tap to brighten more.", "brightest. Tap to turn off.", "off. Tap to turn on."];
-  let level = 0;
-  /* the cone: from the middle of the lit ring to past the far side of the big word, as wide there as the word. Measured
-     live (resize, fonts), so the angle is right on any screen. Positions go through CSSOM (the CSP drops style attributes). */
-  const beam = document.getElementById("lp-ring-beam"), word = hero.querySelector(".lp-hero-word");
-  const aim = () => {
-    if (!beam || !word || !btn.offsetWidth) return;
-    /* first turn the lit head to face the word (owner, phone: "the ring light and the shine dont match"): the head pivots on
-       its mount (the top of the stand, 46.4% across); its face points right when unturned, so its turn is the angle from the
-       mount to the word, kept between straight right (0) and straight up (-80deg). Then the cone starts at the turned head. */
-    const head = btn.querySelector(".lp-ring-head"), stand = btn.querySelector(".lp-ring-stand");
-    const w0 = word.getBoundingClientRect();
-    if (head && stand) {
-      /* the whole light may be turned (on a phone it is mounted sideways on the Power Rangers' right edge): read that turn
-         from the button's own transform, and aim from the head's centre in screen space */
-      const m = new DOMMatrix(getComputedStyle(btn).transform === "none" ? undefined : getComputedStyle(btn).transform);
-      const turn = Math.atan2(m.b, m.a) * 180 / Math.PI;
-      const hb = head.getBoundingClientRect(), s = stand.getBoundingClientRect();
-      const px = turn ? hb.left + hb.width / 2 : s.left + s.width * 0.464, py = turn ? hb.top + hb.height / 2 : s.top;
-      /* about half the angle to the word, never past 40deg ("this is angled back too far"): it reads as aimed up at the
-         word without lying on its back; the cone still runs from the ring to the word. */
-      const full = Math.atan2(w0.top + w0.height * 0.48 - py, w0.left + w0.width / 2 - px) * 180 / Math.PI;
-      // upright (desktop): about half the angle to the word, never past 40deg; turned (phone): the face points at the word
-      const deg = turn ? Math.max(-150, Math.min(60, full - turn)) : Math.max(-40, Math.min(0, full * 0.5));
-      head.style.transform = `rotate(${deg.toFixed(1)}deg)`;
-    }
-    const h = hero.getBoundingClientRect(), r = (head || btn).getBoundingClientRect(), w = word.getBoundingClientRect();
-    const x0 = r.left + r.width * 0.5 - h.left, y0 = r.top + r.height * 0.5 - h.top;            // the lit ring's centre (the tilted head)
-    const x1 = w.left + w.width / 2 - h.left, y1 = w.top + w.height * 0.48 - h.top;              // the word's centre
-    const len = Math.hypot(x1 - x0, y1 - y0) + w.width * 0.42, ang = Math.atan2(y1 - y0, x1 - x0);
-    beam.style.left = x0 + "px"; beam.style.top = y0 + "px";
-    beam.style.width = len + "px"; beam.style.height = Math.max(w.width * 1.05, 260) + "px";
-    beam.style.transform = `translateY(-50%) rotate(${ang}rad)`;
-  };
-  aim();
-  addEventListener("resize", aim);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(aim);
-  btn.addEventListener("lp-piece-moved", aim);   // dragged or dropped (heroPlay): the cone follows the ring
-  btn.addEventListener("click", () => {
-    aim();
-    level = (level + 1) % 4;
-    hero.dataset.ring = String(level);
-    btn.setAttribute("aria-label", "Ring light: " + SAY[level]);
-    if (navigator.vibrate) navigator.vibrate(8);
-  });
-})();
 
-/* THE RICKROLL (owner, 2026-11-26). index.html #lp-chad opens #lp-rick, a native <dialog> (focus trap, Esc to close). The
-   official video is embedded from YouTube's privacy-enhanced player, created only when opened (so nothing loads for
-   visitors who never click) and removed on close, which stops the sound. Click outside the video closes it too. */
-(function rickPopup() {
-  const open = document.getElementById("lp-cam"), dlg = document.getElementById("lp-rick");   // the camcorder (was the portrait)
-  const frame = document.getElementById("lp-rick-frame"), x = document.getElementById("lp-rick-x");
-  if (!open || !dlg || !frame || typeof dlg.showModal !== "function") return;
-  open.addEventListener("click", () => {
-    const f = document.createElement("iframe");
-    f.src = "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&playsinline=1";
-    f.title = "Rick Astley - Never Gonna Give You Up (official video)";
-    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-    f.allowFullscreen = true;
-    f.referrerPolicy = "strict-origin-when-cross-origin";
-    frame.replaceChildren(f);
-    dlg.showModal();
-  });
-  const shut = () => { if (dlg.open) dlg.close(); };
-  x.addEventListener("click", shut);
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) shut(); });
-  dlg.addEventListener("close", () => { frame.replaceChildren(); open.focus(); });
-})();
-
-/* HOLD TO PLAY (owner, 2026-11-26). index.html #lp-hold + #lp-hold-sound (assets/landing/hold-sound.mp3, cleared by the
-   owner's legal team). Press and hold (mouse, touch, pen, or Space / Enter): it plays from the start; let go, leave or
-   cancel and it FADES OUT over 0.8 s ("for the mp3 have it fade out"), then pauses. The fade runs through Web Audio (a
-   gain node), because iOS Safari ignores <audio>.volume. The file (5 MB) only starts loading when a pointer comes over the
-   meme or it takes focus, so visitors who never touch it never download it. */
-(function holdSound() {
-  const btn = document.getElementById("lp-hold"), snd = document.getElementById("lp-hold-sound");
-  if (!btn || !snd) return;
-  let on = false, ctx = null, gain = null, fadeT = 0;
-  const warm = () => { if (snd.preload !== "auto") { snd.preload = "auto"; snd.load(); } };
-  btn.addEventListener("pointerenter", warm);
-  btn.addEventListener("focus", warm);
-  const graph = () => {
-    if (ctx || !window.AudioContext && !window.webkitAudioContext) return;
-    try {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      gain = ctx.createGain();
-      ctx.createMediaElementSource(snd).connect(gain).connect(ctx.destination);
-    } catch (e) { ctx = null; gain = null; }
-  };
-  const start = () => {
-    if (on) return; on = true; btn.classList.add("is-held");
-    clearTimeout(fadeT); graph();
-    if (ctx && ctx.state === "suspended") ctx.resume();
-    if (gain) { gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setValueAtTime(1, ctx.currentTime); }
-    snd.currentTime = 0;
-    const p = snd.play(); if (p && p.catch) p.catch(() => {});
-  };
-  const stop = () => {
-    if (!on) return; on = false; btn.classList.remove("is-held");
-    if (gain) {
-      const t = ctx.currentTime;
-      gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + 0.8);
-      fadeT = setTimeout(() => { if (!on) snd.pause(); }, 820);
-    } else snd.pause();
-  };
-  btn.addEventListener("pointerdown", (e) => { btn.setPointerCapture && btn.setPointerCapture(e.pointerId); start(); });
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => btn.addEventListener(t, stop));
-  btn.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
-  btn.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") stop(); });
-  btn.addEventListener("blur", stop);
-  btn.addEventListener("contextmenu", (e) => e.preventDefault());   // a long press must not open the phone's menu
-  addEventListener("pagehide", () => { on = true; stop(); });
-})();
-
-/* THE CORNER GUY FOLLOWS THE MOUSE (owner, 2026-11-26: "when i move my mouse around it it moves with it the shapeshifting
-   thing"). On the landing, with a mouse, the awake guy in the corner, when the mouse is on him or very close, leans a few
-   pixels toward the cursor. He no longer stretches along that line (2026-11-30: always the circle). The eyes ride along unchanged. Off for touch, and off under reduced motion. */
-(function guyFollows() {
-  const svg = document.querySelector("body.home .lp-bar .wordmark svg.mark");
-  if (!svg || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
-  let raf = 0, mx = 0, my = 0;
-  const paint = () => {
-    raf = 0;
-    const r = svg.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const dx = mx - cx, dy = my - cy, d = Math.hypot(dx, dy) || 1;
-    /* only when the mouse is on him or very close (owner: "only when i like on it or superrrr close to it"): within
-       NEAR px of his centre he leans, strongest at the edge of that ring; farther away he rests. */
-    const NEAR = Math.max(70, r.width * 1.6);
-    if (d > NEAR) { svg.style.transform = ""; return; }
-    const m = Math.min(1, d / (r.width * 0.9));
-    // the lean only: no stretch (owner, 2026-11-30: "make the logo not become a blob, just have it be a circle")
-    const ux = dx / d, uy = dy / d;
-    svg.style.transform = `translate(${(ux * 4 * m).toFixed(2)}px, ${(uy * 4 * m).toFixed(2)}px)`;
-  };
-  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; mx = e.clientX; my = e.clientY; if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => { svg.style.transform = ""; });
-})();
-
-/* THE HERO PLAYS (owner, 2026-11-30: direction B v2, "yes, build it"; mockup ~/Lynxr-redesign/directions-1130/fun/).
-   It replaces the 2026-11-29 pan, where every piece moved by one offset. index.html marks each piece .lp-piece; app.css
-   "THE HERO PLAYS" places them. Every style write is CSSOM (the CSP drops style attributes).
-
-   THE FLOAT (desktop with a mouse only; the phone has none, and reduced motion keeps everything still). Each piece
-   drifts on its own slow path (5-9 s periods, 6-10px of travel, 1-2 deg of rock), never more than 18px from its spot.
-   Within 120px the cursor eases it away by up to 12px, and it eases back with no overshoot. A hovered, focused,
-   pressed or dragged piece glides to its spot within ~150ms and holds still, so it is easy to click. Hover is judged
-   from the spot, so a piece settling under the cursor never slips out from under it.
-
-   DRAG TO MOVE (owner: "make each component moveable", "dont have a preset place", "dont have it resize"), in the
-   desktop layout only (owner, 2026-11-30: "the phone shouldnt allow moving pieces"): at 640px and under nothing can be
-   picked up, and taps work as they always did. Mouse: a press that travels under 6px is a click (the ring light steps,
-   the pigeon opens the team); past 6px it is a drag. Touch on a wider screen (a tablet): a long press (300ms) picks a
-   piece up, so a normal swipe still scrolls. In hand the piece follows the pointer
-   1:1 and looks exactly as it did; on release it STAYS where it was dropped (no fling, no snap back) and floats around
-   that new spot. The only limit: at least 40px of it stays on screen. A piece goes over everything on the first screen, the
-   word, the guy, the join button and the corner logo included (owner, 2026-11-30: "have it go over everyhitng
-   essentially"; app.css). Dragging the hold meme keeps its sound playing until it is let go. A reload resets
-   everything (nothing is stored).
-
-   THE HOST: the guy beside the word looks toward the cursor and blinks every 1.5-3.5s (owner, 2026-11-30: "a bit more
-   frequent"; it was 2.8-6s). Eyes only (BRAND.md). */
-(function heroPlay() {
-  const hero = document.getElementById("lp-intro");
-  if (!hero) return;
+/* THE LANDING'S FIRST SCREEN AND FOOTER, ALIVE (owner, 2026-12-08: landing mockups 11 and main-21, "lets make this the
+   real site now"; plan ~/.claude/plans/lynxr-two-screen-landing.md). It replaces THE HERO PLAYS and the easter eggs, whose
+   markup left the landing the same day. Four parts, one loop:
+   1. THE TWO GUYS, always the circle with ^^ and never a mouth (BRAND.md); only the ^^ move.
+      - THE HOST (index.html #lp-guy): his ^^ follow a mouse. With no mouse in the last 3 s he glances in turn at the email
+        field (the friend's button when a banner shows), at you, at the big word and at you, 2.4 s each. While the field
+        is hovered or has focus he looks at it and his ^^ lift (BRAND.md: he "comes alive on hover, focus"). When the
+        meme appears he looks at it for 0.9 s.
+      - THE FOOTER'S GUY (#lp-foot-guy): his ^^ follow a mouse; otherwise he glances at you, at the links, at you and to
+        the left, 2.6 s each.
+      - Both blink every 1.5-3.5 s, sometimes twice (owner, 2026-11-30: "a bit more frequent").
+   2. THE WORD in "Turn ___ into your script" cycles through ten formats, forever, at the owner's request: every 2 s, one
+      460ms crossfade (30% travel, a 2px blur that clears), the blank's width gliding on the same curve. Hover or
+      keyboard focus on the line holds it (no tap-to-pin: owner, 2026-12-08). It stops
+      off screen, in a hidden tab, while the meme shows, while a card covers the page, and under reduced motion (one
+      word, "a storytime").
+   3. THE MEME. Desktop: app.css shows it at the field's left on hover of the field or its submit, or focus inside it;
+      here the word holds and the host glances at it; Escape sends it away until the pointer and focus leave. Touch
+      screens: once per page load, after ~2 s of stillness with the field wholly on screen and not being typed in, it
+      shows beside him (a wide touch screen: beside the field); any scroll, tap or key sends it away.
+   4. THE EMAIL FIELD (owner: "change this to just the email input"). It joins through the join card's own code
+      (window.lynxrWaitlist.joinInline). Empty: "Add your email first."; malformed: "That email doesn't look right.
+      Check it and try again." (nothing is sent; aria-invalid). Valid: "Joining…" while the answer comes; then a
+      brand-new entry is on the queue page (the field shows its success line here, for when they come back), an email
+      that already has access is on the join card, and any other answer is said here in the card's own words.
+   Only what is on screen does anything; the loop pauses in a hidden tab, idles twice a second while a card covers the
+   page, and stops for good once enterApp() (creator.js) has removed #lp-main. Every write is CSSOM, a class, an
+   attribute or the Web Animations API (the CSP drops style attributes). */
+(function landingFirst() {
+  const $ = (id) => document.getElementById(id);
+  const first = $("lp-one");
+  if (!first) return;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const desk = matchMedia("(min-width: 641px) and (hover: hover) and (pointer: fine)");
-  const wide = matchMedia("(min-width: 641px)");
-  const CAP = 18, NUDGE = 12, REACH = 120, SLOP = 6, LONG = 300;
-  const rnd = (i, k) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
-  const pieces = [...hero.querySelectorAll(".lp-piece")].map((el, i) => ({
-    el, px: 5 + rnd(i, 1) * 4, py: 5 + rnd(i, 2) * 4, pr: 5 + rnd(i, 3) * 4, fx: rnd(i, 4) * 6.283, fy: rnd(i, 5) * 6.283, fr: rnd(i, 6) * 6.283,
-    ax: 3 + rnd(i, 7) * 2, ay: 3 + rnd(i, 8) * 2, ar: 0.5 + rnd(i, 9) * 0.5,
-    bx: 0, by: 0, t0: null, ox: 0, oy: 0, nx: 0, ny: 0, tnx: 0, tny: 0, w: 1, frz: 0, rock: 0,
-    hover: false, focus: false, press: false, drag: false
-  }));
-  if (!pieces.length) return;
-  const shown = (p) => p.el.offsetWidth > 0;
-  const base = (p) => {   // the piece's own translate from app.css (a phone uses it), read once, before any write
-    if (p.t0) return;
-    const cs = getComputedStyle(p.el), t = cs.translate === "none" ? [0, 0] : cs.translate.split(" ").map(parseFloat);
-    p.t0 = { x: t[0] || 0, y: t[1] || 0 };
-  };
-  const paint = (p) => {
-    base(p);
-    const x = p.t0.x + p.bx + p.ox, y = p.t0.y + p.by + p.oy;
-    p.el.style.translate = (p.bx || p.by || p.ox || p.oy) ? `${x.toFixed(2)}px ${y.toFixed(2)}px` : "";
-  };
-  const moved = (p) => p.el.dispatchEvent(new CustomEvent("lp-piece-moved"));   // ringLight re-aims its cone
-  const homeBox = (p) => { const r = p.el.getBoundingClientRect(); return { l: r.left - p.ox, t: r.top - p.oy, r: r.right - p.ox, b: r.bottom - p.oy }; };
-  const inBox = (b, x, y, pad) => x >= b.l - pad && x <= b.r + pad && y >= b.t - pad && y <= b.b + pad;
+  const body = document.body;
+  const MAX_X = 30, MAX_Y = 22, LIFT = 7;   // the ^^ travel, in the svg's own units (its viewBox is 320 wide)
+  const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
+  const wholly = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight; };
+  const form = $("lp-join"), input = $("lp-email"), go = $("lp-join-go"), done = $("lp-join-done");
+  const note = $("lp-join-note"), msg = $("lp-join-msg"), joinRow = $("lp-join-row"), cta = $("lp-first-cta");
 
-  /* ---- the float */
-  let mouse = null, raf = 0, last = 0, seen = true;
-  const T0 = performance.now();
-  const frame = (now) => {
-    raf = 0;
-    if (!desk.matches || calm.matches) { for (const p of pieces) { if (p.ox || p.oy) { p.ox = p.oy = 0; paint(p); } p.el.style.rotate = ""; } last = 0; return; }
-    const dt = last ? Math.min(64, now - last) : 16; last = now;
-    const t = (now - T0) / 1000, open = !!document.querySelector("dialog[open]");
-    for (const p of pieces) {
-      if (!shown(p)) continue;
-      const hb = homeBox(p);
-      if (mouse && !open) {
-        p.hover = inBox(hb, mouse.x, mouse.y, 2);
-        const cx = Math.max(hb.l, Math.min(mouse.x, hb.r)), cy = Math.max(hb.t, Math.min(mouse.y, hb.b)), d = Math.hypot(mouse.x - cx, mouse.y - cy);
-        if (!p.hover && d < REACH) {
-          const hx = (hb.l + hb.r) / 2 - mouse.x, hy = (hb.t + hb.b) / 2 - mouse.y, hl = Math.hypot(hx, hy) || 1, m = NUDGE * Math.pow(1 - d / REACH, 2);
-          p.tnx = (hx / hl) * m; p.tny = (hy / hl) * m;
-        } else { p.tnx = 0; p.tny = 0; }
-      } else { p.hover = false; p.tnx = 0; p.tny = 0; }
-      const still = p.hover || p.focus || p.press || p.drag;
-      p.w += ((still ? 0 : 1) - p.w) * (1 - Math.pow(0.5, dt / (still ? 30 : 260)));
-      const kn = 1 - Math.pow(0.5, dt / 140);
-      p.nx += (p.tnx - p.nx) * kn; p.ny += (p.tny - p.ny) * kn;
-      let x = (p.ax * Math.sin(6.283 * t / p.px + p.fx) + p.nx) * p.w, y = (p.ay * Math.sin(6.283 * t / p.py + p.fy) + p.ny) * p.w;
-      const len = Math.hypot(x, y); if (len > CAP) { x *= CAP / len; y *= CAP / len; }
-      p.ox = x; p.oy = y; paint(p);
-      // the rock: a held piece keeps the angle it had when it was picked up (frz), and blends back into the float after
-      p.rock = p.frz * (1 - p.w) + p.ar * Math.sin(6.283 * t / p.pr + p.fr) * p.w;
-      if (p.w > 0.995) p.frz = 0;
-      p.el.style.rotate = `${p.rock.toFixed(3)}deg`;
-    }
-    if (seen && !document.hidden) raf = requestAnimationFrame(frame); else last = 0;
-  };
-  const go = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => { mouse = null; });
-  for (const p of pieces) {
-    p.el.addEventListener("focus", () => { p.focus = true; });
-    p.el.addEventListener("blur", () => { p.focus = false; });
-    p.el.addEventListener("dragstart", (e) => e.preventDefault());
-    p.el.addEventListener("contextmenu", (e) => e.preventDefault());
-  }
-  new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; if (seen) go(); }).observe(hero);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { last = 0; go(); } });
-  [calm, desk].forEach((m) => m.addEventListener("change", go));
-  // crossing 640px is a new layout with its own spots, so the drops reset
-  wide.addEventListener("change", () => { for (const p of pieces) { p.bx = p.by = p.ox = p.oy = 0; p.t0 = null; p.el.style.translate = ""; p.el.style.rotate = ""; moved(p); } go(); });
-  go();
-
-  /* ---- drag to move */
-  let suppressUntil = 0, topPiece = null, g = null;
-  addEventListener("click", (e) => { if (performance.now() < suppressUntil && e.target.closest(".lp-piece")) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-  const lift = (p, on) => {
-    base(p);
-    if (on) {   // pick it up EXACTLY as it looks: fold the float's offset into its spot and freeze its rock
-      p.bx += p.ox; p.by += p.oy; p.ox = p.oy = 0; p.nx = p.ny = p.tnx = p.tny = 0; p.frz = p.rock; p.w = 0; paint(p);
-    }
-    document.documentElement.classList.toggle("lp-grabbing", on);
-    // in hand it rises above everything on the first screen, the other pieces included (z 33); dropped, it stays the top
-    // one (.is-top, z 32)
-    if (on) {
-      if (topPiece && topPiece !== p) topPiece.el.classList.remove("is-top");
-      topPiece = p; p.el.classList.add("is-top"); p.el.style.zIndex = "33";
-    } else p.el.style.zIndex = "";
-  };
-  const keepOnScreen = (p) => {
-    const r = p.el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, K = 40;
-    let dx = 0, dy = 0;
-    if (r.right < K) dx = K - r.right; else if (r.left > vw - K) dx = vw - K - r.left;
-    if (r.bottom < K) dy = K - r.bottom; else if (r.top > vh - K) dy = vh - K - r.top;
-    return { dx, dy };
-  };
-  const settleTo = (p, dx, dy) => {
-    if (!dx && !dy) { moved(p); return; }
-    const bx0 = p.bx, by0 = p.by;
-    if (calm.matches) { p.bx += dx; p.by += dy; paint(p); moved(p); return; }
-    const s0 = performance.now(), D = 240;
-    const step = (t) => { const k = Math.min(1, (t - s0) / D), e = 1 - Math.pow(1 - k, 3); p.bx = bx0 + dx * e; p.by = by0 + dy * e; paint(p); if (k < 1) requestAnimationFrame(step); else moved(p); };
-    requestAnimationFrame(step);
-  };
-  // dragging the hold meme still counts as holding it (owner, 2026-11-30: "even when im moving this one have it still
-  // count as me holding down"): its sound plays on while it moves and fades only on release. holdSound keeps the pointer
-  // captured, and captured moves still bubble up to the window listener below.
-  const begin = (p, x, y, pointerId, kind) => { g = { p, kind, sx: x, sy: y, lx: x, ly: y, bx0: p.bx, by0: p.by, pointerId, dragging: false, timer: 0 }; p.press = true; };
-  const startDrag = () => { if (!g || g.dragging) return; g.dragging = true; g.p.drag = true; lift(g.p, true); g.bx0 = g.p.bx; g.by0 = g.p.by; g.sx = g.lx; g.sy = g.ly; };
-  const moveTo = (x, y) => { g.p.bx = g.bx0 + (x - g.sx); g.p.by = g.by0 + (y - g.sy); paint(g.p); moved(g.p); };
-  const end = (cancelled) => {
-    if (!g) return; const p = g.p, dragged = g.dragging; clearTimeout(g.timer);
-    if (dragged) {
-      p.drag = false; lift(p, false); suppressUntil = performance.now() + 400;
-      if (!cancelled) { const { dx, dy } = keepOnScreen(p); settleTo(p, dx, dy); }
-    }
-    setTimeout(() => { p.press = false; }, dragged ? 0 : 300);
-    g = null;
-  };
-  for (const p of pieces) {
-    p.el.addEventListener("pointerdown", (e) => {
-      if (!wide.matches) return;   // the phone layout: nothing moves
-      if (e.pointerType === "mouse") { if (e.button === 0) begin(p, e.clientX, e.clientY, e.pointerId, "mouse"); }
-      else { p.pid = e.pointerId; if (g && g.p === p) g.pointerId = e.pointerId; }   // pointerdown comes before touchstart
-    });
-    // touch events keep firing on the element the touch began on, so these listeners only ever see a touch that started
-    // on a piece: a swipe anywhere else on the page never waits on them
-    p.el.addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1 || !wide.matches) return;
-      const t = e.touches[0]; begin(p, t.clientX, t.clientY, p.pid ?? null, "touch");
-      g.timer = setTimeout(() => { if (g && g.p === p && !g.dragging) { startDrag(); if (navigator.vibrate) navigator.vibrate(8); } }, LONG);
-    }, { passive: true });
-    p.el.addEventListener("touchmove", (e) => {
-      if (!g || g.kind !== "touch" || g.p !== p) return;
-      const t = e.touches[0];
-      if (!g.dragging) { if (Math.hypot(t.clientX - g.sx, t.clientY - g.sy) > SLOP) { clearTimeout(g.timer); p.press = false; g = null; } return; }   // a swipe: the page scrolls
-      e.preventDefault();
-      moveTo(t.clientX, t.clientY);
-    }, { passive: false });
-    p.el.addEventListener("touchend", () => { if (g && g.kind === "touch" && g.p === p) end(false); });
-    p.el.addEventListener("touchcancel", () => { if (g && g.kind === "touch" && g.p === p) end(true); });
-  }
-  addEventListener("pointermove", (e) => {
-    if (!g || g.kind !== "mouse") return;
-    if (!g.dragging && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) > SLOP) { g.lx = g.sx; g.ly = g.sy; startDrag(); }
-    if (g.dragging) moveTo(e.clientX, e.clientY);
-  });
-  addEventListener("pointerup", () => { if (g && g.kind === "mouse") end(false); });
-
-  /* ---- the host: looks toward the cursor, blinks */
-  const host = document.getElementById("lp-host"), face = document.getElementById("lp-host-face");
-  if (host && face) {
-    const MAX_X = 30, MAX_Y = 22;
-    let lx = 0, ly = 0, ex = 0, ey = 0, eraf = 0, elast = 0;
-    const step = (t) => {
-      eraf = 0; const dt = elast ? Math.min(64, t - elast) : 16; elast = t; const k = 1 - Math.pow(0.5, dt / 90);
-      ex += (lx - ex) * k; ey += (ly - ey) * k;
-      if (Math.abs(lx - ex) < 0.05 && Math.abs(ly - ey) < 0.05) { ex = lx; ey = ly; elast = 0; }
-      face.style.transform = `translate(${ex.toFixed(2)}px, ${ey.toFixed(2)}px)`;
-      if (elast) eraf = requestAnimationFrame(step);
+  /* ---- 1. the guys */
+  const make = (id) => {
+    const el = $(id), face = el && el.querySelector(".lp-guy-face");
+    if (!face) return null;
+    const g = {
+      el, ex: 0, ey: 0, tx: 0, ty: 0, lift: 0, up: 0, blinkAt: 0, lookAt: 0, look: 0, holdEl: null, holdTill: 0,
+      // aim at a point on screen: full deflection once the point is a couple of his own widths away
+      at(x, y) {
+        const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const vx = x - cx, vy = y - cy, d = Math.hypot(vx, vy) || 1, k = Math.min(1, d / (r.width * 2.2 + 60));
+        g.tx = (vx / d) * k; g.ty = (vy / d) * k;
+      },
+      aim(dx, dy) { g.tx = dx; g.ty = dy; },   // -1..1 on each axis
+      step(dt) {
+        if (calm.matches) { g.ex = 0; g.ey = 0; g.up = g.lift; }
+        else {
+          const k = 1 - Math.pow(0.5, (dt * 1000) / 90);
+          g.ex += (g.tx - g.ex) * k; g.ey += (g.ty - g.ey) * k; g.up += (g.lift - g.up) * k;
+        }
+        face.style.transform = `translate(${(g.ex * MAX_X).toFixed(2)}px, ${(g.ey * MAX_Y - g.up * LIFT).toFixed(2)}px)`;
+      },
+      blink() { el.classList.add("is-blink"); setTimeout(() => el.classList.remove("is-blink"), 130); },
+      hold(target, ms) { g.holdEl = target; g.holdTill = performance.now() + ms; },   // a short look at something
     };
-    const aim = (px, py) => {
-      const r = host.getBoundingClientRect(); if (!r.width) return;
-      const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 360);
-      lx = (dx / d) * k * MAX_X; ly = (dy / d) * k * MAX_Y;
-      if (!calm.matches && !eraf) eraf = requestAnimationFrame(step);
-    };
-    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") aim(e.clientX, e.clientY); }, { passive: true });
-    const blink = () => { host.classList.add("is-blink"); setTimeout(() => host.classList.remove("is-blink"), 130); };
-    (function loop() { setTimeout(() => { if (!calm.matches && !document.hidden && host.offsetWidth) { blink(); if (Math.random() < 0.3) setTimeout(blink, 260); } loop(); }, 1500 + Math.random() * 2000); })();
+    return g;
+  };
+  const host = make("lp-guy"), foot = make("lp-foot-guy");
+  const word = first.querySelector(".lp-one-word"), cols = document.querySelector("#site-footer .lp-foot-cols");
+  const action = () => (joinRow && !joinRow.hidden ? form : cta);   // a friend's banner shows its button instead of the field
+  const P = { x: 0, y: 0, t: -1e9, mouse: false, in: false };      // the pointer: only a mouse is followed
+  const track = (e) => { P.x = e.clientX; P.y = e.clientY; P.t = performance.now(); P.mouse = e.pointerType === "mouse"; P.in = true; };
+  addEventListener("pointermove", track, { passive: true });
+  addEventListener("pointerdown", track, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { P.in = false; });
+  const mouseLive = (now) => P.in && P.mouse && now - P.t < 3000;
+  let actHov = false, actFoc = false;
+  for (const el of [form, cta]) {
+    if (!el) continue;
+    el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") actHov = true; });
+    el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") actHov = false; });
+    el.addEventListener("focusin", () => { actFoc = true; });
+    el.addEventListener("focusout", (e) => { if (!el.contains(e.relatedTarget)) actFoc = false; });
   }
-})();
+  const blinks = (g, now) => {
+    if (calm.matches) return;
+    if (!g.blinkAt) g.blinkAt = now + 1500 + Math.random() * 2000;
+    else if (now > g.blinkAt) {
+      g.blink();
+      if (Math.random() < 0.3) setTimeout(g.blink, 260);
+      g.blinkAt = now + 1500 + Math.random() * 2000;
+    }
+  };
+  const HOST_LOOKS = ["act", "you", "word", "you"], FOOT_LOOKS = ["you", "cols", "you", "left"];
+  const hostLooks = (now) => {
+    const act = action(), on = actHov || actFoc;
+    host.lift = on ? 1 : 0;
+    if (host.holdEl && now < host.holdTill) host.at(...mid(host.holdEl));
+    else if (on && act) host.at(...mid(act));
+    else if (mouseLive(now)) host.at(P.x, P.y);
+    else if (now > host.lookAt) {
+      const t = HOST_LOOKS[host.look++ % HOST_LOOKS.length];
+      if (t === "act" && act) host.at(...mid(act));
+      else if (t === "word" && word) { const [x, y] = mid(word); host.at(x - 60, y + 30); }
+      else host.aim(0, 0);
+      host.lookAt = now + 2400;
+    }
+  };
+  const footLooks = (now) => {
+    if (mouseLive(now)) foot.at(P.x, P.y);
+    else if (now > foot.lookAt) {
+      const t = FOOT_LOOKS[foot.look++ % FOOT_LOOKS.length];
+      if (t === "cols" && cols) foot.at(...mid(cols));
+      else if (t === "left") foot.aim(-0.8, 0.2);
+      else foot.aim(0, 0);
+      foot.lookAt = now + 2600;
+    }
+  };
 
-/* MOUNT RUSHMORE -> THE TEAM (owner, 2026-11-26). index.html #lp-rush (the 📚) opens #lp-team, a native <dialog>. It GROWS
-   OUT OF THE 📚 ("have it be like it comes from this emoji"): the photo starts as a tiny copy sitting on the emoji and
-   scales up to the middle of the screen; closing shrinks it back into the emoji. Then the two iMessage bubbles pop in. Close
-   button, a click outside the photo, or Esc. Reduced motion: it simply appears and disappears. */
-(function teamPopup() {
-  const triggers = [document.getElementById("lp-chad")].filter(Boolean);   // the pigeon (the 📚 does nothing for now)
-  const dlg = document.getElementById("lp-team"), x = document.getElementById("lp-team-x");
-  if (!triggers.length || !dlg || typeof dlg.showModal !== "function") return;
-  let open = triggers[0];   // the one that was pressed: the photo grows out of it and shrinks back into it
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const fromEmoji = () => {
-    const d = dlg.getBoundingClientRect(), e = open.getBoundingClientRect();
-    const dx = e.left + e.width / 2 - (d.left + d.width / 2), dy = e.top + e.height / 2 - (d.top + d.height / 2);
-    return `translate(${dx}px, ${dy}px) scale(${Math.max(0.04, e.width / d.width).toFixed(3)})`;
+  /* ---- 2. the word */
+  const fill = $("lp-fill"), slot = $("lp-slot"), ctl = $("lp-fill-ctl"), tpl = $("lp-fill-words");
+  const ws = slot ? [...slot.querySelectorAll(".lp-w")] : [];
+  let wi = 0, tick = 0, started = false, wHov = false, wFoc = false, inView = true, memeHold = false;
+  const canRun = () => started && !calm.matches && !wHov && !wFoc && inView && !memeHold && !document.hidden
+    && ws.length > 1 && slot.isConnected && slot.offsetWidth > 0;
+  const fit = (w) => { slot.style.width = (w.getBoundingClientRect().width + 6).toFixed(1) + "px"; };   // 6 = the slot's side padding
+  const swap = () => {
+    const cur = ws[wi]; wi = (wi + 1) % ws.length; const nx = ws[wi];
+    fit(nx);
+    cur.classList.remove("is-on"); nx.classList.add("is-on");
+    cur.animate([{ opacity: 1, transform: "none", filter: "blur(0)" }, { opacity: 0, transform: "translateY(-30%)", filter: "blur(2px)" }],
+      { duration: 340, easing: "cubic-bezier(.4, 0, .6, 1)" });
+    nx.animate([{ opacity: 0, transform: "translateY(30%)", filter: "blur(2px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
+      { duration: 460, delay: 60, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "backwards" });
   };
-  let busy = false, bubbleT = 0;
-  const show = (from) => {
-    if (busy) return;
-    open = from;
-    dlg.classList.remove("is-open");
-    dlg.showModal();
-    if (calm.matches) { dlg.classList.add("is-open"); return; }
-    busy = true;
-    dlg.style.transition = "none"; dlg.style.transform = fromEmoji(); dlg.style.opacity = "0";
-    void dlg.offsetWidth;
-    dlg.style.transition = "transform .42s cubic-bezier(.2, .9, .3, 1.08), opacity .18s ease";
-    dlg.style.transform = ""; dlg.style.opacity = "";
-    clearTimeout(bubbleT); bubbleT = setTimeout(() => { dlg.classList.add("is-open"); busy = false; }, 400);
+  const schedule = () => {
+    clearTimeout(tick); tick = 0;
+    if (canRun()) tick = setTimeout(() => { tick = 0; if (canRun()) { swap(); schedule(); } }, 2000);
   };
-  triggers.forEach((t) => t.addEventListener("click", () => show(t)));
-  const shut = () => {
-    if (!dlg.open || busy) return;
-    clearTimeout(bubbleT); dlg.classList.remove("is-open");
-    if (calm.matches) { dlg.close(); return; }
-    busy = true;
-    dlg.style.transition = "transform .32s cubic-bezier(.5, 0, .7, .4), opacity .32s ease .08s";
-    dlg.style.transform = fromEmoji(); dlg.style.opacity = "0";
-    setTimeout(() => { dlg.close(); dlg.style.transition = ""; dlg.style.transform = ""; dlg.style.opacity = ""; busy = false; }, 340);
-  };
-  x.addEventListener("click", shut);
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) shut(); });
-  dlg.addEventListener("cancel", (e) => { e.preventDefault(); shut(); });   // Esc shrinks it back too
-  dlg.addEventListener("close", () => { dlg.classList.remove("is-open"); open.focus(); });
-})();
-
-/* PHONE: THE JOIN BUTTON SITS JUST UNDER THE RING LIGHT (owner, 2026-11-26: "close the gap"), on every phone size. CSS
-   places the button from the bottom (a lift above the half-cut launch card); the text above it is sized by width, so no
-   single lift fits every phone. This measures the line "let's go viral" and the ring light and sets --lp-lift so the
-   button's top is the line + 28px. Phones only; re-run on resize and once fonts load. */
-(function phoneLift() {
-  const line = document.querySelector("body.home .lp-hero-top .lp-first-h"), btn = document.getElementById("lp-first-cta");
-  const ring = document.getElementById("lp-ring"), root = document.body;
-  if (!line || !btn) return;
-  const mq = matchMedia("(max-width: 640px)");
-  let raf = 0;
-  const fit = () => {
-    raf = 0;
-    if (!mq.matches) { root.style.removeProperty("--lp-lift"); return; }
-    const cur = parseFloat(getComputedStyle(root).getPropertyValue("--lp-lift")) || 0;
-    /* the ring light moved up beside the Power Rangers (owner, 2026-11-26), so the button now sits just under the line */
-    const want = line.getBoundingClientRect().bottom + 28;
-    const now = btn.getBoundingClientRect().top;
-    const next = Math.round(cur + (now - want));
-    if (Math.abs(next - cur) > 1) root.style.setProperty("--lp-lift", next + "px");
-  };
-  const queue = () => { if (!raf) raf = requestAnimationFrame(() => { fit(); requestAnimationFrame(fit); }); };
-  queue();
-  addEventListener("resize", queue);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
-})();
-
-/* THE VIDEO IN FOCUS, SMOOTH (owner, 2026-11-26: "once i scroll to a certain threshold that video ... is emphasized",
-   "the sections that are kinda on screen but arent in the threshold have ... the video faded", "make it better", then
-   "remove the screen lock just have the video emphasize and have that emphasis be smoother"). No snapping and no
-   settle: the page scrolls freely. Each card has a target from how far its video's centre is from the middle of the
-   screen: 1 within the middle 10%, easing (smoothstep) to 0 at 75% of a screen away. Its --f glides toward that target
-   (14% of the gap per frame, so a fast scroll eases in instead of jumping) and the loop stops once every card has
-   arrived. CSS turns --f into size, colour and fade (app.css "THE SECTIONS, SMOOTHER"). Under reduced motion every card
-   is fully lit and nothing moves. */
-(function howFocus() {
-  const list = document.querySelector("body.home .lp-how-list");
-  if (!list) return;
-  const cards = [...list.querySelectorAll(".lp-how-card")].filter((c) => c.querySelector(".lp-how-vid"));
-  if (!cards.length) return;
-  list.classList.add("lp-how--focus");
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const vids = cards.map((c) => c.querySelector(".lp-how-vid"));
-  const cur = cards.map(() => -1);
-  const target = (v) => {
-    const r = v.getBoundingClientRect();
-    const d = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) / innerHeight;
-    const t = 1 - Math.min(1, Math.max(0, d - 0.05) / 0.7);
-    return t * t * (3 - 2 * t);
-  };
-  let raf = 0;
-  const step = () => {
-    raf = 0;
-    if (still.matches) { cards.forEach((c, i) => { c.style.removeProperty("--f"); cur[i] = -1; }); return; }
-    let moving = false;
-    cards.forEach((c, i) => {
-      const t = target(vids[i]);
-      let f = cur[i] < 0 ? t : cur[i] + (t - cur[i]) * 0.14;
-      if (Math.abs(t - f) < 0.002) f = t; else moving = true;
-      if (f !== cur[i]) { cur[i] = f; c.style.setProperty("--f", f.toFixed(3)); }
+  if (fill && slot && ctl && tpl && ws.length) {
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+      [...tpl.content.children].slice(1).forEach((src) => {
+        const w = document.createElement("span");
+        w.className = "lp-w";
+        src.childNodes.forEach((n) => w.appendChild(n.cloneNode(true)));
+        slot.appendChild(w); ws.push(w);
+      });
+      fit(ws[0]);
+      setTimeout(() => { started = true; schedule(); }, 900);
     });
-    if (moving) raf = requestAnimationFrame(step);
+    ctl.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { wHov = true; schedule(); } });
+    ctl.addEventListener("pointerleave", () => { wHov = false; schedule(); });
+    ctl.addEventListener("focus", () => { wFoc = ctl.matches(":focus-visible"); schedule(); });
+    ctl.addEventListener("blur", () => { wFoc = false; schedule(); });
+    // no pinning (owner, 2026-12-08: "dont allow this as an option"): a tap or click no longer pins the word with a dashed
+    // blank. Hover and keyboard focus still hold it, which keeps a way to pause it for keyboard and mouse users.
+    new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; schedule(); }).observe(fill);
+    document.addEventListener("visibilitychange", schedule);
+    calm.addEventListener("change", schedule);
+  }
+
+  /* ---- 3. the meme */
+  const memeF = $("lp-meme"), memeG = $("lp-meme-g");
+  // it plays (owner, 2026-12-08: "have this gif play"). The HTML loads the still frame, so a reduced-motion visitor never
+  // downloads the moving one; with motion allowed both copies switch to the moving Luffy (same 480x384 frame, 15 frames,
+  // loops). A change of the motion setting swaps it back and forth.
+  const MEME_MOVING = "/assets/landing/reaction-luffy-dance.webp", MEME_STILL = "/assets/landing/reaction-luffy.webp";
+  const memeSrc = () => [memeF, memeG].forEach((m) => { if (m) m.src = calm.matches ? MEME_STILL : MEME_MOVING; });
+  memeSrc(); calm.addEventListener("change", memeSrc);
+  // Any width (owner, 2026-12-08: "for mobile, have the lynxr emoji become the meme"): he morphs in place, so the old
+  // 900px floor (from when the meme sat beside the field and needed room) is gone. A mouse hovering the field, or the
+  // field holding focus, morphs him at every width; on a phone that means tapping into the field to type your email.
+  const touchUI = matchMedia("(hover: none)");
+  let memeEl = null, fHov = false, fFoc = false, deskT = 0;
+  const deskOn = () => !!form && !form.classList.contains("is-done") && (fHov || fFoc) && !body.classList.contains("lp-meme-x");
+  const holdWord = () => { memeHold = !!memeEl || deskOn(); schedule(); };
+  /* THE MORPH (owner, 2026-12-08: "have the lynxr logo become the meme, like it morphs into it"). The meme no longer
+     appears beside the field or beside him: HE turns into it, in place. Luffy is laid over him at his exact spot (his
+     height, 5:4 wide); he dissolves into a circle of Luffy (the meme clipped to his circle), and the circle opens out into
+     the square-cornered meme (clip-path inset, its round going from his radius to 0) on an exponential ease-out, 560ms.
+     Going back plays the same animation in reverse, 1.5x faster (exits faster than enters), from wherever it is, so a
+     quick in-and-out never jumps. He is a perfect circle at every moment he is visible; the in-between shapes belong to
+     the meme. Reduced motion: no shape change, a 150ms crossfade (app.css .is-memed / .is-on). */
+  const guyEl = $("lp-guy"), oneIn = guyEl && guyEl.parentElement;
+  let mAnim = null, gAnim = null, morphD = 0;
+  const placeMeme = () => {
+    const g = guyEl.getBoundingClientRect(), p = oneIn.getBoundingClientRect(), D = g.width;
+    memeG.style.width = (D * 1.25).toFixed(1) + "px";
+    memeG.style.left = (g.left - p.left + D / 2 - D * 0.625).toFixed(1) + "px";
+    memeG.style.top = (g.top - p.top).toFixed(1) + "px";
+    return D;
   };
-  const queue = () => { if (!raf) raf = requestAnimationFrame(step); };
-  addEventListener("scroll", queue, { passive: true });
-  addEventListener("resize", queue);
-  still.addEventListener?.("change", queue);
-  queue();
+  const morph = (on) => {
+    if (!guyEl || !memeG || !oneIn) return;
+    if (calm.matches) {
+      if (mAnim) { mAnim.cancel(); gAnim.cancel(); mAnim = gAnim = null; }
+      if (on) placeMeme();
+      memeG.classList.toggle("is-on", on); guyEl.classList.toggle("is-memed", on); return;
+    }
+    const idle = !mAnim || mAnim.playState !== "running";
+    if (on && idle && (!mAnim || mAnim.currentTime === 0)) {
+      const D = placeMeme();
+      if (!mAnim || Math.abs(D - morphD) > 0.5) {
+        if (mAnim) { mAnim.cancel(); gAnim.cancel(); }
+        morphD = D;
+        const h = (D * 0.125).toFixed(1) + "px", r = (D / 2).toFixed(1) + "px";
+        const circle = `inset(0px ${h} round ${r})`;
+        // per-step easing (the whole-animation easing would rush past the circle): 0-30% he dissolves into a circle of
+        // Luffy (ease-out), 30-100% the circle opens into the meme (exponential ease-out). 560ms in, ~370ms back.
+        mAnim = memeG.animate([{ opacity: 0, clipPath: circle, easing: "ease-out" }, { opacity: 1, clipPath: circle, offset: 0.3, easing: "cubic-bezier(.16, 1, .3, 1)" }, { opacity: 1, clipPath: "inset(0px 0px round 0px)" }],
+          { duration: 560, fill: "both" });
+        gAnim = guyEl.animate([{ opacity: 1, easing: "ease-out" }, { opacity: 0, offset: 0.3 }, { opacity: 0 }], { duration: 560, fill: "both" });
+        mAnim.pause(); gAnim.pause(); mAnim.currentTime = 0; gAnim.currentTime = 0;
+      }
+    }
+    if (!mAnim) return;
+    [mAnim, gAnim].forEach((a) => { a.updatePlaybackRate(on ? 1 : -1.5); a.play(); });
+  };
+  addEventListener("resize", () => { if (mAnim && !memeEl && mAnim.playState !== "running") { mAnim.cancel(); gAnim.cancel(); mAnim = gAnim = null; } }, { passive: true });
+  const hideMeme = () => { if (!memeEl) return; morph(false); memeEl = null; holdWord(); };
+  const showMeme = () => {
+    if (memeEl) return;
+    memeEl = memeG; morph(true); holdWord();
+  };
+  if (form && memeF) {
+    const deskSync = () => {
+      if (!fHov && !fFoc) body.classList.remove("lp-meme-x");
+      if (deskOn()) showMeme(); else hideMeme();
+      holdWord();
+    };
+    form.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { const w = deskOn(); fHov = true; deskSync(w); } });
+    form.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { fHov = false; deskSync(true); } });
+    form.addEventListener("focusin", () => { const w = deskOn(); fFoc = true; deskSync(w); });
+    form.addEventListener("focusout", (e) => { if (!form.contains(e.relatedTarget)) { fFoc = false; deskSync(true); } });
+    addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (fHov || fFoc) body.classList.add("lp-meme-x");          // app.css hides the hover / focus meme until both leave
+      hideMeme(); holdWord();
+    });
+  }
+  if (form && touchUI.matches) {
+    let last = performance.now(), once = false;
+    // a touch elsewhere, a scroll or a key turns him back, except while the field holds focus (typing, or the keyboard
+    // scrolling the page) and for a touch on the field itself (focus is about to keep him memed, so no flicker)
+    const stir = (e) => {
+      last = performance.now();
+      if (!memeEl || deskOn() || (e && e.target instanceof Node && form.contains(e.target))) return;
+      hideMeme();
+    };
+    ["touchstart", "pointerdown", "wheel", "keydown", "scroll"].forEach((ev) => addEventListener(ev, stir, { passive: true }));
+    setTimeout(() => {
+      const iv = setInterval(() => {
+        if (once || !form.isConnected || form.classList.contains("is-done") || (joinRow && joinRow.hidden)) { clearInterval(iv); return; }
+        if (performance.now() - last >= 2000 && wholly(form) && document.activeElement !== input) {
+          once = true; clearInterval(iv); showMeme();
+        }
+      }, 200);
+    }, 900);
+  }
+
+  /* ---- 4. the email field */
+  if (form && input && go && done && note && msg) {
+    let busy = false;
+    const say = (text, bad) => { msg.textContent = text; note.classList.toggle("has-msg", !!text); note.classList.toggle("is-bad", !!bad); };
+    const setBad = (on) => { form.classList.toggle("is-bad", on); if (on) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); };
+    const setBusy = (on) => {
+      busy = on; form.classList.toggle("is-busy", on); input.readOnly = on;
+      if (on) { form.setAttribute("aria-busy", "true"); go.setAttribute("aria-disabled", "true"); }
+      else { form.removeAttribute("aria-busy"); go.removeAttribute("aria-disabled"); }
+    };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();                                          // never a native submit (the CSP's form-action 'none' blocks one too)
+      if (busy || form.classList.contains("is-done")) return;
+      const v = input.value.trim();
+      if (!v) { setBad(true); say("Add your email first.", true); input.focus(); return; }
+      const W = window.lynxrWaitlist;
+      if (!W || typeof W.joinInline !== "function") { if (W && W.open) W.open(v); return; }   // no bridge: the join card, email in it
+      setBad(false); setBusy(true); say("Joining…");
+      let r = null;
+      try { r = await W.joinInline(v); } catch { r = null; } finally { setBusy(false); }
+      if (!r || !r.out) { say(""); if (W.open) W.open(v); return; }   // the unexpected: the card takes it from here
+      const s = r.out.status;
+      if (s === "bad_email") { setBad(true); say("That email doesn't look right. Check it and try again.", true); input.focus(); return; }
+      if (s === "new") { hideMeme(); input.value = ""; say(""); form.classList.add("is-done"); done.hidden = false; return; }   // the queue page is open; this is what Back shows
+      say(r.say || "");                                            // the card's own line; "account" opened the card ("")
+    });
+    input.addEventListener("input", () => { if (form.classList.contains("is-bad")) { setBad(false); say(""); } });
+    if (window.visualViewport) visualViewport.addEventListener("resize", () => {   // a phone's keyboard: keep the field in view
+      if (document.activeElement !== input) return;
+      const r = form.getBoundingClientRect();
+      if (r.bottom + 48 > visualViewport.height || r.top < 0) form.scrollIntoView({ block: "center" });
+    });
+  }
+
+  /* ---- the loop: one requestAnimationFrame for both guys */
+  let raf = 0, idle = 0, last = 0;
+  const run = () => { if (!raf && !idle) raf = requestAnimationFrame(frame); };
+  function frame(now) {
+    raf = 0;
+    const live = [host, foot].filter((g) => g && g.el.isConnected);
+    if (!live.length) return;                                   // signed in: enterApp() removed #lp-main, so stop for good
+    if (document.hidden) { last = 0; return; }                  // visibilitychange starts it again
+    if (!live.some((g) => g.el.offsetWidth)) {                  // the sign-in or waitlist card covers the page
+      last = 0; idle = setTimeout(() => { idle = 0; run(); }, 500); return;
+    }
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
+    for (const g of live) {
+      if (!onScreen(g.el)) continue;
+      if (g === host) hostLooks(now); else footLooks(now);
+      blinks(g, now);
+      g.step(dt);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { last = 0; run(); } });
+  if (host || foot) run();
 })();
 
 /* THE BLANK GROWS WITH WHAT'S TYPED (owner, 2026-11-26): 10ch empty, one ch per character after that, capped by CSS at

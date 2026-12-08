@@ -83,6 +83,11 @@ the database, not the interface — verified live, see HANDOFF.md.
 
 ## Two agents: plan on Opus, execute on Sonnet
 
+**SUPERSEDED (owner, 2026-12-08: "get rid of the planner and just work with opus 5.5 now").** Work directly in the
+main session on Opus 5.5: no `planner` / `executor` round-trip. Everything else here still binds: say what you
+are about to change before live-site work and wait for the owner's go-ahead where the rules ask for one, and keep
+plans or notes outside the repo. Use the pair again only if the owner asks for it. The section below is history.
+
 Non-trivial work is split across two subagents defined in `~/.claude/agents/`
 (user-level, so they exist in every project, not just this one):
 

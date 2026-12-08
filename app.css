@@ -15736,3 +15736,254 @@ html body.home #lp-intro .lp-hold.is-held { transform: none; }
   html body.home .lp-host.is-blink .lp-host-blink { transform: scaleY(.08); }
 }
 @media (min-width: 1300px) { html body.home #lp-intro .lpf-10 { display: block; } }
+
+/* ============== THE TWO-SCREEN LANDING (owner, 2026-12-08) ==============
+   Mockup 11: "i want it so that its just the main screen and then as soon as i scroll its just the footer"; the footer:
+   "you can get rid of this" (its big word, guy and end line), "just say lynxr small on the top right of the footer with
+   the logo with following eyes", "top left on the footer"; "make the accent colors the oragne we have"; "also make the
+   scroll back to normal scroll". Then mockup main-21 for the first screen: "lets make this the real site now".
+   Mockups ~/Lynxr-redesign/directions-1201/landing/main-21-combo/ and 11-screen-then-footer/; plan
+   ~/.claude/plans/lynxr-two-screen-landing.md. index.html no longer has the collage, the launch card, the five cards or
+   the closing band, so their rules above match nothing.
+   - TWO SCREENS, NORMAL SCROLL: the first screen (#lp-one) is at least one screen tall, the footer at least the second.
+     No scroll snap and no wheel assist (the owner tried both and chose normal scroll).
+   - THE ORANGE: the submit is the one filled-orange thing; the blank's underline, the footer labels, the focus rings
+     (not on the orange submit) and text selection are the accent. #ff9f2e on #141414 is 8.99:1.
+   - THE GUYS are circles with ^^, never a mouth (BRAND.md). home.js landingFirst moves the ^^ (CSSOM) and blinks them. */
+
+/* the first screen, centred; the bar (absolute) sits over its top */
+html body.lp.home #lp-main > .lp-one {
+  position: relative; box-sizing: border-box; min-height: 100vh; min-height: 100svh;
+  display: flex; align-items: center; justify-content: center; padding: 64px 20px 32px;
+}
+html body.lp.home .lp-one-in { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 360px; }
+html body.lp.home .lp-one-guy { display: block; width: 112px; margin: 0 0 20px; line-height: 0; }
+html body.lp.home :is(.lp-one-guy, .lp-foot-guy) svg { display: block; width: 100%; height: auto; overflow: visible; }
+html body.lp.home .lp-one-word {
+  margin: 0; font-size: clamp(64px, 19vw, 96px); font-weight: 800; line-height: .9; letter-spacing: -.04em;
+  color: #f2f2f0; text-align: center;
+}
+html body.lp.home #lp-one :is(.lp-first-cta, .lp-join-row, .lp-join-done)[hidden] { display: none; }
+html body.lp.home #lp-one .lp-first-go { margin-top: 0; }
+html body.lp.home #lp-one .lp-first-go:not(.is-invited) { width: 100%; }
+html:not([data-look="v1"]) body.lp.home #lp-one .lp-first-go .btn:focus-visible { outline: 2px solid #f2f2f0; outline-offset: 3px; }
+
+/* the line, "Turn ___ into your script" (the h1): frame words #b9b7c9 (9.4:1), the word orange #ff9f2e at 600 (9.0:1)
+   with no line under it (owner, 2026-12-08, type mockup 14: "i like this"). It never wraps, so nothing below moves when the word changes; the blank's width glides with
+   the word's crossfade (home.js). The button laid over the line holds the word while hovered or keyboard-focused; there is no pinned state. */
+html body.lp.home .lp-fill { position: relative; margin: 20px 0; }
+html body.lp.home .lp-fill-h {
+  margin: 0; font-size: 20px; font-weight: 400; line-height: 26px; letter-spacing: .01em; color: #b9b7c9;
+  text-align: center; white-space: nowrap;
+}
+html body.lp.home .lp-slot {
+  position: relative; display: inline-grid; grid-template-columns: minmax(0, 1fr); justify-items: center;
+  vertical-align: baseline; overflow: hidden; padding: 0 3px 4px; transition: width .46s cubic-bezier(.16, 1, .3, 1);
+}
+html body.lp.home .lp-w { grid-area: 1 / 1; white-space: nowrap; color: #ff9f2e; font-weight: 600; }
+html body.lp.home .lp-w:not(.is-on) { opacity: 0; }
+html body.lp.home .lp-fill-ctl {
+  position: absolute; left: -8px; right: -8px; top: -9px; bottom: -9px; margin: 0; padding: 0; border: 0; border-radius: 12px;
+  background: transparent; cursor: default; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+html:not([data-look="v1"]) body.lp.home .lp-fill-ctl:focus-visible { outline: 2px solid #ff9f2e; outline-offset: 0; }
+@media (max-width: 419px) { html body.lp.home .lp-fill-h { font-size: 18px; line-height: 24px; } }
+
+/* the email field (owner, 2026-12-08: "change this to just the email input"): one 56px pill with the orange round
+   submit inside its right end. Edge #6b6979 (3.4:1 on the night), text 16px (no iOS zoom), placeholder #8f8d9e. Focus
+   brightens the field's own edge to #b9b7c9 (9.4:1) and draws no ring (owner: "get rid of the ouline of the orange"). */
+html body.lp.home .lp-join-row { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 360px; }
+html body.lp.home .lp-join {
+  position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; height: 56px; margin: 0;
+  padding: 0 5px 0 20px; border: 1px solid #6b6979; border-radius: 999px; background: #1c1c21;
+  scroll-margin: 96px 0 96px; transition: border-color .15s ease;
+}
+@media (hover: hover) { html body.lp.home .lp-join:not(.is-done):hover { border-color: #8f8d9e; } }
+html body.lp.home .lp-join:has(.lp-join-in:focus), html body.lp.home .lp-join:has(.lp-join-in:focus):hover { border-color: #b9b7c9; }
+html body.lp.home .lp-join.is-bad, html body.lp.home .lp-join.is-bad:not(.is-done):hover { border-color: #ff8f8f; }
+html body.lp.home #lp-join .lp-join-in {
+  flex: 1; min-width: 0; width: auto; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; outline: none; -webkit-appearance: none; appearance: none;
+  font: inherit; font-size: 16px; font-weight: 500; letter-spacing: .01em; color: #eeedf5; text-transform: none; caret-color: #ff9f2e;
+}
+html:not([data-look="v1"]) body.lp.home #lp-join .lp-join-in:focus-visible { outline: none; }
+html body.lp.home #lp-join .lp-join-in::placeholder { color: #8f8d9e; font-weight: 400; text-transform: lowercase; opacity: 1; }
+/* browser autofill (owner: a saved email painted the field light blue with black text, "i hate that"): an inset shadow in
+   the field's own colour covers the fill, the text stays soft white, and the long transition keeps the blue away */
+html body.lp.home #lp-join .lp-join-in:-webkit-autofill,
+html body.lp.home #lp-join .lp-join-in:-webkit-autofill:hover,
+html body.lp.home #lp-join .lp-join-in:-webkit-autofill:focus,
+html body.lp.home #lp-join .lp-join-in:-webkit-autofill:active {
+  -webkit-text-fill-color: #eeedf5; caret-color: #ff9f2e;
+  -webkit-box-shadow: 0 0 0 1000px #1c1c21 inset; box-shadow: 0 0 0 1000px #1c1c21 inset;
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+html body.lp.home #lp-join .lp-join-in:autofill { box-shadow: 0 0 0 1000px #1c1c21 inset; -webkit-text-fill-color: #eeedf5; caret-color: #ff9f2e; }
+html body.lp.home #lp-join .lp-join-go {
+  position: relative; flex: none; display: grid; place-items: center; box-sizing: border-box; width: 44px; height: 44px;
+  min-height: 0; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 50%; background: #ff9f2e; color: #141414;
+  cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 236, 214, .45), 0 2px 8px -2px rgba(255, 159, 46, .45);
+  transition: background-color .15s ease, transform .12s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+@media (hover: hover) {
+  html body.lp.home #lp-join .lp-join-go:hover { background: #ffaa45; box-shadow: inset 0 1px 0 rgba(255, 236, 214, .45), 0 4px 14px -2px rgba(255, 159, 46, .6); }
+}
+html body.lp.home #lp-join .lp-join-go:active { transform: scale(.94); }
+html:not([data-look="v1"]) body.lp.home #lp-join .lp-join-go:focus-visible { outline: 2px solid #f2f2f0; outline-offset: 2px; }   /* an orange ring on orange would vanish */
+html body.lp.home #lp-join :is(.lp-join-arrow, .lp-join-spin) { pointer-events: none; }
+html body.lp.home #lp-join .lp-join-arrow { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html body.lp.home #lp-join .lp-join-spin { position: absolute; inset: 12px; border: 2px solid rgba(20, 20, 20, .25); border-top-color: #141414; border-radius: 50%; opacity: 0; }
+html body.lp.home #lp-join.is-busy .lp-join-go { cursor: progress; }
+html body.lp.home #lp-join.is-busy .lp-join-arrow { opacity: 0; }
+html body.lp.home #lp-join.is-busy .lp-join-spin { opacity: 1; animation: lp-join-spin .6s linear infinite; }
+@keyframes lp-join-spin { to { transform: rotate(1turn); } }
+html body.lp.home #lp-join.is-done { padding: 0 20px 0 16px; border-color: #6b6979; }
+html body.lp.home #lp-join.is-done :is(.lp-join-in, .lp-join-go) { display: none; }
+html body.lp.home #lp-join .lp-join-done {
+  display: flex; align-items: center; gap: 10px; margin: 0; text-align: left; font-size: 14px; font-weight: 500;
+  line-height: 18px; color: #eeedf5; outline: none; text-wrap: balance;
+}
+html body.lp.home #lp-join .lp-join-check { flex: none; width: 20px; height: 20px; fill: none; stroke: #ff9f2e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) {
+  html body.lp.home #lp-join .lp-join-done:not([hidden]) { animation: lp-join-in .24s cubic-bezier(.16, 1, .3, 1); }
+}
+@keyframes lp-join-in { from { opacity: 0; transform: translateY(4px); } }
+/* the line under the field: the join card's own promise, or the field's message in its place (one slot, nothing moves) */
+html body.lp.home #lp-join-note { display: grid; width: 100%; min-height: 36px; margin: 10px 0 0; text-align: center; font-size: 13px; line-height: 18px; }
+html body.lp.home #lp-join-note > p { grid-area: 1 / 1; margin: 0; text-wrap: balance; }
+html body.lp.home #lp-join-note .lp-join-consent { color: #b9b7c9; }
+html body.lp.home #lp-join-note .lp-join-consent a {
+  padding: 15px 2px; margin: 0 -2px; border: 0; border-radius: 6px; color: #eeedf5;
+  text-decoration: underline; text-decoration-color: #6b6979; text-underline-offset: 3px;
+}
+@media (hover: hover) { html body.lp.home #lp-join-note .lp-join-consent a:hover { text-decoration-color: #eeedf5; } }
+html:not([data-look="v1"]) body.lp.home #lp-join-note .lp-join-consent a:focus-visible { outline: 2px solid #ff9f2e; outline-offset: -8px; }
+html body.lp.home #lp-join-note .lp-join-msg { color: #b9b7c9; }
+html body.lp.home #lp-join-note.has-msg .lp-join-consent { visibility: hidden; }
+html body.lp.home #lp-join-note.is-bad .lp-join-msg { color: #ff8f8f; }
+
+/* the meme (reaction-luffy.webp): square corners, a hairline outline, never in the pointer's way. Desktop (900px+): at the
+   field's left, on hover of the field or its submit or focus inside it; Escape sends it away (body.lp-meme-x) until the
+   pointer and focus leave. Touch: once per load (home.js), beside him on a phone, by the field on a wide touch screen. */
+html body.lp.home .lp-meme {
+  position: absolute; z-index: 3; display: block; width: 120px; height: auto; aspect-ratio: 5 / 4; border-radius: 0;
+  outline: 1px solid rgba(242, 242, 240, .1); outline-offset: -1px; pointer-events: none; user-select: none; -webkit-user-select: none;
+  opacity: 0; visibility: hidden; transform: translateX(10px);
+  transition: opacity .14s ease-in, transform .14s ease-in, visibility 0s linear .14s;
+}
+html body.lp.home .lp-meme.is-on {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .22s cubic-bezier(.16, 1, .3, 1) .06s, transform .22s cubic-bezier(.16, 1, .3, 1) .06s, visibility 0s linear .06s;
+}
+html body.lp.home #lp-meme { right: calc(100% + 24px); top: -20px; }
+html body.lp.home #lp-meme-g { left: calc(50% + 56px + 16px); top: 15px; width: 104px; transform: translateX(-8px); }
+html body.lp.home #lp-meme-g.is-on { transform: none; }
+@media (hover: hover) and (min-width: 900px) {
+  html body.lp.home #lp-join:not(.is-done):hover + #lp-meme {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity .22s cubic-bezier(.16, 1, .3, 1) .06s, transform .22s cubic-bezier(.16, 1, .3, 1) .06s, visibility 0s linear .06s;
+  }
+}
+@media (min-width: 900px) {
+  html body.lp.home #lp-join:not(.is-done):focus-within + #lp-meme {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity .22s cubic-bezier(.16, 1, .3, 1) .06s, transform .22s cubic-bezier(.16, 1, .3, 1) .06s, visibility 0s linear .06s;
+  }
+  html body.lp.home.lp-meme-x #lp-join + #lp-meme:not(.is-on) { opacity: 0; visibility: hidden; transition: opacity .14s ease-in, visibility 0s linear .14s; }
+  html body.lp.home .lp-fill { margin: 20px 0 28px; }
+  html body.lp.home #lp-meme-g { left: calc(50% + 56px + 20px); top: 8px; }
+}
+/* short phone screens (375x667): him a little smaller, so the field and its line stay on the first screen */
+@media (max-width: 899px) and (max-height: 700px) {
+  html body.lp.home #lp-main > .lp-one { padding-top: 64px; padding-bottom: 24px; }
+  html body.lp.home .lp-one-guy { width: 96px; margin-bottom: 16px; }
+  html body.lp.home .lp-fill { margin: 16px 0 28px; }
+  html body.lp.home #lp-meme-g { left: calc(50% + 48px + 14px); top: 7px; }
+}
+@media (min-width: 1280px) {
+  html body.lp.home .lp-one-in { max-width: none; }
+  html body.lp.home .lp-one-guy { width: 152px; margin-bottom: 28px; }
+  html body.lp.home .lp-one-word { font-size: clamp(96px, 8.6vw, 132px); }
+  html body.lp.home .lp-fill { margin: 24px 0 32px; }
+  html body.lp.home #lp-meme-g { left: calc(50% + 76px + 24px); top: 28px; }
+}
+
+/* the guys' blink: the ^^ squash flat into -- for 130ms (home.js adds .is-blink) */
+html body.lp.home :is(.lp-one-guy, .lp-foot-guy) .lp-guy-blink { transform-box: view-box; transform-origin: 200px 205px; transition: transform .07s ease; }
+html body.lp.home :is(.lp-one-guy, .lp-foot-guy).is-blink .lp-guy-blink { transform: scaleY(.08); }
+
+/* the orange accents on the bar, and the selection colour. The bar's old lilac ring rule carries an id inside its :is()
+   (1,5,2); :has(> #lp-main > #lp-one) outranks it and only matches this landing. */
+html:not([data-look="v1"]) body.lp.home:has(> #lp-main > #lp-one) .lp-bar :focus-visible { outline: 2px solid #ff9f2e; outline-offset: 3px; }
+html:not([data-look="v1"]) body.lp.home :is(#lp-main, .lp-bar) ::selection { background: #ff9f2e; color: #141414; }
+
+/* the footer: the whole second screen. The mark at the top left of a 960px column, the link columns centred in the
+   space left, the legal line at the foot. */
+html:not([data-look="v1"]) body.lp.home #lp-main > #site-footer.lp-foot {
+  box-sizing: border-box; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh;
+  width: 100%; max-width: none; margin: 0; padding: 20px 20px 32px;
+  border: 0; border-radius: 0; box-shadow: none; background: transparent;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-top {
+  width: 100%; max-width: 960px; margin: 0 auto; display: flex; justify-content: flex-start;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-mark {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; border: 0; border-radius: 10px;
+  font-family: var(--logo); font-size: 18px; font-weight: var(--logo-weight); letter-spacing: var(--logo-tracking);
+  color: #f2f2f0; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-guy { display: block; flex: none; width: 28px; line-height: 0; }
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-cols {
+  width: 100%; max-width: 960px; margin: auto; padding: 0; border: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-col { gap: 0; align-items: flex-start; }
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-label {
+  margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0; color: #ff9f2e;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0;
+  font-size: 14px; color: #b9b7c9; text-decoration: none;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot :is(.lp-foot-mark, .foot-link):focus-visible {
+  outline: 2px solid #ff9f2e; outline-offset: 2px; border-radius: 6px;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-mark:focus-visible { outline-offset: 4px; border-radius: 10px; }
+@media (hover: hover) {
+  html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot :is(.lp-foot-mark, .foot-link):hover { color: #eeedf5; }
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-legal {
+  width: 100%; max-width: 960px; margin: 32px auto 0; padding: 20px 0 0; border-top: 1px solid #2c2b34;
+  font-size: 14px; color: #b9b7c9;
+}
+@media (min-width: 760px) {
+  html:not([data-look="v1"]) body.lp.home #lp-main > #site-footer.lp-foot { padding: 24px 32px 40px; }
+  html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 760px) and (pointer: fine) {
+  html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-link { min-height: 36px; }
+}
+
+/* reduced motion: nothing glides, slides or spins (home.js also keeps the word and the ^^ still) */
+@media (prefers-reduced-motion: reduce) {
+  html body.lp.home .lp-slot, html body.lp.home .lp-join, html body.lp.home #lp-join .lp-join-go { transition: none; }
+  html body.lp.home :is(.lp-one-guy, .lp-foot-guy) .lp-guy-blink { transition: none; }
+  html body.lp.home .lp-meme, html body.lp.home .lp-meme.is-on, html body.lp.home #lp-meme-g,
+  html body.lp.home #lp-join:not(.is-done):is(:hover, :focus-within) + #lp-meme { transform: none; transition: none; }
+  html body.lp.home #lp-join.is-busy .lp-join-spin { animation: none; border-color: #141414; opacity: .6; }
+}
+
+/* THE MORPH (owner, 2026-12-08: "have the lynxr logo become the meme, like it morphs into it"). He turns into Luffy in
+   place (home.js landingFirst sets the meme's size and spot over him and runs the clip-path morph). The meme beside the
+   field is retired; the copy over him is the only one. It stays painted (visibility) so the animation's opacity rules it;
+   at rest the animation holds it at opacity 0. Reduced motion: no shape change, a 150ms crossfade. */
+html body.lp.home #lp-meme { display: none; }
+html body.lp.home #lp-meme-g { left: 0; top: 0; z-index: 4; height: auto; visibility: visible; transform: none; transition: none; }
+html body.lp.home .lp-one-guy { position: relative; z-index: 3; }
+@media (prefers-reduced-motion: reduce) {
+  html body.lp.home #lp-meme-g { opacity: 0; transition: opacity .15s ease; }
+  html body.lp.home #lp-meme-g.is-on { opacity: 1; }
+  html body.lp.home .lp-one-guy { transition: opacity .15s ease; }
+  html body.lp.home .lp-one-guy.is-memed { opacity: 0; }
+}
