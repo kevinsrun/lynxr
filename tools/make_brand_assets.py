@@ -11,7 +11,8 @@ Writes into the repo root (or --out DIR):
   apple-touch-icon.png   180x180 opaque: the kit's app icon (full-bleed ink, white guy; iOS rounds the corners)
   icon-192.png, icon-512.png   the same app icon, for site.webmanifest
   lynxr-logo-v3.png      512x512 transparent, the white guy: the JSON-LD Organization logo (no ground, 2026-11-29)
-  og-v5.png, og-agency-v5.png, og-invite-v2.png   1200x630 link previews, the night look (render_og_night)
+  og-v6.png, og-agency-v6.png, og-invite-v3.png   1200x630 link previews, the night look (render_og_night; #141414 and
+                         new names 2026-11-30 so social apps re-fetch)
 With --social DIR (keep it OUTSIDE the repo): lynxr-profile-1024.png, the app icon at 1024, for the Instagram, TikTok
 and LinkedIn profile pictures, which the owner uploads by hand.
 
@@ -163,11 +164,11 @@ def render_og(label, out, tmp, fonts):
     img.convert("RGB").resize((W, H), Image.LANCZOS).save(out, optimize=True)
     print("wrote", out, (W, H))
 
-NIGHT, NIGHT_DOT, NIGHT_SUB, NIGHT_ACT = "#212227", (238, 237, 245), "#b9b7c9", "#ff9f2e"
+NIGHT, NIGHT_DOT, NIGHT_SUB, NIGHT_ACT = "#141414", (238, 237, 245), "#b9b7c9", "#ff9f2e"
 
 def render_og_night(label, out, tmp, fonts):
     """THE 2026-11 LOOK (owner, 2026-11-26: "change all the share banners too with this revamp"): the landing's night
-    (#212227) with a scatter of faint star dots, the soft-white guy over the big lowercase "lynxr", and one line under it:
+    (#141414 since 2026-11-30, was #212227) with a scatter of faint star dots, the soft-white guy over the big lowercase "lynxr", and one line under it:
     "let's go viral", or the label (the invite's in the press orange)."""
     import random
     SS, W, H = 2, 1200, 630
@@ -225,10 +226,10 @@ def main():
         logo.alpha_composite(g, ((512 - lw) // 2, (512 - lh) // 2))
         logo.save(out / "lynxr-logo-v3.png", optimize=True)
         print("wrote", out / "lynxr-logo-v3.png")
-        render_og_night("", out / "og-v5.png", tmp, fonts)
-        render_og_night("agency", out / "og-agency-v5.png", tmp, fonts)
+        render_og_night("", out / "og-v6.png", tmp, fonts)
+        render_og_night("agency", out / "og-agency-v6.png", tmp, fonts)
         # The share link's preview (/join/, owner 2026-11-21): the same lockup, labelled for the friend who opens it.
-        render_og_night("you're invited", out / "og-invite-v2.png", tmp, fonts)
+        render_og_night("you're invited", out / "og-invite-v3.png", tmp, fonts)
         if a.social:
             s = Path(a.social); s.mkdir(parents=True, exist_ok=True)
             opaque(sips(app_icon_svg(1024), 1024, 1024, tmp, "app1024"), GUY_INK).save(s / "lynxr-profile-1024.png", optimize=True)

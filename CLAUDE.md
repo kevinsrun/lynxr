@@ -146,6 +146,26 @@ pages, not only onboarding. Check new UI against them before calling it done.
 They come from three reference posts the owner sent: the laws of UX,
 onboarding rules 6–15, and "never a static grey CTA".
 
+**Three design skills, on every change (owner, 2026-12-01: "add all these
+skills for all changes i make in the lynxr folder").**
+- **The skills:** `.claude/skills/` holds `better-ui` (exact polish values: radii,
+  shadows, icons, hover), `impeccable` (critique / audit / polish / distill and
+  more) and `ui-ux-pro-max` (UX rules plus a local search tool,
+  `scripts/search.py`). All three are installed with `npx skills add … -a
+  claude-code --copy` and gitignored with `skills-lock.json`, because they are
+  third-party tooling, not site code. Restore them with `npx skills
+  experimental_install`.
+- **When they apply:** any change to what someone sees, mine or an agent's.
+  Load the skills; every UI brief names them alongside this section and
+  `~/.claude/ui-ux-principles.md`. For pipeline or data work they don't apply.
+- **This file wins** where a skill disagrees: strict CSP, no `#000`/`#fff`
+  (better-ui's black/white image outlines become the ink token at 10%), one
+  orange, lowercase from CSS, the guy's rules, and the owner's brief over any
+  skill's taste (impeccable says the same: "the brief wins").
+- **impeccable's launcher** fetches a binary from GitHub on first run. Don't run
+  it unless the owner says so; use the skill's own fallback and read the
+  project context (this file, BRAND.md) directly.
+
 **Laws of UX**
 - **Hick's law:** one decision per screen, about four visible choices at most.
   Cut options instead of adding a menu.

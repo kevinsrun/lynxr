@@ -1939,6 +1939,7 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
   aim();
   addEventListener("resize", aim);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(aim);
+  btn.addEventListener("lp-piece-moved", aim);   // dragged or dropped (heroPlay): the cone follows the ring
   btn.addEventListener("click", () => {
     aim();
     level = (level + 1) % 4;
@@ -2017,9 +2018,8 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
 })();
 
 /* THE CORNER GUY FOLLOWS THE MOUSE (owner, 2026-11-26: "when i move my mouse around it it moves with it the shapeshifting
-   thing"). On the landing, with a mouse, the awake guy in the corner, when the mouse is on him or very close, leans a few pixels toward the cursor and his blob
-   stretches a little along that line (the stretch is oriented, not a turn: rotate, scale, rotate back), easing as it goes.
-   The eyes ride along unchanged. Off for touch, and off under reduced motion. */
+   thing"). On the landing, with a mouse, the awake guy in the corner, when the mouse is on him or very close, leans a few
+   pixels toward the cursor. He no longer stretches along that line (2026-11-30: always the circle). The eyes ride along unchanged. Off for touch, and off under reduced motion. */
 (function guyFollows() {
   const svg = document.querySelector("body.home .lp-bar .wordmark svg.mark");
   if (!svg || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
@@ -2033,11 +2033,214 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     const NEAR = Math.max(70, r.width * 1.6);
     if (d > NEAR) { svg.style.transform = ""; return; }
     const m = Math.min(1, d / (r.width * 0.9));
-    const ux = dx / d, uy = dy / d, a = Math.atan2(dy, dx) * 180 / Math.PI;
-    svg.style.transform = `translate(${(ux * 4 * m).toFixed(2)}px, ${(uy * 4 * m).toFixed(2)}px) rotate(${a.toFixed(1)}deg) scale(${(1 + 0.09 * m).toFixed(3)}, ${(1 - 0.06 * m).toFixed(3)}) rotate(${(-a).toFixed(1)}deg)`;
+    // the lean only: no stretch (owner, 2026-11-30: "make the logo not become a blob, just have it be a circle")
+    const ux = dx / d, uy = dy / d;
+    svg.style.transform = `translate(${(ux * 4 * m).toFixed(2)}px, ${(uy * 4 * m).toFixed(2)}px)`;
   };
   addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; mx = e.clientX; my = e.clientY; if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
   document.documentElement.addEventListener("pointerleave", () => { svg.style.transform = ""; });
+})();
+
+/* THE HERO PLAYS (owner, 2026-11-30: direction B v2, "yes, build it"; mockup ~/Lynxr-redesign/directions-1130/fun/).
+   It replaces the 2026-11-29 pan, where every piece moved by one offset. index.html marks each piece .lp-piece; app.css
+   "THE HERO PLAYS" places them. Every style write is CSSOM (the CSP drops style attributes).
+
+   THE FLOAT (desktop with a mouse only; the phone has none, and reduced motion keeps everything still). Each piece
+   drifts on its own slow path (5-9 s periods, 6-10px of travel, 1-2 deg of rock), never more than 18px from its spot.
+   Within 120px the cursor eases it away by up to 12px, and it eases back with no overshoot. A hovered, focused,
+   pressed or dragged piece glides to its spot within ~150ms and holds still, so it is easy to click. Hover is judged
+   from the spot, so a piece settling under the cursor never slips out from under it.
+
+   DRAG TO MOVE (owner: "make each component moveable", "dont have a preset place", "dont have it resize"), in the
+   desktop layout only (owner, 2026-11-30: "the phone shouldnt allow moving pieces"): at 640px and under nothing can be
+   picked up, and taps work as they always did. Mouse: a press that travels under 6px is a click (the ring light steps,
+   the pigeon opens the team); past 6px it is a drag. Touch on a wider screen (a tablet): a long press (300ms) picks a
+   piece up, so a normal swipe still scrolls. In hand the piece follows the pointer
+   1:1 and looks exactly as it did; on release it STAYS where it was dropped (no fling, no snap back) and floats around
+   that new spot. The only limit: at least 40px of it stays on screen. A piece goes over everything on the first screen, the
+   word, the guy, the join button and the corner logo included (owner, 2026-11-30: "have it go over everyhitng
+   essentially"; app.css). Dragging the hold meme keeps its sound playing until it is let go. A reload resets
+   everything (nothing is stored).
+
+   THE HOST: the guy beside the word looks toward the cursor and blinks every 1.5-3.5s (owner, 2026-11-30: "a bit more
+   frequent"; it was 2.8-6s). Eyes only (BRAND.md). */
+(function heroPlay() {
+  const hero = document.getElementById("lp-intro");
+  if (!hero) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const desk = matchMedia("(min-width: 641px) and (hover: hover) and (pointer: fine)");
+  const wide = matchMedia("(min-width: 641px)");
+  const CAP = 18, NUDGE = 12, REACH = 120, SLOP = 6, LONG = 300;
+  const rnd = (i, k) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const pieces = [...hero.querySelectorAll(".lp-piece")].map((el, i) => ({
+    el, px: 5 + rnd(i, 1) * 4, py: 5 + rnd(i, 2) * 4, pr: 5 + rnd(i, 3) * 4, fx: rnd(i, 4) * 6.283, fy: rnd(i, 5) * 6.283, fr: rnd(i, 6) * 6.283,
+    ax: 3 + rnd(i, 7) * 2, ay: 3 + rnd(i, 8) * 2, ar: 0.5 + rnd(i, 9) * 0.5,
+    bx: 0, by: 0, t0: null, ox: 0, oy: 0, nx: 0, ny: 0, tnx: 0, tny: 0, w: 1, frz: 0, rock: 0,
+    hover: false, focus: false, press: false, drag: false
+  }));
+  if (!pieces.length) return;
+  const shown = (p) => p.el.offsetWidth > 0;
+  const base = (p) => {   // the piece's own translate from app.css (a phone uses it), read once, before any write
+    if (p.t0) return;
+    const cs = getComputedStyle(p.el), t = cs.translate === "none" ? [0, 0] : cs.translate.split(" ").map(parseFloat);
+    p.t0 = { x: t[0] || 0, y: t[1] || 0 };
+  };
+  const paint = (p) => {
+    base(p);
+    const x = p.t0.x + p.bx + p.ox, y = p.t0.y + p.by + p.oy;
+    p.el.style.translate = (p.bx || p.by || p.ox || p.oy) ? `${x.toFixed(2)}px ${y.toFixed(2)}px` : "";
+  };
+  const moved = (p) => p.el.dispatchEvent(new CustomEvent("lp-piece-moved"));   // ringLight re-aims its cone
+  const homeBox = (p) => { const r = p.el.getBoundingClientRect(); return { l: r.left - p.ox, t: r.top - p.oy, r: r.right - p.ox, b: r.bottom - p.oy }; };
+  const inBox = (b, x, y, pad) => x >= b.l - pad && x <= b.r + pad && y >= b.t - pad && y <= b.b + pad;
+
+  /* ---- the float */
+  let mouse = null, raf = 0, last = 0, seen = true;
+  const T0 = performance.now();
+  const frame = (now) => {
+    raf = 0;
+    if (!desk.matches || calm.matches) { for (const p of pieces) { if (p.ox || p.oy) { p.ox = p.oy = 0; paint(p); } p.el.style.rotate = ""; } last = 0; return; }
+    const dt = last ? Math.min(64, now - last) : 16; last = now;
+    const t = (now - T0) / 1000, open = !!document.querySelector("dialog[open]");
+    for (const p of pieces) {
+      if (!shown(p)) continue;
+      const hb = homeBox(p);
+      if (mouse && !open) {
+        p.hover = inBox(hb, mouse.x, mouse.y, 2);
+        const cx = Math.max(hb.l, Math.min(mouse.x, hb.r)), cy = Math.max(hb.t, Math.min(mouse.y, hb.b)), d = Math.hypot(mouse.x - cx, mouse.y - cy);
+        if (!p.hover && d < REACH) {
+          const hx = (hb.l + hb.r) / 2 - mouse.x, hy = (hb.t + hb.b) / 2 - mouse.y, hl = Math.hypot(hx, hy) || 1, m = NUDGE * Math.pow(1 - d / REACH, 2);
+          p.tnx = (hx / hl) * m; p.tny = (hy / hl) * m;
+        } else { p.tnx = 0; p.tny = 0; }
+      } else { p.hover = false; p.tnx = 0; p.tny = 0; }
+      const still = p.hover || p.focus || p.press || p.drag;
+      p.w += ((still ? 0 : 1) - p.w) * (1 - Math.pow(0.5, dt / (still ? 30 : 260)));
+      const kn = 1 - Math.pow(0.5, dt / 140);
+      p.nx += (p.tnx - p.nx) * kn; p.ny += (p.tny - p.ny) * kn;
+      let x = (p.ax * Math.sin(6.283 * t / p.px + p.fx) + p.nx) * p.w, y = (p.ay * Math.sin(6.283 * t / p.py + p.fy) + p.ny) * p.w;
+      const len = Math.hypot(x, y); if (len > CAP) { x *= CAP / len; y *= CAP / len; }
+      p.ox = x; p.oy = y; paint(p);
+      // the rock: a held piece keeps the angle it had when it was picked up (frz), and blends back into the float after
+      p.rock = p.frz * (1 - p.w) + p.ar * Math.sin(6.283 * t / p.pr + p.fr) * p.w;
+      if (p.w > 0.995) p.frz = 0;
+      p.el.style.rotate = `${p.rock.toFixed(3)}deg`;
+    }
+    if (seen && !document.hidden) raf = requestAnimationFrame(frame); else last = 0;
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { mouse = null; });
+  for (const p of pieces) {
+    p.el.addEventListener("focus", () => { p.focus = true; });
+    p.el.addEventListener("blur", () => { p.focus = false; });
+    p.el.addEventListener("dragstart", (e) => e.preventDefault());
+    p.el.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+  new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; if (seen) go(); }).observe(hero);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { last = 0; go(); } });
+  [calm, desk].forEach((m) => m.addEventListener("change", go));
+  // crossing 640px is a new layout with its own spots, so the drops reset
+  wide.addEventListener("change", () => { for (const p of pieces) { p.bx = p.by = p.ox = p.oy = 0; p.t0 = null; p.el.style.translate = ""; p.el.style.rotate = ""; moved(p); } go(); });
+  go();
+
+  /* ---- drag to move */
+  let suppressUntil = 0, topPiece = null, g = null;
+  addEventListener("click", (e) => { if (performance.now() < suppressUntil && e.target.closest(".lp-piece")) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  const lift = (p, on) => {
+    base(p);
+    if (on) {   // pick it up EXACTLY as it looks: fold the float's offset into its spot and freeze its rock
+      p.bx += p.ox; p.by += p.oy; p.ox = p.oy = 0; p.nx = p.ny = p.tnx = p.tny = 0; p.frz = p.rock; p.w = 0; paint(p);
+    }
+    document.documentElement.classList.toggle("lp-grabbing", on);
+    // in hand it rises above everything on the first screen, the other pieces included (z 33); dropped, it stays the top
+    // one (.is-top, z 32)
+    if (on) {
+      if (topPiece && topPiece !== p) topPiece.el.classList.remove("is-top");
+      topPiece = p; p.el.classList.add("is-top"); p.el.style.zIndex = "33";
+    } else p.el.style.zIndex = "";
+  };
+  const keepOnScreen = (p) => {
+    const r = p.el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, K = 40;
+    let dx = 0, dy = 0;
+    if (r.right < K) dx = K - r.right; else if (r.left > vw - K) dx = vw - K - r.left;
+    if (r.bottom < K) dy = K - r.bottom; else if (r.top > vh - K) dy = vh - K - r.top;
+    return { dx, dy };
+  };
+  const settleTo = (p, dx, dy) => {
+    if (!dx && !dy) { moved(p); return; }
+    const bx0 = p.bx, by0 = p.by;
+    if (calm.matches) { p.bx += dx; p.by += dy; paint(p); moved(p); return; }
+    const s0 = performance.now(), D = 240;
+    const step = (t) => { const k = Math.min(1, (t - s0) / D), e = 1 - Math.pow(1 - k, 3); p.bx = bx0 + dx * e; p.by = by0 + dy * e; paint(p); if (k < 1) requestAnimationFrame(step); else moved(p); };
+    requestAnimationFrame(step);
+  };
+  // dragging the hold meme still counts as holding it (owner, 2026-11-30: "even when im moving this one have it still
+  // count as me holding down"): its sound plays on while it moves and fades only on release. holdSound keeps the pointer
+  // captured, and captured moves still bubble up to the window listener below.
+  const begin = (p, x, y, pointerId, kind) => { g = { p, kind, sx: x, sy: y, lx: x, ly: y, bx0: p.bx, by0: p.by, pointerId, dragging: false, timer: 0 }; p.press = true; };
+  const startDrag = () => { if (!g || g.dragging) return; g.dragging = true; g.p.drag = true; lift(g.p, true); g.bx0 = g.p.bx; g.by0 = g.p.by; g.sx = g.lx; g.sy = g.ly; };
+  const moveTo = (x, y) => { g.p.bx = g.bx0 + (x - g.sx); g.p.by = g.by0 + (y - g.sy); paint(g.p); moved(g.p); };
+  const end = (cancelled) => {
+    if (!g) return; const p = g.p, dragged = g.dragging; clearTimeout(g.timer);
+    if (dragged) {
+      p.drag = false; lift(p, false); suppressUntil = performance.now() + 400;
+      if (!cancelled) { const { dx, dy } = keepOnScreen(p); settleTo(p, dx, dy); }
+    }
+    setTimeout(() => { p.press = false; }, dragged ? 0 : 300);
+    g = null;
+  };
+  for (const p of pieces) {
+    p.el.addEventListener("pointerdown", (e) => {
+      if (!wide.matches) return;   // the phone layout: nothing moves
+      if (e.pointerType === "mouse") { if (e.button === 0) begin(p, e.clientX, e.clientY, e.pointerId, "mouse"); }
+      else { p.pid = e.pointerId; if (g && g.p === p) g.pointerId = e.pointerId; }   // pointerdown comes before touchstart
+    });
+    // touch events keep firing on the element the touch began on, so these listeners only ever see a touch that started
+    // on a piece: a swipe anywhere else on the page never waits on them
+    p.el.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1 || !wide.matches) return;
+      const t = e.touches[0]; begin(p, t.clientX, t.clientY, p.pid ?? null, "touch");
+      g.timer = setTimeout(() => { if (g && g.p === p && !g.dragging) { startDrag(); if (navigator.vibrate) navigator.vibrate(8); } }, LONG);
+    }, { passive: true });
+    p.el.addEventListener("touchmove", (e) => {
+      if (!g || g.kind !== "touch" || g.p !== p) return;
+      const t = e.touches[0];
+      if (!g.dragging) { if (Math.hypot(t.clientX - g.sx, t.clientY - g.sy) > SLOP) { clearTimeout(g.timer); p.press = false; g = null; } return; }   // a swipe: the page scrolls
+      e.preventDefault();
+      moveTo(t.clientX, t.clientY);
+    }, { passive: false });
+    p.el.addEventListener("touchend", () => { if (g && g.kind === "touch" && g.p === p) end(false); });
+    p.el.addEventListener("touchcancel", () => { if (g && g.kind === "touch" && g.p === p) end(true); });
+  }
+  addEventListener("pointermove", (e) => {
+    if (!g || g.kind !== "mouse") return;
+    if (!g.dragging && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) > SLOP) { g.lx = g.sx; g.ly = g.sy; startDrag(); }
+    if (g.dragging) moveTo(e.clientX, e.clientY);
+  });
+  addEventListener("pointerup", () => { if (g && g.kind === "mouse") end(false); });
+
+  /* ---- the host: looks toward the cursor, blinks */
+  const host = document.getElementById("lp-host"), face = document.getElementById("lp-host-face");
+  if (host && face) {
+    const MAX_X = 30, MAX_Y = 22;
+    let lx = 0, ly = 0, ex = 0, ey = 0, eraf = 0, elast = 0;
+    const step = (t) => {
+      eraf = 0; const dt = elast ? Math.min(64, t - elast) : 16; elast = t; const k = 1 - Math.pow(0.5, dt / 90);
+      ex += (lx - ex) * k; ey += (ly - ey) * k;
+      if (Math.abs(lx - ex) < 0.05 && Math.abs(ly - ey) < 0.05) { ex = lx; ey = ly; elast = 0; }
+      face.style.transform = `translate(${ex.toFixed(2)}px, ${ey.toFixed(2)}px)`;
+      if (elast) eraf = requestAnimationFrame(step);
+    };
+    const aim = (px, py) => {
+      const r = host.getBoundingClientRect(); if (!r.width) return;
+      const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 360);
+      lx = (dx / d) * k * MAX_X; ly = (dy / d) * k * MAX_Y;
+      if (!calm.matches && !eraf) eraf = requestAnimationFrame(step);
+    };
+    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") aim(e.clientX, e.clientY); }, { passive: true });
+    const blink = () => { host.classList.add("is-blink"); setTimeout(() => host.classList.remove("is-blink"), 130); };
+    (function loop() { setTimeout(() => { if (!calm.matches && !document.hidden && host.offsetWidth) { blink(); if (Math.random() < 0.3) setTimeout(blink, 260); } loop(); }, 1500 + Math.random() * 2000); })();
+  }
 })();
 
 /* MOUNT RUSHMORE -> THE TEAM (owner, 2026-11-26). index.html #lp-rush (the 📚) opens #lp-team, a native <dialog>. It GROWS

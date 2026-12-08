@@ -67,23 +67,23 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="lynxr">
 <meta property="og:url" content="https://lynxr.io/">
-<meta property="og:image" content="https://lynxr.io/og-v5.png">
+<meta property="og:image" content="https://lynxr.io/og-v6.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="lynxr | makes you viral">
 <meta name="twitter:description" content="Paste a link. Get a script for your next UGC video, written for the brand you make it for.">
-<meta name="twitter:image" content="https://lynxr.io/og-v5.png">
+<meta name="twitter:image" content="https://lynxr.io/og-v6.png">
 <link rel="canonical" href="https://lynxr.io/">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261129x">
-<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261129x">
-<link rel="shortcut icon" href="/favicon.ico?v=20261129x">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261129x">
-<link rel="manifest" href="/site.webmanifest?v=20261129x">
-<script src="/lynxr-guy.js?v=20261129x" defer></script>
-<link rel="stylesheet" href="/app.css?v=20261129x">
-<script src="/theme.js?v=20261129x"></script>
-<script src="/backdrop.js?v=20261129x" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261202a">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261202a">
+<link rel="shortcut icon" href="/favicon.ico?v=20261202a">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261202a">
+<link rel="manifest" href="/site.webmanifest?v=20261202a">
+<script src="/lynxr-guy.js?v=20261202a" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261202a">
+<script src="/theme.js?v=20261202a"></script>
+<script src="/backdrop.js?v=20261202a" defer></script>
 <!-- BEGIN SHARED ENTITY JSON-LD -->
 <script type="application/ld+json">
 {
@@ -285,7 +285,7 @@
   "about": { "@id": "https://lynxr.io/#lynxr" },
   "primaryImageOfPage": {
     "@type": "ImageObject",
-    "url": "https://lynxr.io/og-v5.png",
+    "url": "https://lynxr.io/og-v6.png",
     "width": 1200,
     "height": 630
   }
@@ -303,7 +303,7 @@
 <header class="lp-bar">
   <div class="lp-in lp-bar-in">
     <!-- the corner guy is always awake on the landing (owner, 2026-11-25: "have it start shapeshifting ... and the blinking
-         automatically"): .is-active keeps lynxr-guy.js morphing and blinking him; under reduced motion he holds one still blob. -->
+         automatically"): .is-active keeps lynxr-guy.js lifting his eyes and blinking him; he is always the circle (lynxr-guy.js patch 4). -->
     <a class="wordmark lx-guy lx-guy--black is-active" href="/"><svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></a>
     <!-- THE LANDING'S BAR IS THE WORDMARK AND "SIGN IN" (owner, 2026-11-13: "The top nav bar is pretty much gone ...
          There is no need for an FAQ or How It Works tab at the top"; plan ~/.claude/plans/landing-video-first.md).
@@ -349,19 +349,23 @@
          shape (tall = filmed vertically, wide = filmed horizontally), circles are GIFs, images or small clickable objects.
          Placed where the owner drew them, in screen units (vw/vh) so they hold the same spots on any desktop. PLACEHOLDERS
          for now: no video, GIF or image is chosen yet (the GIPHY plan is pending its legal check), and nothing is clickable
-         until each circle has a job. Decorative: aria-hidden. -->
+         until each circle has a job. Decorative: aria-hidden.
+         EVERY .lp-piece PLAYS (owner, 2026-11-30, direction B v2): on a desktop each one floats gently around its own spot,
+         holds still under the pointer, and any of them can be dragged anywhere and stays where it is dropped. A phone
+         cannot move them (owner: "the phone shouldnt allow moving pieces"). home.js heroPlay; the desktop spots are in app.css "THE HERO PLAYS". -->
     <div class="lp-float" aria-hidden="true">
-      <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-hamster.webp"><img class="lpf-img lpf-pic lpf-hamster" src="/assets/landing/reaction-hamster-dance.webp" width="240" height="238" alt="" decoding="async"></picture>   <!-- the owner's dancing-hamster meme, tucked behind the left tile (2026-11-26) -->
-      <span class="lpf lpf-v lpf-1"></span>
-      <span class="lpf lpf-h lpf-2"></span>
-      <span class="lpf lpf-h lpf-3"></span>
-      <span class="lpf lpf-v lpf-4"></span>
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-hamster.webp"><img class="lpf-img lpf-pic lpf-hamster lp-piece" src="/assets/landing/reaction-hamster-dance.webp" width="240" height="238" alt="" decoding="async"></picture>   <!-- the owner's dancing-hamster meme, tucked behind the left tile (2026-11-26) -->
+      <span class="lpf lpf-v lpf-1 lp-piece"><span class="lp-ph-box" aria-hidden="true">Video demo</span></span>
+      <span class="lpf lpf-h lpf-2 lp-piece"><span class="lp-ph-box" aria-hidden="true">Video demo</span></span>
+      <span class="lpf lpf-h lpf-3 lp-piece"><span class="lp-ph-box" aria-hidden="true">Video demo</span></span>
+      <span class="lpf lpf-v lpf-4 lp-piece"><span class="lp-ph-box" aria-hidden="true">Video demo</span></span>
       <!-- the pixel camcorder (owner, 2026-11-25), in two pieces so its flip-out screen can swing shut and open again on a
            loop ("have it flip in and out constantly"): the body (with the camera's side filled in behind the screen) and the
            screen, hinged on its left edge; it folds LEFT over the hinge, toward the lens, showing its plain back while shut. -->
-      <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-rangers.webp"><img class="lpf-img lpf-pic lpf-8" src="/assets/landing/reaction-rangers-dance.webp" width="300" height="225" alt="" decoding="async"></picture>   <!-- the owner's dancing Power Rangers GIF (2026-11-26) -->
-      <img class="lpf-img lpf-pic lpf-10" src="/assets/landing/reaction-shock.webp" width="480" height="264" alt="" decoding="async">   <!-- the owner's reaction image, his call (2026-11-25) -->
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-rangers.webp"><img class="lpf-img lpf-pic lpf-8 lp-piece" src="/assets/landing/reaction-rangers-dance.webp" width="300" height="225" alt="" decoding="async"></picture>   <!-- the owner's dancing Power Rangers GIF (2026-11-26) -->
     </div>
+    <!-- the shocked meme sits outside the two layers, beside the launch card -->
+      <img class="lpf-img lpf-pic lpf-10 lp-piece" src="/assets/landing/reaction-shock.webp" width="480" height="264" alt="" decoding="async">   <!-- the owner's reaction image, his call (2026-11-25) -->
     <!-- THE RING LIGHT, A REAL SWITCH (owner, 2026-11-26: "when i click it it brightens for 2 more clicks and then the third
          turns off so its like a cycle ... like a real ringlight. and when it brightens have it showcase the lynxr text more").
          Outside the decorative layer because it is a control. home.js ringLight cycles on -> brighter -> brightest -> off. -->
@@ -372,17 +376,26 @@
     <!-- HOLD TO PLAY (owner, 2026-11-26): pressing and holding the top meme plays a sound; letting go stops it. The sound is
          whatever licensed clip sits at /assets/landing/hold-sound.mp3 (none ships yet, so holding plays nothing). home.js
          holdSound. Keyboard: hold Space or Enter. -->
-    <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-hamster.webp"><img class="lpf-img lpf-pic lpf-cat2" src="/assets/landing/reaction-hamster-dance.webp" width="240" height="238" alt="" decoding="async"></picture>   <!-- the cat again, peeking over the top of the hold-to-play meme from behind it (owner, 2026-11-26) -->
-    <button type="button" class="lp-hold lpf-6" id="lp-hold" aria-label="Hold to play a sound">
-      <img src="/assets/landing/reaction-distracted.webp" width="720" height="540" alt="" decoding="async">
-    </button>
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-hamster.webp"><img class="lpf-img lpf-pic lpf-cat2 lp-piece" src="/assets/landing/reaction-hamster-dance.webp" width="240" height="238" alt="" decoding="async"></picture>   <!-- the cat again, peeking over the top of the hold-to-play meme from behind it (owner, 2026-11-26) -->
+    <!-- THE FRONT LAYER: the pieces drawn over the launch card on a phone. (It held the 2026-11-29 pan, retired 2026-11-30.) -->
+    <div class="lp-pan-front">
+      <button type="button" class="lp-hold lpf-6 lp-piece" id="lp-hold" aria-label="Hold to play a sound">
+        <img src="/assets/landing/reaction-distracted.webp" width="720" height="540" alt="" decoding="async">
+      </button>
+      <span class="lp-rush lp-piece" aria-hidden="true">
+        <span class="lp-rush-ico" aria-hidden="true">📚</span>
+      </span>   <!-- the 📚 does nothing for now (owner, 2026-11-26) -->
+      <!-- the camcorder opens the Rickroll (owner, 2026-11-26: "have the camcorder once clicked or tapped to be the rickrolld") -->
+      <button type="button" class="lpf-cam lpf-5 lp-camb lp-piece" id="lp-cam" aria-haspopup="dialog" aria-controls="lp-rick" aria-label="A surprise video"><img class="lpf-cam-body" src="/assets/landing/camcorder-body.webp" width="480" height="289" alt="" decoding="async"><span class="lpf-cam-screen"><img class="lpf-cam-front" src="/assets/landing/camcorder-screen.webp" width="273" height="185" alt="" decoding="async"><img class="lpf-cam-back" src="/assets/landing/camcorder-screen-back.webp" width="273" height="185" alt="" decoding="async"></span></button>
+      <!-- the "Mogged" pigeon opens the team photo with the CEO and CMO bubbles (owner, 2026-11-26) -->
+      <button type="button" class="lp-chad lpf-7 lp-piece" id="lp-chad" aria-haspopup="dialog" aria-controls="lp-team" aria-label="Meet the team">
+        <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-pigeon.webp"><img src="/assets/landing/reaction-pigeon-dance.webp" width="360" height="354" alt="" decoding="async"></picture>
+      </button>
+    </div>
     <audio id="lp-hold-sound" src="/assets/landing/hold-sound.mp3" preload="none"></audio>
     <!-- MOUNT RUSHMORE (owner, 2026-11-26): where the Power Rangers first sat. Clicking it opens the team photo, and two
          iMessage bubbles pop up over the two of us: "CEO" over the left, "CMO" over the right. The trigger is a thumbnail of the photo itself (the
          team's "mount rushmore"). home.js teamPopup. -->
-    <span class="lp-rush" aria-hidden="true">
-      <span class="lp-rush-ico" aria-hidden="true">📚</span>
-    </span>   <!-- the 📚 does nothing for now (owner, 2026-11-26) -->
     <dialog class="lp-team" id="lp-team" aria-label="The team">
       <figure class="lp-team-fig">
         <img src="/assets/landing/team.webp" width="1800" height="1350" alt="The lynxr team: our CEO on the left, our CMO on the right" decoding="async" loading="lazy">
@@ -391,17 +404,11 @@
       </figure>
       <button type="button" class="lp-rick-x" id="lp-team-x" aria-label="Close">&times;</button>
     </dialog>
-    <!-- the camcorder opens the Rickroll (owner, 2026-11-26: "have the camcorder once clicked or tapped to be the rickrolld") -->
-    <button type="button" class="lpf-cam lpf-5 lp-camb" id="lp-cam" aria-haspopup="dialog" aria-controls="lp-rick" aria-label="A surprise video"><img class="lpf-cam-body" src="/assets/landing/camcorder-body.webp" width="480" height="289" alt="" decoding="async"><span class="lpf-cam-screen"><img class="lpf-cam-front" src="/assets/landing/camcorder-screen.webp" width="273" height="185" alt="" decoding="async"><img class="lpf-cam-back" src="/assets/landing/camcorder-screen-back.webp" width="273" height="185" alt="" decoding="async"></span></button>
-    <!-- the "Mogged" pigeon opens the team photo with the CEO and CMO bubbles (owner, 2026-11-26) -->
-    <button type="button" class="lp-chad lpf-7" id="lp-chad" aria-haspopup="dialog" aria-controls="lp-team" aria-label="Meet the team">
-      <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/landing/reaction-pigeon.webp"><img src="/assets/landing/reaction-pigeon-dance.webp" width="360" height="354" alt="" decoding="async"></picture>
-    </button>
     <dialog class="lp-rick" id="lp-rick" aria-label="A surprise video">
       <div class="lp-rick-frame" id="lp-rick-frame"></div>
       <button type="button" class="lp-rick-x" id="lp-rick-x" aria-label="Close">&times;</button>
     </dialog>
-    <button type="button" class="lp-ring" id="lp-ring" aria-label="Ring light: on. Tap to brighten.">
+    <button type="button" class="lp-ring lp-piece" id="lp-ring" aria-label="Ring light: on. Tap to brighten.">
       <img class="lp-ring-head" src="/assets/landing/ring-head.webp" width="420" height="366" alt="" decoding="async"><img class="lp-ring-stand" src="/assets/landing/ring-stand.webp" width="420" height="310" alt="" decoding="async">
     </button>
     <div class="lp-in">
@@ -409,7 +416,9 @@
         <!-- THE BIG WORD (owner, 2026-11-25: "have the word lynxr be large and centered horizontally. so the launch video is
              kind of cut off and people have to scroll slightly to see it"). Decorative: the h1 below stays the heading. -->
         <div class="lp-hero-top">
-          <p class="lp-hero-word" aria-hidden="true">lynxr</p>
+          <!-- THE HOST (owner, 2026-11-30, direction B v2): on a desktop the guy stands beside the word on its baseline, his ^^
+               looking toward the cursor and blinking (home.js heroPlay). Always the circle, never a mouth (BRAND.md). -->
+          <div class="lp-word-box"><p class="lp-hero-word" aria-hidden="true">lynxr</p><div class="lp-host" id="lp-host" aria-hidden="true"><svg viewBox="40 45 320 320" focusable="false"><path d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z" fill="#f2f2f0"/><g id="lp-host-face"><g class="lp-host-blink" fill="none" stroke="#141414" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5"/><polyline points="224,227.5 257.8,182.5 291.5,227.5"/></g></g></svg></div></div>
           <h1 class="lp-first-h" id="lp-intro-h">Let's go viral</h1>
           <!-- the join button sits right under the big word (owner, 2026-11-25: "have this be above the lynxr text, and then
                have the join the waitlist where this is"); the friend's banner travels with it. -->
@@ -423,14 +432,12 @@
           </div>
         </div>
         <!-- THE LAUNCH VIDEO IS A PLACEHOLDER (owner, 2026-11-25: "make the launch video just a placeholder, remove this
-             current video"). The old cut showed the retired x. The same 16:9 card holds the guy and one line until the
-             new cut exists; with no #lp-intro-video, home.js introVideo() returns at its first line and builds no controls.
+             current video"). The old cut showed the retired x. The same 16:9 card is a plain white box that says
+             "video demo" (owner, 2026-11-30: "back to just a white box", then "instead of placeholder make it video demo")
+             until the new cut exists; with no #lp-intro-video, home.js introVideo() returns at its first line and builds no controls.
              To bring a video back, put the <video id="lp-intro-video"> (see git history) back in place of .lp-intro-ph. -->
         <div class="lp-intro-card lp-intro-card--ph">
-          <div class="lp-intro-ph">
-            <svg class="lp-ph-guy lx-guy" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
-            <p class="lp-intro-ph-t">Launch video coming soon</p>
-          </div>
+          <div class="lp-intro-ph"><span class="lp-ph-box" aria-hidden="true">Video demo</span></div>
         </div>
       </div>
       <!-- THE FRIEND'S BANNER (owner, 2026-11-20: "there is a nice banner the other user can see on their end"). A friend's
@@ -459,16 +466,18 @@
        one nearest the middle of the screen is in full colour and full size, the others fade (home.js howFocus). When a
        cut exists, put a <video controls playsinline> in place of that card's .lp-how-vid-ph and drop aria-hidden from its
        .lp-how-art (a real video is content). The old drawn pictures are in git history. -->
+  <!-- THE PLACEHOLDERS WEAR TITLE CARDS (owner, 2026-11-30: "for all the placeholders on the landing page just add a
+       thumbnail of something that looks official"): a numbered lynxr series (01-05 for the sections, "the tour" for the
+       launch card, four small cards for the hero's video tiles), drawn from ~/Lynxr-redesign/thumbs/index.html (outside
+       the repo) and captured to assets/landing/thumbs/. Product pieces only: no invented creators, views or results.
+       Swap each for the real video's still when it exists. -->
   <section class="lp-sec lp-how" id="lp-how" aria-labelledby="lp-how-h">
     <div class="lp-in">
       <h2 class="sr-only" id="lp-how-h">What lynxr is and how it works</h2>
       <ol class="lp-how-list">
         <li class="lp-how-card">
           <div class="lp-how-art lp-art-video" aria-hidden="true">
-            <div class="lp-how-vid lp-how-vid-ph">
-              <svg class="lp-ph-guy lx-guy" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
-              <p class="lp-how-vid-t">Video coming soon</p>
-            </div>
+            <div class="lp-how-vid lp-how-vid-ph"><span class="lp-ph-box" aria-hidden="true">Video demo</span></div>
           </div>
           <div class="lp-how-text">
             <h3 class="lp-how-t">Turn videos into <span class="acr">UGC</span> scripts.</h3>
@@ -477,10 +486,7 @@
         </li>
         <li class="lp-how-card">
           <div class="lp-how-art lp-art-video" aria-hidden="true">
-            <div class="lp-how-vid lp-how-vid-ph">
-              <svg class="lp-ph-guy lx-guy" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
-              <p class="lp-how-vid-t">Video coming soon</p>
-            </div>
+            <div class="lp-how-vid lp-how-vid-ph"><span class="lp-ph-box" aria-hidden="true">Video demo</span></div>
           </div>
           <div class="lp-how-text">
             <h3 class="lp-how-t">Paste a TikTok or Instagram link.</h3>
@@ -489,10 +495,7 @@
         </li>
         <li class="lp-how-card">
           <div class="lp-how-art lp-art-video" aria-hidden="true">
-            <div class="lp-how-vid lp-how-vid-ph">
-              <svg class="lp-ph-guy lx-guy" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
-              <p class="lp-how-vid-t">Video coming soon</p>
-            </div>
+            <div class="lp-how-vid lp-how-vid-ph"><span class="lp-ph-box" aria-hidden="true">Video demo</span></div>
           </div>
           <div class="lp-how-text">
             <h3 class="lp-how-t">lynxr reads the format.</h3>
@@ -501,10 +504,7 @@
         </li>
         <li class="lp-how-card">
           <div class="lp-how-art lp-art-video" aria-hidden="true">
-            <div class="lp-how-vid lp-how-vid-ph">
-              <svg class="lp-ph-guy lx-guy" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
-              <p class="lp-how-vid-t">Video coming soon</p>
-            </div>
+            <div class="lp-how-vid lp-how-vid-ph"><span class="lp-ph-box" aria-hidden="true">Video demo</span></div>
           </div>
           <div class="lp-how-text">
             <h3 class="lp-how-t">Get a script for your brand.</h3>
@@ -513,10 +513,7 @@
         </li>
         <li class="lp-how-card">
           <div class="lp-how-art lp-art-video" aria-hidden="true">
-            <div class="lp-how-vid lp-how-vid-ph">
-              <svg class="lp-ph-guy lx-guy" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
-              <p class="lp-how-vid-t">Video coming soon</p>
-            </div>
+            <div class="lp-how-vid lp-how-vid-ph"><span class="lp-ph-box" aria-hidden="true">Video demo</span></div>
           </div>
           <div class="lp-how-text">
             <h3 class="lp-how-t">Post it. lynxr tracks it.</h3>
@@ -1142,10 +1139,10 @@
      the seats-full link when nothing inbound has already claimed one, and
      home.js's carry-utm loop must have run first for that check to mean
      anything. -->
-<script src="/site.js?v=20261129x" defer></script>
-<script src="/footer.js?v=20261129x" defer></script>
-<script src="/home.js?v=20261129x" defer></script>
-<script src="/avatar.js?v=20261129x" defer></script>
-<script src="/creator.js?v=20261129x" defer></script>
+<script src="/site.js?v=20261202a" defer></script>
+<script src="/footer.js?v=20261202a" defer></script>
+<script src="/home.js?v=20261202a" defer></script>
+<script src="/avatar.js?v=20261202a" defer></script>
+<script src="/creator.js?v=20261202a" defer></script>
 </body>
 </html>
