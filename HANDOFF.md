@@ -63,8 +63,9 @@ printed white.
   - an inline email field with an orange round submit and the join card's consent line;
   - the meme: he MORPHS into the moving Luffy (`reaction-luffy-dance.webp`, owner: "have this gif play", then "have the
     lynxr logo become the meme, like it morphs into it") in his own spot: a circle of Luffy that opens into the square
-    meme (clip-path, 560ms), on field hover/focus at any width with a mouse, and on phones when the field is tapped (held
-    while typing) or once after ~2s still; back in reverse. Reduced
+    meme (clip-path, 560ms), on field hover/focus at any width with a mouse, and on phones ONLY when the field is tapped (held
+    while typing; owner 2026-12-08: "on mobile, dont show the meme morph untl i cliick on the email input", so the
+    old once-after-2s-still morph is gone); back in reverse. Reduced
     motion: a 150ms crossfade to the still frame. `#lp-meme` (the old copy beside the field) is display:none.
 - **The email field joins through the join card's own path:** home.js `wlJoinInline` calls `wlSubmit`, with the same
   consent tag `waitlist-queue-v3`, source, friend's code and kept token.

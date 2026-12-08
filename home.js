@@ -2167,25 +2167,9 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
       hideMeme(); holdWord();
     });
   }
-  if (form && touchUI.matches) {
-    let last = performance.now(), once = false;
-    // a touch elsewhere, a scroll or a key turns him back, except while the field holds focus (typing, or the keyboard
-    // scrolling the page) and for a touch on the field itself (focus is about to keep him memed, so no flicker)
-    const stir = (e) => {
-      last = performance.now();
-      if (!memeEl || deskOn() || (e && e.target instanceof Node && form.contains(e.target))) return;
-      hideMeme();
-    };
-    ["touchstart", "pointerdown", "wheel", "keydown", "scroll"].forEach((ev) => addEventListener(ev, stir, { passive: true }));
-    setTimeout(() => {
-      const iv = setInterval(() => {
-        if (once || !form.isConnected || form.classList.contains("is-done") || (joinRow && joinRow.hidden)) { clearInterval(iv); return; }
-        if (performance.now() - last >= 2000 && wholly(form) && document.activeElement !== input) {
-          once = true; clearInterval(iv); showMeme();
-        }
-      }, 200);
-    }, 900);
-  }
+  /* Phones: no meme on its own any more (owner, 2026-12-08: "on mobile, dont show the meme morph untl i cliick on the
+     email input"). The once-after-2s-still morph and its touch/scroll watcher are gone; on a touch screen he turns into
+     the meme only when the email field takes focus (focusin above), and back when it loses it. */
 
   /* ---- 3b. the growing blank (owner, 2026-12-08, on the fill-in-the-blank mockups: "There's too much dead space in
      between the email and the right arrow ... When I type it in normally, that's how it should be for even autofill").
