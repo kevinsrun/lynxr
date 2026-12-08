@@ -8,7 +8,7 @@ public final class LynxrStudioModule: Module {
     AsyncFunction("setOwner") { (owner: String?) in
       StudioMedia.cancelAll()
       try StudioStore.shared.setOwner(owner)
-      DispatchQueue.main.async { NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": owner ?? ""]) }
+      DispatchQueue.main.async { StudioHandoff.shared.accountChanged(); NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": owner ?? ""]) }
     }
     AsyncFunction("list") { (owner: String) in try self.json(StudioStore.shared.list(owner)) }
     AsyncFunction("load") { (owner: String, id: String) async throws -> String in try self.json(await StudioStore.shared.recover(owner, id)) }
@@ -18,6 +18,12 @@ public final class LynxrStudioModule: Module {
     }
     AsyncFunction("uri") { (owner: String, id: String, file: String) in try StudioStore.shared.mediaURL(owner, id, file).absoluteString }
     AsyncFunction("exportMovie") { (owner: String, id: String) async throws -> String in try self.json(await StudioMedia.export(StudioStore.shared, owner, id)) }
+    AsyncFunction("shareVideo") { (owner: String, id: String, exportID: String) async throws -> String in
+      try await StudioHandoff.shared.share(owner, id, exportID)
+    }
+    AsyncFunction("saveVideo") { (owner: String, id: String, exportID: String) async throws -> String in
+      try await StudioHandoff.shared.save(owner, id, exportID)
+    }
     AsyncFunction("cancelExport") { StudioMedia.cancelAll() }
     AsyncFunction("freeBytes") { StudioStore.shared.availableBytes() }
     AsyncFunction("permissions") { () async -> Bool in

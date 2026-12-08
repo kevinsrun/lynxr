@@ -97,4 +97,26 @@ final class StudioNativeTests: XCTestCase {
     do { _ = try await StudioMedia.export(store, owner, id); XCTFail("Missing selected file must block export") } catch { }
   }
 
+  @MainActor func testHandoffRequiresOwnedCompletedPlayableExport() async throws {
+    let (store, initial) = try setupProject(); var p = initial
+    let id = p["id"] as! String
+    for shot in p["shots"] as! [StudioJSON] { p = try await take(store, p, shot["id"] as! String, "red") }
+    p = try await StudioMedia.export(store, owner, id)
+    let video = (p["exports"] as! [StudioJSON]).last!
+    let exportID = video["id"] as! String
+    let url = try await StudioHandoff.exportURL(store, owner, id, exportID)
+    XCTAssertEqual(url, try store.mediaURL(owner, id, video["file"] as! String))
+    try store.setOwner(other)
+    do { _ = try await StudioHandoff.exportURL(store, owner, id, exportID); XCTFail("Cross-owner handoff") } catch {}
+    try store.setOwner(owner)
+    do { _ = try await StudioHandoff.exportURL(store, owner, id, UUID().uuidString); XCTFail("Unknown export") } catch {}
+    for patch: StudioJSON in [["status": "running"], ["file": "media/\(UUID().uuidString).mp4"], ["file": "exports/\(UUID().uuidString).mp4"]] {
+      var invalid = video; invalid.merge(patch) { _, new in new }; var manifest = p; manifest["exports"] = [invalid]
+      // Corruption in disposable temporary test storage, never user manifests.
+      try JSONSerialization.data(withJSONObject: manifest).write(to: store.folder(owner, id).appendingPathComponent("manifest.json"))
+      do { _ = try await StudioHandoff.exportURL(store, owner, id, exportID); XCTFail("Invalid media accepted") } catch {}
+    }
+    XCTAssertTrue(FileManager.default.fileExists(atPath: url.path), "Validation never removes the original")
+  }
+
 }

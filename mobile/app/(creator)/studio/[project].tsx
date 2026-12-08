@@ -2,7 +2,7 @@ import { Text, Field as TextInput } from '../../../src/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, Platform, Pressable, Switch, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import * as Sharing from 'expo-sharing';
+import { PublishSheet } from '../../../src/PublishSheet';
 import { useSession } from '../../../src/auth';
 import { editShot, move, selected, trim } from '../../../src/studio/model';
 import type { Project, Shot } from '../../../src/studio/model';
@@ -26,6 +26,7 @@ export default function Studio() {
   const alive = useRef(true);
   const [camera, setCamera] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState<string | null>(null);
   const [free, setFree] = useState<number | null>(null);
   const [draft, setDraft] = useState({
     spoken: '',
@@ -163,6 +164,7 @@ export default function Studio() {
       <Button label="Record with prompter" testID="record-shot" secondary={mode !== 'shots' || p.shots.every(s => selected(p, s))}
         disabled={busy || Platform.OS !== 'ios'} onPress={() => void perform(openCamera)} />
     </View> : undefined}>
+      {publishing && p && <PublishSheet key={`${owner}:${publishing}`} project={p} exportID={publishing} owner={owner} close={() => setPublishing(null)} />}
       <Stack.Screen options={{ statusBarStyle: 'dark', orientation: 'default' }} />
       <Back
         label="Back to projects"
@@ -521,7 +523,7 @@ export default function Studio() {
                   onPress={() => void api.cancel()}
                 />
               )}
-              {p.exports.map((e) => (
+              {[...p.exports].reverse().map((e) => (
                 <View key={e.id} style={styles.card}>
                   <Text style={styles.body}>
                     Export {e.status} · {e.duration?.toFixed(2) ?? '?'}s ·{' '}
@@ -540,23 +542,8 @@ export default function Studio() {
                           )
                         }
                       />
-                      <Button
-                        secondary
-                        label="Share / save finished MP4"
-                        disabled={busy}
-                        onPress={() =>
-                          void perform(async () => {
-                            if (!(await Sharing.isAvailableAsync()))
-                              throw new Error(
-                                'Sharing is unavailable on this device.',
-                              );
-                            await Sharing.shareAsync(
-                              await api.uri(id, e.file),
-                              { mimeType: 'video/mp4', UTI: 'public.mpeg-4' },
-                            );
-                          })
-                        }
-                      />
+                      <Button label="Share finished video" disabled={busy}
+                        onPress={() => { setPreview(null); setPublishing(e.id); }} />
                     </>
                   )}
                 </View>
