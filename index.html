@@ -22,7 +22,7 @@
      Instagram players on an agency brief's "the original". Briefs now play the self-hosted clip in the
      same native <video> as a creator's own scripts (owner: "native to lynxr"), so nothing on this page
      frames anything and default-src 'none' refuses every frame again. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' https://api.allorigins.win https://api.codetabs.com https://www.tiktok.com https://www.youtube.com https://esakjfogplfszievvabi.supabase.co https://script.google.com https://script.googleusercontent.com; img-src 'self' https://esakjfogplfszievvabi.supabase.co https://cdn.lynxr.io https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokcdn-eu.com; media-src 'self' blob: https://esakjfogplfszievvabi.supabase.co https://cdn.lynxr.io; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' https://api.allorigins.win https://api.codetabs.com https://www.tiktok.com https://www.youtube.com https://esakjfogplfszievvabi.supabase.co https://script.google.com https://script.googleusercontent.com https://api.giphy.com; img-src 'self' https://esakjfogplfszievvabi.supabase.co https://cdn.lynxr.io https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokcdn-eu.com https://*.giphy.com; media-src 'self' blob: https://esakjfogplfszievvabi.supabase.co https://cdn.lynxr.io; form-action 'none'; base-uri 'none'; object-src 'none'">
 <!-- maximum-scale=1 SUPPRESSES iOS SAFARI'S FOCUS-ZOOM, and it is here in
      exchange for the find bar's type size: the search and sort controls came
      off the 16px floor on 2026-08-19 (owner's call) so they sit proportionally
@@ -75,15 +75,16 @@
 <meta name="twitter:description" content="Paste a link. Get a script for your next UGC video, written for the brand you make it for.">
 <meta name="twitter:image" content="https://lynxr.io/og-v6.png">
 <link rel="canonical" href="https://lynxr.io/">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208b">
-<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261208b">
-<link rel="shortcut icon" href="/favicon.ico?v=20261208b">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261208b">
-<link rel="manifest" href="/site.webmanifest?v=20261208b">
-<script src="/lynxr-guy.js?v=20261208b" defer></script>
-<link rel="stylesheet" href="/app.css?v=20261208b">
-<script src="/theme.js?v=20261208b"></script>
-<script src="/backdrop.js?v=20261208b" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208h">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261208h">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261208h">
+<link rel="shortcut icon" href="/favicon.ico?v=20261208h">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261208h">
+<link rel="manifest" href="/site.webmanifest?v=20261208h">
+<script src="/lynxr-guy.js?v=20261208h" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261208h">
+<script src="/theme.js?v=20261208h"></script>
+<script src="/backdrop.js?v=20261208h" defer></script>
 <!-- BEGIN SHARED ENTITY JSON-LD -->
 <script type="application/ld+json">
 {
@@ -301,6 +302,10 @@
 <body class="lp home">
 
 <header class="lp-bar">
+  <!-- THE LIVE COUNT (owner, 2026-12-08: "at the top in the middle, have a pill with a red dot blinking and it saying
+       waitlist: x people" -> "creators", counting up from 1 in 1.2s). Hidden until the waitlist function answers its
+       "count" action with a real number (home.js liveCount); never a made-up one. -->
+  <p class="lp-live" id="lp-live" hidden><span class="lp-live-dot" aria-hidden="true"></span><span class="lp-live-t" aria-hidden="true">Waitlist: <span class="lp-live-n" id="lp-live-n">0</span> <span id="lp-live-w">creators</span></span><span class="sr-only" id="lp-live-sr"></span></p>
   <div class="lp-in lp-bar-in">
     <!-- THE BAR IS THE WORD ONLY (owner, 2026-12-08, landing mockups 11 and main-21: the top bar holds just "lynxr", at
          the left; the guy stands over the big word on the first screen). The bar is absolute (app.css), so it scrolls
@@ -339,12 +344,15 @@
     <div class="lp-one-in">
       <div class="lp-one-guy" id="lp-guy" aria-hidden="true"><svg viewBox="40 45 320 320" focusable="false"><path d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z" fill="#f2f2f0"/><g class="lp-guy-face"><g class="lp-guy-blink" fill="none" stroke="#141414" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5"/><polyline points="224,227.5 257.8,182.5 291.5,227.5"/></g></g></svg></div>
       <img class="lp-meme lp-meme-g" id="lp-meme-g" src="/assets/landing/reaction-luffy.webp" width="480" height="384" alt="" decoding="async">
+      <!-- the GIPHY credit (owner, 2026-12-08: "Go with (a) Giphy"): shown only with a GIPHY pick, as GIPHY's API terms ask -->
+      <span class="lp-meme-by" id="lp-meme-by" aria-hidden="true" hidden>powered by <span class="entity">GIPHY</span></span>
       <p class="lp-one-word" aria-hidden="true">lynxr</p>
       <div class="lp-fill" id="lp-fill">
-        <h1 class="lp-fill-h" id="lp-one-h"><span class="sr-only">Turn a viral video, like a GRWM, a storytime or an unboxing, into your script</span><span class="lp-fill-v" aria-hidden="true"><span>Turn </span><span class="lp-slot" id="lp-slot"><span class="lp-w is-on">a storytime</span></span><span> into your script</span></span></h1>
+        <h1 class="lp-fill-h" id="lp-one-h"><span class="sr-only">Turn a viral video, like a GRWM, a storytime or an unboxing, into my script</span><span class="lp-fill-v" aria-hidden="true"><span>Turn </span><span class="lp-art" id="lp-art">a</span> <span class="lp-slot" id="lp-slot"><span class="lp-w is-on">storytime</span></span><span class="lp-fill-tail"> into my script,</span></span></h1>
         <button class="lp-fill-ctl" id="lp-fill-ctl" type="button" aria-label="Hold the changing word while this is focused"></button>
       </div>
-      <template id="lp-fill-words"><span>a storytime</span><span>a <span class="acr">GRWM</span></span><span>an unboxing</span><span>a <span class="acr">POV</span></span><span>a day in my life</span><span>a product demo</span><span>a before and after</span><span>a haul</span><span>a tutorial</span><span>a review</span></template>
+      <!-- ONE WORD CHANGES (owner, 2026-12-08: "have the letter a be the same as the other text color. and then the oragne that changes words stay orange so now only one word changes in this setnce"): the article is fixed text (#lp-art, the frame's grey) and only the format cycles, in orange. data-art="an" makes home.js turn the article into "an" while that word shows. -->
+      <template id="lp-fill-words"><span>storytime</span><span><span class="acr">GRWM</span></span><span data-art="an">unboxing</span><span><span class="acr">POV</span></span><span>day in my life</span><span>product demo</span><span>before and after</span><span>haul</span><span>tutorial</span><span>review</span></template>
       <div class="lp-first-go">
         <div class="lp-invite" id="lp-invite" hidden>
           <span class="lp-invite-x" data-lx-mood="giggle" aria-hidden="true"></span>
@@ -355,13 +363,21 @@
         <div class="lp-join-row" id="lp-join-row">
           <form class="lp-join" id="lp-join" novalidate>
             <label class="sr-only" for="lp-email">Your email</label>
-            <input class="lp-join-in" id="lp-email" type="email" autocomplete="email" inputmode="email" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Your email" aria-describedby="lp-join-consent lp-join-msg">
+            <!-- THE SENTENCE (owner, 2026-12-08, type mockup 41): "Turn a ___ into my script, count me in at ___" with the
+                 email as the second blank. On phones the h1's tail moves here, so the lines break by phrase: "turn a ___" /
+                 "into my script, count me in at" / the email and the arrow. Decorative copy (the label names the field). -->
+            <span class="lp-sj-lead" aria-hidden="true"><span class="lp-sj-phone">Into my script, </span>count me in at</span>
+            <input class="lp-join-in" id="lp-email" type="email" autocomplete="email" inputmode="email" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Your email" aria-describedby="lp-join-msg">
             <button class="lp-join-go" id="lp-join-go" type="submit" aria-label="Join the waitlist"><svg class="lp-join-arrow" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5"/></svg><span class="lp-join-spin" aria-hidden="true"></span></button>
             <p class="lp-join-done" id="lp-join-done" tabindex="-1" hidden><svg class="lp-join-check" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 10.5l3.2 3.2L15 7"/></svg><span>You're on the list. We'll email you when it's your turn.</span></p>
           </form>
           <img class="lp-meme" id="lp-meme" src="/assets/landing/reaction-luffy.webp" width="480" height="384" alt="" decoding="async">
           <div class="lp-join-note" id="lp-join-note">
-            <p class="lp-join-consent" id="lp-join-consent">We'll email your spot and the occasional update. <a href="/privacy/">Privacy</a></p>
+            <!-- NO CONSENT LINE UNDER THE FIELD (owner, 2026-12-08: "cant we just get rid of it and the privacy policy is in
+                 the footer", then "do the privacy policy thing"). The promise was narrowed to match: someone who joins
+                 from here gets waitlist emails only (their place, their turn, invites), no product updates, consent tag
+                 waitlist-queue-v4 (home.js CONSENT), and privacy/index.html says so. The slot stays for the result and
+                 error line. -->
             <p class="lp-join-msg" id="lp-join-msg" aria-live="polite"></p>
           </div>
         </div>
@@ -572,9 +588,9 @@
         <button type="submit" class="btn onb-shim" id="wl-go" disabled>Join the waitlist</button>
       </form>
       <!-- "remove whatever we dont need" (owner, 2026-11-26): the promise is cut to what someone must know before
-           pressing: we email them (their spot, then the occasional update) and where the rules are. The unsubscribe
+           pressing: we email them (their spot, then their turn; since 2026-12-08 no product updates, consent tag v4) and where the rules are. The unsubscribe
            link is in every email itself. -->
-      <p class="wl-promise">We'll email your spot and the occasional update. <a href="/privacy/">Privacy</a></p>
+      <p class="wl-promise">We'll email your spot, and again when it's your turn. <a href="/privacy/">Privacy</a></p>
     </div>
     <div class="gate-refer" id="gate-refer" hidden>
       <div class="wl-main">
@@ -974,10 +990,10 @@
      the seats-full link when nothing inbound has already claimed one, and
      home.js's carry-utm loop must have run first for that check to mean
      anything. -->
-<script src="/site.js?v=20261208b" defer></script>
-<script src="/footer.js?v=20261208b" defer></script>
-<script src="/home.js?v=20261208b" defer></script>
-<script src="/avatar.js?v=20261208b" defer></script>
-<script src="/creator.js?v=20261208b" defer></script>
+<script src="/site.js?v=20261208h" defer></script>
+<script src="/footer.js?v=20261208h" defer></script>
+<script src="/home.js?v=20261208h" defer></script>
+<script src="/avatar.js?v=20261208h" defer></script>
+<script src="/creator.js?v=20261208h" defer></script>
 </body>
 </html>

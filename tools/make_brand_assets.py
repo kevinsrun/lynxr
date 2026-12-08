@@ -5,8 +5,12 @@ Source of the art: the owner's logo kit v2, ~/Lynxr-redesign/logo-kit-v2/lynxr-l
 is copied below exactly (viewBox 0 0 400 400, tight logo box 50 55 300 300); nothing is redrawn by eye.
 
 Writes into the repo root (or --out DIR):
-  favicon.svg            tab icon: the bare white guy, transparent, no tile and no outline (owner 2026-11-26, 11-29)
+  favicon.svg            tab icon: the bare white guy, transparent, no tile and no outline (owner 2026-11-26, 11-29);
+                         every favicon is the logo itself, eyes at its 22.5 stroke (owner 2026-12-08)
   favicon.png            32x32, the same art
+  favicon-192.png        192x192, the same art: the big icon Google crops into its search-result circle (owner
+                         2026-12-08: "have the full circle be the outline of the lynxr circle"; without it Google took
+                         the 180px apple-touch-icon, whose ink square left a dark ring round the guy). 
   favicon.ico            48, 32 and 16, the same art
   apple-touch-icon.png   180x180 opaque: the kit's app icon (full-bleed ink, white guy; iOS rounds the corners)
   icon-192.png, icon-512.png   the same app icon, for site.webmanifest
@@ -54,7 +58,8 @@ LABEL_FONT, LABEL_TRACK = "fonts/ibm-plex-mono-latin-400.woff2", 0.04
 
 CIRCLE = "M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"
 EYES = ("108.5,227.5 142.2,182.5 176,227.5", "224,227.5 257.8,182.5 291.5,227.5")  # stroke 22.5: the logo (kit v3)
-FAV_EYES = EYES                                      # kit v3 favicon: the same eyes at stroke 34, survives 16 px
+FAV_EYES = EYES                                      # the logo's eyes at the logo's 22.5 stroke (owner 2026-12-08: "the
+                                                     # eyes are too thick ... have it essentially be the logo"; was 34)
 BOX_W, BOX_H = 300, 300                              # the tight logo box, viewBox 50 55 300 300
 
 def guy_g(body, eye, eyes=EYES, sw=22.5):
@@ -62,14 +67,14 @@ def guy_g(body, eye, eyes=EYES, sw=22.5):
     return (f'<path d="{CIRCLE}" fill="{body}"/><g fill="none" stroke="{eye}" stroke-width="{sw}" '
             f'stroke-linecap="round" stroke-linejoin="round">{pl}</g>')
 
-def favicon_svg(px):     # the tab icon: the bare circle (owner, 2026-11-26: "get rid of the black square around the circle")
+def favicon_svg(px, sw=22.5):     # the tab icon: the bare circle (owner, 2026-11-26: "get rid of the black square around the circle")
     # No ink tile and no outline (owner, 2026-11-29: "have the outline of the lynxr gone"): the bare white guy filling
     # the box on a transparent ground, edge to edge ("make the whole circle the lynxr logo": Google crops the icon to a
     # circle, so the guy is that whole circle). Accepted trade-off: on a pure-white tab only the eyes stand out.
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" viewBox="0 0 64 64">'
             f'<g transform="translate(32,32) scale(0.21333) translate(-200,-205)">'   # 300 x 0.21333 = 64: edge to edge
             f'<path d="{CIRCLE}" fill="{GUY_WHITE}"/>'
-            f'<g fill="none" stroke="{GUY_INK}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">'
+            f'<g fill="none" stroke="{GUY_INK}" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round">'
             + "".join(f'<polyline points="{q}"/>' for q in FAV_EYES) + '</g></g></svg>\n')
 
 def app_icon_svg(px):    # the kit's svg/app-icon.svg: full bleed, no corner rounding
@@ -211,6 +216,8 @@ def main():
         print("wrote", out / "favicon.svg")
         sips(favicon_svg(32), 32, 32, tmp, "f32").save(out / "favicon.png", optimize=True)
         print("wrote", out / "favicon.png")
+        sips(favicon_svg(192), 192, 192, tmp, "f192").save(out / "favicon-192.png", optimize=True)
+        print("wrote", out / "favicon-192.png")
         f48, f32, f16 = (sips(favicon_svg(n), n, n, tmp, f"i{n}") for n in (48, 32, 16))
         f48.save(out / "favicon.ico", format="ICO", sizes=[(48, 48), (32, 32), (16, 16)], append_images=[f32, f16])
         print("wrote", out / "favicon.ico")

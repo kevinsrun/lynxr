@@ -116,8 +116,13 @@ const SOURCE = signupSource();
    is sent (privacy/index.html says what v3 promises).
    Still v3 since 2026-11-23 (no confirmation, plan ~/.claude/plans/waitlist-no-confirm.md): the WELCOME email on
    joining replaced the confirm email one for one, so the promise is not broader (one email on joining, one when it's
-   your turn, occasional updates) and the tag does not change. */
-const CONSENT = "waitlist-queue-v3";
+   your turn, occasional updates) and the tag does not change.
+   v4 (2026-12-08) NARROWS the promise: the line under the landing's field is gone (owner: "cant we just get rid of it
+   and the privacy policy is in the footer", then "do the privacy policy thing"), and with it the occasional update.
+   A v4 row gets the waitlist's own emails only (your place on joining, your turn, invites; the leave link stops
+   them), never a product update unless that person asks for one. v3 and older rows keep what they agreed to.
+   privacy/index.html ("the waitlist") says what v4 promises. */
+const CONSENT = "waitlist-queue-v4";
 
 /* Deliberately loose. A regex that "properly" validates an address rejects
    real ones, and the cost of a typo here is one dead row — while the cost of
@@ -570,6 +575,9 @@ for (const el of document.querySelectorAll("[data-carry-utm]")) {
    been sent. (story is parked with the story image: see the painter.)
    =========================================================================================================== */
 const WL_FN = `${SB_URL}/functions/v1/waitlist`;
+// the landing's live count has its own function, named as the owner deployed it (2026-12-08: "just rename whatever you
+// told me to make right now as waitlist_count to match whats in supabse"); supabase/functions/waitlist_count/index.ts
+const WL_COUNT_FN = `${SB_URL}/functions/v1/waitlist_count`;
 const WL_SPOT_KEY = "lynxr_wl_spot";
 const WL_JOIN_KEY = "lynxr_wl_join";
 const WL_JOIN_TTL = 30 * 24 * 3600 * 1000;
@@ -763,7 +771,7 @@ async function wlCall(body, opts) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 15000);
   try {
-    const res = await fetch(WL_FN, { method: "POST", body: JSON.stringify(body), signal: ctl.signal, keepalive: !!(opts && opts.keepalive) });
+    const res = await fetch((opts && opts.url) || WL_FN, { method: "POST", body: JSON.stringify(body), signal: ctl.signal, keepalive: !!(opts && opts.keepalive) });
     const js = await res.json();
     return js && typeof js === "object" ? js : { status: "error" };
   } catch {
@@ -957,7 +965,7 @@ async function wlJoinInline(raw) {
   if (out.status === "bad_email") return { out, say: "" };
   return { out, say: WL_UI.joinedSays ? WL_UI.joinedSays(out) : "" };
 }
-window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline };
+window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wlCall({ action: "count" }, { url: WL_COUNT_FN }) };   // count: the landing's live pill (landingFirst 3c), from waitlist_count
 
 /* ===========================================================================================================
    THE WAITLIST SCREENS — the painters (plan ~/.claude/plans/waitlist-referral-queue.md, step 10; the crew line, title,
@@ -1906,6 +1914,11 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
   addEventListener("pointerdown", track, { passive: true });
   document.documentElement.addEventListener("pointerleave", () => { P.in = false; });
   const mouseLive = (now) => P.in && P.mouse && now - P.t < 3000;
+  // On a computer (owner, 2026-12-08: "for the desktop, have the eyes just start in the middle and then follow the
+  // cursor"): no glances there. Both guys look straight ahead until the mouse moves, then keep looking at the cursor,
+  // even when it stops, and go back to the middle when it leaves the window. Phones keep the glances.
+  const deskEyes = matchMedia("(hover: hover) and (pointer: fine)");
+  const deskLook = (g) => { if (P.in && P.mouse) g.at(P.x, P.y); else g.aim(0, 0); };
   let actHov = false, actFoc = false;
   for (const el of [form, cta]) {
     if (!el) continue;
@@ -1929,6 +1942,7 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     host.lift = on ? 1 : 0;
     if (host.holdEl && now < host.holdTill) host.at(...mid(host.holdEl));
     else if (on && act) host.at(...mid(act));
+    else if (deskEyes.matches) deskLook(host);
     else if (mouseLive(now)) host.at(P.x, P.y);
     else if (now > host.lookAt) {
       const t = HOST_LOOKS[host.look++ % HOST_LOOKS.length];
@@ -1939,7 +1953,8 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     }
   };
   const footLooks = (now) => {
-    if (mouseLive(now)) foot.at(P.x, P.y);
+    if (deskEyes.matches) deskLook(foot);
+    else if (mouseLive(now)) foot.at(P.x, P.y);
     else if (now > foot.lookAt) {
       const t = FOOT_LOOKS[foot.look++ % FOOT_LOOKS.length];
       if (t === "cols" && cols) foot.at(...mid(cols));
@@ -1950,7 +1965,7 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
   };
 
   /* ---- 2. the word */
-  const fill = $("lp-fill"), slot = $("lp-slot"), ctl = $("lp-fill-ctl"), tpl = $("lp-fill-words");
+  const fill = $("lp-fill"), slot = $("lp-slot"), ctl = $("lp-fill-ctl"), tpl = $("lp-fill-words"), art = $("lp-art");
   const ws = slot ? [...slot.querySelectorAll(".lp-w")] : [];
   let wi = 0, tick = 0, started = false, wHov = false, wFoc = false, inView = true, memeHold = false;
   const canRun = () => started && !calm.matches && !wHov && !wFoc && inView && !memeHold && !document.hidden
@@ -1960,6 +1975,9 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     const cur = ws[wi]; wi = (wi + 1) % ws.length; const nx = ws[wi];
     fit(nx);
     cur.classList.remove("is-on"); nx.classList.add("is-on");
+    // the fixed article (index.html #lp-art) reads "an" only while a word marked data-art="an" shows; it changes at the
+    // crossfade's midpoint, so it never disagrees with the word on screen for more than a blink
+    if (art) { const a = nx.dataset.art || "a"; if (art.textContent !== a) setTimeout(() => { art.textContent = a; }, 170); }
     cur.animate([{ opacity: 1, transform: "none", filter: "blur(0)" }, { opacity: 0, transform: "translateY(-30%)", filter: "blur(2px)" }],
       { duration: 340, easing: "cubic-bezier(.4, 0, .6, 1)" });
     nx.animate([{ opacity: 0, transform: "translateY(30%)", filter: "blur(2px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
@@ -1974,6 +1992,7 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
       [...tpl.content.children].slice(1).forEach((src) => {
         const w = document.createElement("span");
         w.className = "lp-w";
+        if (src.dataset.art) w.dataset.art = src.dataset.art;
         src.childNodes.forEach((n) => w.appendChild(n.cloneNode(true)));
         slot.appendChild(w); ws.push(w);
       });
@@ -1992,12 +2011,45 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
   }
 
   /* ---- 3. the meme */
-  const memeF = $("lp-meme"), memeG = $("lp-meme-g");
+  const memeF = $("lp-meme"), memeG = $("lp-meme-g"), memeBy = $("lp-meme-by");
   // it plays (owner, 2026-12-08: "have this gif play"). The HTML loads the still frame, so a reduced-motion visitor never
   // downloads the moving one; with motion allowed both copies switch to the moving Luffy (same 480x384 frame, 15 frames,
   // loops). A change of the motion setting swaps it back and forth.
   const MEME_MOVING = "/assets/landing/reaction-luffy-dance.webp", MEME_STILL = "/assets/landing/reaction-luffy.webp";
-  const memeSrc = () => [memeF, memeG].forEach((m) => { if (m) m.src = calm.matches ? MEME_STILL : MEME_MOVING; });
+  /* A DIFFERENT ONE EVERY VISIT (owner, 2026-12-08: "have the meme be a different gif from giphy or seomthing so its
+     randomozed but still expresses super happy or thankful the vibe of what we currently have. like yes yes yes yes",
+     then "Go with (a) Giphy"). The owner kept these 49 of 100 on a local approval page (~/Lynxr-redesign/memes/approve/,
+     picks.json): real peak-joy "YES!" moments, no cute anime, no clip art. Each visit draws one at random and asks
+     GIPHY's API for it, because GIPHY's rules forbid caching its URLs or copying its files, so it is a live call each
+     time, its URLs used exactly as returned. Rating pg or lower: 4 of the 49 are pg on GIPHY (Kermit, SpongeBob, Nicki
+     Minaj, City of Bones), and anything GIPHY later re-rates higher drops out. It is decoded off-screen first and
+     swapped in only while he is not memed. Until then, and whenever GIPHY is slow, down, over its rate limit or has
+     dropped that GIF, it is our own Luffy. "powered by GIPHY" (#lp-meme-by) shows with a GIPHY pick, as GIPHY's API
+     terms require. An empty key means Luffy only. The key ("lynxr web", an API beta key: 100 calls an hour) is public
+     by design, like the Supabase publishable key: anyone can copy it from this public repo, and the worst they can do
+     is use up its hourly calls (visitors then get Luffy) or misuse it until GIPHY revokes it. It opens nothing private. */
+  const GIPHY_KEY = "BNUsBKWZ3KSQoSBEyeqA8f9H8wiAWSgN";
+  const GIPHY_IDS = [
+    "4PY2P7jVGwJpNb9TLl", "DffShiJ47fPqM", "JE6xHkcUPtYs0", "aZXRIHxo9saPe", "26tOWWypWdxIQCces", "m745dTCAxerHa",
+    "MNmyTin5qt5LSXirxd", "ynRrAHj5SWAu8RA002", "gr5y9YMn3xmPuiBGrk", "fkD36jhiqzJ9m", "3o6UB3VhArvomJHtdK",
+    "Z6H0qdnXvEBpkSyCoj", "ImbwId9FR3gkg", "9yJFbNYA0NiE6Agh14", "t3sZxY5zS5B0z5zMIz", "DDivDbGelclQjBtQ59",
+    "DA8op0omzFuwe14iyj", "KuKnwS7YWCWOdldjDE", "Ly4lBWq3bDydVbGtzH", "lsJCkIKV6AT28", "PklKBQ4bj7XXRHByqs",
+    "W6Lwg2xvTr6tJpuSTd", "Na33dsU2umStO", "i17zHLTMt1SmJMv6Aw", "a3IWyhkEC0p32", "3osxYdXvsGw6wT5lIY",
+    "HHzBaXsra2MHciRNQr", "zfYpmAfrcVOAE", "3ohzAu2U1tOafteBa0", "inyqrgp9o3NUA", "GS9pfaxQj5hPKFGGp8",
+    "uudzUtVcsLAoo", "WoYwgrfZP4yw8", "KSgXDkMrKU3WE", "C3brYLms1bhv2", "UlexC9HXTiNz2", "mw9ps3ltkWnxSsgV1Q",
+    "K2l8gFcatHmsE", "J93sVmfYBtsRi", "13G7hmmFr9yuxG", "EiQLm3oGy8Jd6", "Cwf3ewACyn4O2eSt4w", "8vnPoQw4plhlfSnV8Y",
+    "BqMe4wpFLkQLWyXqwf", "3o6MbhZORlagRIyHKw", "mFT4P0B17dZvylMet4", "L0O3TQpp0WnSXmxV8p", "Yyk6EkiuHD6zN3JtU9",
+    "KINEZBEHHJxzEYQ4Dv"
+  ];
+  let pick = null;   // { moving, still } once a GIPHY pick is decoded; null = Luffy
+  [memeF, memeG].forEach((m) => { if (m) m.referrerPolicy = "no-referrer"; });
+  // decoded ahead of time (owner, 2026-12-08: "it has a hiccup during the morph"): the first frame of the moving meme is
+  // ready before the morph ever asks for it, so the first morph does not stall on a decode
+  const memeSrc = () => {
+    const moving = pick ? pick.moving : MEME_MOVING, still = pick ? pick.still : MEME_STILL;
+    [memeF, memeG].forEach((m) => { if (!m) return; m.src = calm.matches ? still : moving; if (m.decode) m.decode().catch(() => {}); });
+    if (memeBy) memeBy.hidden = !pick;
+  };
   memeSrc(); calm.addEventListener("change", memeSrc);
   // Any width (owner, 2026-12-08: "for mobile, have the lynxr emoji become the meme"): he morphs in place, so the old
   // 900px floor (from when the meme sat beside the field and needed room) is gone. A mouse hovering the field, or the
@@ -2014,18 +2066,24 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
      quick in-and-out never jumps. He is a perfect circle at every moment he is visible; the in-between shapes belong to
      the meme. Reduced motion: no shape change, a 150ms crossfade (app.css .is-memed / .is-on). */
   const guyEl = $("lp-guy"), oneIn = guyEl && guyEl.parentElement;
-  let mAnim = null, gAnim = null, morphD = 0;
+  let mAnim = null, fAnim = null, gAnim = null, morphD = 0;
   const placeMeme = () => {
     const g = guyEl.getBoundingClientRect(), p = oneIn.getBoundingClientRect(), D = g.width;
     memeG.style.width = (D * 1.25).toFixed(1) + "px";
     memeG.style.left = (g.left - p.left + D / 2 - D * 0.625).toFixed(1) + "px";
     memeG.style.top = (g.top - p.top).toFixed(1) + "px";
+    // the GIPHY credit, centred just above the meme (below it, the big word leaves only ~8px on short phones)
+    if (memeBy) {
+      memeBy.style.left = (g.left - p.left + D / 2).toFixed(1) + "px";
+      memeBy.style.top = (g.top - p.top - 6).toFixed(1) + "px";
+    }
     return D;
   };
   const morph = (on) => {
     if (!guyEl || !memeG || !oneIn) return;
+    if (memeBy) memeBy.classList.toggle("is-on", on && !!pick);
     if (calm.matches) {
-      if (mAnim) { mAnim.cancel(); gAnim.cancel(); mAnim = gAnim = null; }
+      if (mAnim) { mAnim.cancel(); fAnim.cancel(); gAnim.cancel(); mAnim = fAnim = gAnim = null; }
       if (on) placeMeme();
       memeG.classList.toggle("is-on", on); guyEl.classList.toggle("is-memed", on); return;
     }
@@ -2033,27 +2091,66 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     if (on && idle && (!mAnim || mAnim.currentTime === 0)) {
       const D = placeMeme();
       if (!mAnim || Math.abs(D - morphD) > 0.5) {
-        if (mAnim) { mAnim.cancel(); gAnim.cancel(); }
+        if (mAnim) { mAnim.cancel(); fAnim.cancel(); gAnim.cancel(); }
         morphD = D;
         const h = (D * 0.125).toFixed(1) + "px", r = (D / 2).toFixed(1) + "px";
         const circle = `inset(0px ${h} round ${r})`;
-        // per-step easing (the whole-animation easing would rush past the circle): 0-30% he dissolves into a circle of
-        // Luffy (ease-out), 30-100% the circle opens into the meme (exponential ease-out). 560ms in, ~370ms back.
-        mAnim = memeG.animate([{ opacity: 0, clipPath: circle, easing: "ease-out" }, { opacity: 1, clipPath: circle, offset: 0.3, easing: "cubic-bezier(.16, 1, .3, 1)" }, { opacity: 1, clipPath: "inset(0px 0px round 0px)" }],
-          { duration: 560, fill: "both" });
-        gAnim = guyEl.animate([{ opacity: 1, easing: "ease-out" }, { opacity: 0, offset: 0.3 }, { opacity: 0 }], { duration: 560, fill: "both" });
-        mAnim.pause(); gAnim.pause(); mAnim.currentTime = 0; gAnim.currentTime = 0;
+        /* ONE CONTINUOUS MOTION (owner, 2026-12-08: "it has a hiccup during the morph, make it genuinly super smooth").
+           The old version held the shape still for the first 30% while he faded, then started the opening at full
+           speed: a pause, then a jump. Now the shape and the crossfade are separate animations on one clock:
+           - the shape: his circle to the meme's rectangle in ONE ease-in-out (slow start, fast middle, soft landing),
+             starting the moment he starts to fade, so its speed never jumps;
+           - the crossfade: the meme in and him out over the first 40%, on a matching ease, so while they overlap the
+             meme is still almost exactly his circle.
+           Both on their own compositor-friendly layer (will-change), 640ms in, ~430ms back (1.5x, from wherever it is). */
+        const DUR = 640, EASE = "cubic-bezier(.45, 0, .2, 1)";
+        memeG.style.willChange = "opacity, clip-path"; guyEl.style.willChange = "opacity";
+        mAnim = memeG.animate([{ clipPath: circle }, { clipPath: "inset(0px 0px round 0px)" }], { duration: DUR, easing: EASE, fill: "both" });
+        fAnim = memeG.animate([{ opacity: 0, easing: "cubic-bezier(.33, 0, .2, 1)" }, { opacity: 1, offset: 0.4 }, { opacity: 1 }], { duration: DUR, fill: "both" });
+        gAnim = guyEl.animate([{ opacity: 1, easing: "cubic-bezier(.33, 0, .2, 1)" }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], { duration: DUR, fill: "both" });
+        [mAnim, fAnim, gAnim].forEach((a) => { a.pause(); a.currentTime = 0; });
       }
     }
     if (!mAnim) return;
-    [mAnim, gAnim].forEach((a) => { a.updatePlaybackRate(on ? 1 : -1.5); a.play(); });
+    [mAnim, fAnim, gAnim].forEach((a) => { a.updatePlaybackRate(on ? 1 : -1.5); a.play(); });
   };
-  addEventListener("resize", () => { if (mAnim && !memeEl && mAnim.playState !== "running") { mAnim.cancel(); gAnim.cancel(); mAnim = gAnim = null; } }, { passive: true });
+  addEventListener("resize", () => { if (mAnim && !memeEl && mAnim.playState !== "running") { mAnim.cancel(); fAnim.cancel(); gAnim.cancel(); mAnim = fAnim = gAnim = null; } }, { passive: true });
   const hideMeme = () => { if (!memeEl) return; morph(false); memeEl = null; holdWord(); };
   const showMeme = () => {
     if (memeEl) return;
     memeEl = memeG; morph(true); holdWord();
   };
+  // the random GIPHY pick (A DIFFERENT ONE EVERY VISIT, above): fetched once the page has loaded, decoded off-screen,
+  // then swapped in while he is himself, never mid-morph. Two tries (a GIF can be removed or re-rated), then Luffy.
+  const swapIn = () => {
+    if (memeEl || (mAnim && mAnim.playState === "running")) { setTimeout(swapIn, 600); return; }
+    memeSrc();
+  };
+  const loadPick = async () => {
+    if (!GIPHY_KEY || !memeG || !GIPHY_IDS.length) return;
+    const ids = GIPHY_IDS.slice();
+    for (let tries = 0; tries < 2 && ids.length; tries++) {
+      const id = ids.splice(Math.floor(Math.random() * ids.length), 1)[0];
+      try {
+        const r = await fetch(`https://api.giphy.com/v1/gifs/${id}?api_key=${encodeURIComponent(GIPHY_KEY)}&rating=pg`,
+          { credentials: "omit", referrerPolicy: "no-referrer" });
+        if (r.status === 429) return;                 // over the rate limit: Luffy for this visit
+        if (!r.ok) continue;                           // removed, or re-rated above pg: try one other
+        const im = ((await r.json()).data || {}).images || {};
+        // 200px tall is enough at 1x; sharp screens get the original when it is small (Luffy is 230KB)
+        const o = im.original || {}, fh = im.fixed_height || {};
+        const big = devicePixelRatio > 1.5 && o.webp && +o.webp_size > 0 && +o.webp_size <= 800000;
+        const moving = big ? o.webp : (fh.webp || fh.url);
+        const still = ((big ? im.original_still : im.fixed_height_still) || {}).url;
+        if (!moving || !still) continue;
+        const pre = new Image(); pre.referrerPolicy = "no-referrer"; pre.src = calm.matches ? still : moving;
+        await pre.decode();
+        pick = { moving, still }; swapIn(); return;
+      } catch (_) { /* network, CSP or decode failure: try one other, then Luffy */ }
+    }
+  };
+  if (document.readyState === "complete") setTimeout(loadPick, 0);
+  else addEventListener("load", () => setTimeout(loadPick, 0), { once: true });
   if (form && memeF) {
     const deskSync = () => {
       if (!fHov && !fFoc) body.classList.remove("lp-meme-x");
@@ -2088,6 +2185,64 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
         }
       }, 200);
     }, 900);
+  }
+
+  /* ---- 3b. the growing blank (owner, 2026-12-08, on the fill-in-the-blank mockups: "There's too much dead space in
+     between the email and the right arrow ... When I type it in normally, that's how it should be for even autofill").
+     CSS `field-sizing: content` sized the blank to the browser's autofill PREVIEW and did not always shrink back, and
+     centred text then showed the extra on both sides. This sizes it exactly to what is in it (the address, or the
+     placeholder while empty), on every input, change, focus, blur, autofill and resize. INERT unless the page's CSS
+     opts in with `--lp-grow: 1` on #lp-email (the live pill field never does). */
+  if (input) {
+    const cv = document.createElement("canvas").getContext("2d");
+    const sizeBlank = () => {
+      const cs = getComputedStyle(input);
+      if (cs.getPropertyValue("--lp-grow").trim() !== "1") { if (input.style.width) input.style.width = ""; return; }
+      const empty = !input.value;
+      const pcs = empty ? getComputedStyle(input, "::placeholder") : cs;
+      let t = empty ? (input.placeholder || "") : input.value;
+      if (empty && pcs.textTransform === "lowercase") t = t.toLowerCase();
+      cv.font = `${pcs.fontStyle} ${pcs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const ls = parseFloat(cs.letterSpacing) || 0;
+      const box = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce((n, k) => n + (parseFloat(cs[k]) || 0), 0);
+      input.style.width = Math.ceil(cv.measureText(t).width + ls * t.length + box + 2) + "px";
+    };
+    ["input", "change", "focus", "blur", "animationstart"].forEach((ev) => input.addEventListener(ev, sizeBlank));
+    addEventListener("resize", sizeBlank, { passive: true });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(sizeBlank);
+    sizeBlank();
+  }
+
+  /* ---- 3c. the live count (owner, 2026-12-08: "a pill with a red dot blinking and it saying waitlist: x people" ->
+     "creators", and "have these numbers load up like start from 1 and cout up to 214. this animation should be done in
+     1.2 seconds"). The REAL number, from the waitlist function's "count" action (everyone who joined and has not left,
+     cached there for a minute). Until that answers with a number (an older function says "unknown_action"), the pill
+     stays hidden: it never shows a made-up count. Its width is set for the final number first, so it never grows while
+     it counts; 1 -> n over 1.2s on an ease-out. Reduced motion: the number, no count. LIVE_MIN hides it below a floor
+     (1 = show any real count; raise it to hide a small early number). */
+  const live = $("lp-live"), liveN = $("lp-live-n"), liveW = $("lp-live-w"), liveSr = $("lp-live-sr");
+  const LIVE_MIN = 1;
+  const WLB = window.lynxrWaitlist;
+  if (live && liveN && WLB && typeof WLB.count === "function") {
+    WLB.count().then((r) => {
+      const n = r && typeof r.count === "number" && Number.isFinite(r.count) ? Math.floor(r.count) : NaN;
+      if (!(n >= LIVE_MIN)) return;
+      const word = n === 1 ? "creator" : "creators";
+      if (liveW) liveW.textContent = word;
+      if (liveSr) liveSr.textContent = `${n} ${word} on the waitlist`;
+      liveN.textContent = String(n);
+      live.hidden = false;
+      live.style.width = Math.ceil(live.getBoundingClientRect().width) + "px";
+      if (calm.matches || n < 2) return;
+      const t0 = performance.now(), DUR = 1200;
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / DUR), e = 1 - (1 - p) * (1 - p);   // ease-out (quad): lands on n near the end
+        liveN.textContent = String(Math.max(1, Math.round(1 + (n - 1) * e)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      liveN.textContent = "1";
+      requestAnimationFrame(step);
+    });
   }
 
   /* ---- 4. the email field */
