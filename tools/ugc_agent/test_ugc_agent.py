@@ -675,8 +675,6 @@ def main():
     fake = '<!-- this section carries its <h1> — the hero block it replaced held the only other one. -->\n<h1 class="x">Real <span>title</span></h1>'
     check("titles: first_h1 skips an <h1> mentioned inside a comment", R.strip_tags(R.first_h1(fake) or "") == "Real title", R.first_h1(fake))
     check("titles: first_h1 is None on a page without one", R.first_h1("<p>no heading</p><!-- <h1>x</h1> -->") is None)
-    check("titles: /how-it-works/ gets its real headline in the reviewer's page list",
-          A.page_title(REPO, "how-it-works") == "for UGC creators, at every stage", A.page_title(REPO, "how-it-works"))
 
     # ---- fix 1b: what the judge sees
     q0 = {"id": "q001", "question": "How do you test links?", "target_query": "test links", "theme": "ugc-scripts", "slug": "link-test"}

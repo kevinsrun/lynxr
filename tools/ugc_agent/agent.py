@@ -341,7 +341,7 @@ def site_pages(root, cfg, arts):
               "how-to-write-a-hook", "ugc-script-template", "remake-a-viral-video"]
     older = sorted(p.name for p in (root / "blog").iterdir()
                    if p.is_dir() and p.name not in arts and (p / "index.html").is_file()) if (root / "blog").is_dir() else []
-    product = ["", "how-it-works", "how-it-works/coach", "pricing", "faq", "about", "blog", "glossary"]
+    product = ["", "pricing", "faq", "about", "blog", "glossary"]
     out = {
         "product_pages": [x for x in (page(r) for r in product) if x],
         "guides": [x for x in (page(r) for r in guides) if x],

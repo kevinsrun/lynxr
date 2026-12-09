@@ -1518,7 +1518,7 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
     window.lynxrGesture(x, "hello");
   };
   WL_UI.banner = (kind) => {
-    // a working invite (not a used, broken or paused one): the guy loops into the Office clip (home.js THE INVITE LOOP)
+    // a working invite (not a used, broken or paused one): the guy turns into the Office clip once (THE INVITE MORPH)
     document.body.classList.toggle("wl-invite-ok", kind === "join" || kind === "gift");
     if (kind === "join") {
       const note = $("lp-sticky"), sr = $("lp-sticky-sr");
@@ -2130,6 +2130,7 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
   // field holding focus, morphs him at every width; on a phone that means tapping into the field to type your email.
   const touchUI = matchMedia("(hover: none)");
   let memeEl = null, fHov = false, fFoc = false, deskT = 0;
+  let officeStep = 2;   // THE INVITE MORPH, ONCE (below): 0 waiting for its one go, 1 playing it, 2 done or never
   const popOn = () => body.classList.contains("gate-on") && body.classList.contains("wl-page");   // THE JOIN POP-UP
   const deskOn = () => popOn() || (!!form && !form.classList.contains("is-done") && (fHov || fFoc) && !body.classList.contains("lp-meme-x"));
   const holdWord = () => { memeHold = !!memeEl || deskOn(); schedule(); };
@@ -2197,6 +2198,8 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
   const hideMeme = () => { if (!memeEl) return; morph(false); memeEl = null; holdWord(); };
   const showMeme = () => {
     if (memeEl) return;
+    // the visitor got to the invite clip before its one go (a hover, a tap, the pop-up): theirs, moving, and no go after
+    if (officeStep === 0 && pick && memeG) { officeStep = 2; memeG.src = pick.moving; }
     memeEl = memeG; morph(true); holdWord();
   };
   /* THE JOIN POP-UP (owner, 2026-12-08: "once i enter my email for the waitlist have it be a pop up instead of a new
@@ -2322,24 +2325,38 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
       return { moving, still, id: dat.id || id };   // the id GIPHY sent back (WHICH WAY IT FACES)
     } catch (_) { return null; }                       // network, CSP or decode failure
   };
-  /* THE INVITE LOOP (owner, 2026-12-08: "the one where the lynxr morphs into the michael scott and comes back as a loop",
-     "just say its powered by giphy somewhere", "do it"). A friend arriving on a working invite link (body.wl-invite-ok,
-     set by WL_UI.banner) gets The Office's "Happy Season 5" GIF as this visit's pick, live from GIPHY like every other
-     pick and never copied, and the guy morphs into it and back on a loop: 1.8 s after it is ready, then 2.6 s himself,
-     2.6 s the clip, "powered by GIPHY" over it whenever it shows (morph above). At every width: the owner's ask for
-     invited visitors, the one exception to phones morphing only on the email field. Waits while the join pop-up is up,
-     the visitor is on the field, or the tab is hidden; off under reduced motion; if GIPHY does not answer, no loop and
-     he stays himself (never a loop of our own Luffy). */
-  const OFFICE_ID = "cXblnKXr2BQOaYnTni";
+  /* THE INVITE MORPH, ONCE (owner, 2026-12-08: "the one where the lynxr morphs into the michael scott", "just say its
+     powered by giphy somewhere"; then 2026-12-09: "have the michael scott loop once and then from there have it be like
+     the main landing page where it comes up when someone hovers or clicks"). A friend arriving on a working invite link
+     (body.wl-invite-ok, set by WL_UI.banner) gets The Office's "Happy Season 5" GIF as this visit's pick, live from
+     GIPHY like every other pick and never copied. The guy morphs into it ONCE on his own, 1.8 s after it is ready, and
+     the clip PLAYS ONCE (owner, 2026-12-09: "on laod have the michael scott loop happen ONCE"; it is 16 frames, 1.12 s,
+     and the old 2.6 s hold showed it about three times, starting mid-gesture): until then the element holds GIPHY's
+     still (the first frame), because an animated image keeps running while it is on the page, even unseen; he morphs
+     into that still (640ms), the moving clip goes in the moment he is fully open, so it starts from its first frame, and
+     he turns back as it ends (the 427ms morph back covers its last frames). "powered by GIPHY" shows over it (morph
+     above). After that it is the main landing: the clip comes back only when the email field is hovered, clicked or
+     tapped into, or the join pop-up is up (deskSync, popSync), moving and looping as long as it is held. At every width,
+     so phones see it once too. If the visitor gets there first (showMeme), the clip is theirs and the one go is
+     dropped; it waits while the tab is hidden. Off under reduced motion; if GIPHY does not answer, he stays himself. */
+  const OFFICE_ID = "cXblnKXr2BQOaYnTni", OFFICE_PLAY = 1120;     // one play of it: 16 frames, measured 2026-12-09
+  const MORPH_IN = 640, MORPH_BACK = 427;                         // the morph's own timings (640ms in, back at 1.5x)
   const officeWanted = () => body.classList.contains("wl-invite-ok");
   const officeOn = () => officeWanted() && !!pick && pick.id === OFFICE_ID && !calm.matches;
   let officeAsked = false, loopT = 0;
   const loopFlip = () => {
     loopT = 0;
-    if (!officeOn()) return;
-    if (popOn() || fHov || fFoc || document.hidden || !memeG || memeG.src !== pick.moving) { loopT = setTimeout(loopFlip, 700); return; }
-    if (memeEl) hideMeme(); else showMeme();
-    loopT = setTimeout(loopFlip, 2600);
+    if (officeStep !== 0 || !officeOn()) return;
+    if (document.hidden || !memeG || memeG.src !== pick.still || !memeG.complete) { loopT = setTimeout(loopFlip, 700); return; }
+    officeStep = 1;
+    showMeme();
+    setTimeout(() => { if (officeStep === 1 && memeEl) memeG.src = pick.moving; }, MORPH_IN);   // fully open: from frame one
+    setTimeout(() => {
+      if (officeStep !== 1) return;
+      officeStep = 2;
+      if (memeG.src !== pick.moving) memeG.src = pick.moving;       // (a hover that ended early sent him back already)
+      if (memeEl && !deskOn()) hideMeme();                           // a visitor on the field keeps it, as on the landing
+    }, MORPH_IN + OFFICE_PLAY - MORPH_BACK);
   };
   const loopKick = () => { clearTimeout(loopT); loopT = officeOn() ? setTimeout(loopFlip, 1800) : 0; };
   const loadOffice = async () => {
@@ -2347,7 +2364,15 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     officeAsked = true;
     const p = await fetchPick(OFFICE_ID);
     if (!p || p === "limit") return;
-    pick = p; swapIn(); loopKick();
+    pick = p;
+    // its one go plays from the first frame: the still waits in the element until then (THE INVITE MORPH, ONCE, above).
+    // Reduced motion, or a meme already up (the visitor got there first): the usual swap and no go.
+    if (calm.matches || memeEl || (mAnim && mAnim.playState === "running")) { swapIn(); return; }
+    memeG.src = pick.still;
+    if (memeG.decode) memeG.decode().catch(() => {});
+    if (memeBy) memeBy.hidden = false;
+    officeStep = 0;
+    loopKick();
   };
   // the random GIPHY pick (A DIFFERENT ONE EVERY VISIT, above): two tries (a GIF can be removed or re-rated), then Luffy
   const loadPick = async () => {

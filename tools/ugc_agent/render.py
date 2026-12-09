@@ -31,7 +31,7 @@ SENTENCE_RE = re.compile(r"(.+?[.?!])(?:\s|$)", re.S)
 
 CTA = ('<p class="lp-p">Paste a public TikTok or Instagram link on <a href="/">the homepage</a> and lynxr works out '
        'the format — hook, beats, turn, close — and writes it as a script for the brand you make content for. '
-       '<a href="/how-it-works/">How lynxr writes scripts</a> shows each step. Free to start: '
+       'Free to start: '
        '<a href="/faq/#what-it-costs">3 scripts a week, no card</a>.</p>')
 
 

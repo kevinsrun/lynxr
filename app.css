@@ -16067,10 +16067,10 @@ html body.lp.home :is(.lp-one-guy, .lp-foot-guy).is-blink .lp-guy-blink { transf
 html:not([data-look="v1"]) body.lp.home:has(> #lp-main > #lp-one) .lp-bar :focus-visible { outline: 2px solid #ff9f2e; outline-offset: 3px; }
 html:not([data-look="v1"]) body.lp.home :is(#lp-main, .lp-bar) ::selection { background: #ff9f2e; color: #141414; }
 
-/* the footer: the whole second screen. The mark at the top left of a 960px column, the link columns centred in the
-   space left, the legal line at the foot. */
+/* the footer: as tall as its links, no longer the whole second screen (owner, 2026-12-09: "get rid of this ridiculus
+   space" — the empty band between the link columns and the legal line). The mark at the top left of a 960px column. */
 html:not([data-look="v1"]) body.lp.home #lp-main > #site-footer.lp-foot {
-  box-sizing: border-box; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh;
+  box-sizing: border-box; display: flex; flex-direction: column;
   width: 100%; max-width: none; margin: 0; padding: 20px 20px 32px;
   border: 0; border-radius: 0; box-shadow: none; background: transparent;
 }
