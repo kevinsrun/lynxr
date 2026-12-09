@@ -14413,6 +14413,14 @@
   body.wl-page #gate .wl-num.is-longer { font-size: clamp(48px, 15vw, 84px); }
   body.wl-page #gate .wl-num.is-word { margin-bottom: 14px; font-size: clamp(52px, 16vw, 80px); }
   body.wl-page #gate .wl-num-lbl { margin: 0 0 18px; font-size: var(--fs-14); max-width: 30ch; }
+  /* smaller on a phone (owner, 2026-12-08: "make the +10 for mobile and the queue number smaller"): about 30% down,
+     75px at 393 (was 106px), which also leaves room for the meme beside it */
+  @media (max-width: 640px) {
+    body.wl-page #gate { --wl-num-fs: clamp(60px, 19vw, 84px); }
+    body.wl-page #gate .wl-num { font-size: var(--wl-num-fs); }
+    body.wl-page #gate .wl-num.is-long { font-size: clamp(48px, 14vw, 64px); }
+    body.wl-page #gate .wl-num.is-longer { font-size: clamp(40px, 11vw, 52px); }
+  }
   body.wl-page #gate .wl-line { max-width: 34ch; font-size: 15px; }
   body.wl-page #gate .wl-batch { margin-top: 2px; }
   body.wl-page #gate .wl-friends { margin: 8px 0 0; }
@@ -14453,6 +14461,72 @@
   #gate .wl-name-hint { margin: 0; min-height: 1.4em; font-size: 13px; line-height: 1.4; color: var(--text-3); }
   #gate .wl-name-hint.is-bad { color: var(--bad); }
   #gate .wl-name-set { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+  /* THE JOIN POP-UP (owner, 2026-12-08: "once i enter my email for the waitlist have it be a pop up instead of a new page",
+     the guy "move the left or right so that the reation is there but below the popup", then mockup A, "this good";
+     ~/Lynxr-redesign/directions-1201/popup-1208/). On the landing the queue card (body.wl-page) is a pop-up over the page
+     instead of a page of its own: a 440px card centred on a computer, a sheet from the bottom on a phone. The landing
+     stays on screen behind it with its words stepped back, so only the bar, the live pill and the guy show; he moves
+     out from under the card and stays the meme (home.js landingFirst, THE JOIN POP-UP). No scrim: the night is the
+     backdrop, and the guy stays bright. #gate is the pop-up's layer (fixed, above the bar's 30): a click on it outside
+     the card, the x, Escape and Back close it (home.js popClose). The card's own content is the queue page's, plus the
+     +10 line (.wl-nudge) over its one button. */
+  body.home.gate-on.wl-page #lp-main, body.home.gate-on.wl-page .lp-bar { display: block; }
+  body.home.gate-on.wl-page :is(.lp-one-word, .lp-fill, .lp-first-go, #lp-join-note) { visibility: hidden; }
+  body.home.gate-on.wl-page .lp-bar { opacity: .5; pointer-events: none; }
+  body.home.gate-on.wl-page #gate {
+    position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; min-height: 0; padding: 24px;
+    overflow-y: auto; overscroll-behavior: contain; background: transparent;
+  }
+  body.home.gate-on.wl-page #gate > .gate-card {
+    position: relative; width: 440px; max-width: 100%; min-height: 0; margin: 0; padding: 40px 40px 26px;
+    background: #232429; border: 1px solid var(--line); border-radius: 28px;
+    box-shadow: 0 2px 6px rgba(20, 20, 20, .5), 0 30px 80px -24px rgba(20, 20, 20, .9);
+    animation: wl-pop-in .26s cubic-bezier(.16, 1, .3, 1) both;
+  }
+  @keyframes wl-pop-in { from { opacity: 0; scale: .96; } }
+  body.home.gate-on.wl-page #gate .gate-card > .wordmark { display: none; }          /* the landing's own bar is right there */
+  body.home.gate-on.wl-page #gate :is(.gate-refer, .gate-spot):not([hidden]) { flex: none; }
+  body.home.gate-on.wl-page #gate .wl-num { font-size: 120px; }
+  body.home.gate-on.wl-page #gate .wl-num.is-long { font-size: 92px; }
+  body.home.gate-on.wl-page #gate .wl-num.is-longer { font-size: 68px; }
+  body.home.gate-on.wl-page #gate .wl-num-lbl { margin-bottom: 0; }
+  body.home.gate-on.wl-page #gate .wl-acts { margin-top: 24px; }
+  /* the +10 line, under a hairline, over the button (the refer screen's promise, in one line) */
+  #gate .wl-nudge {
+    margin: 0 0 8px; padding: 20px 0 0; border-top: 1px solid var(--line);
+    font-size: 16px; line-height: 1.45; color: var(--text-2); text-wrap: balance;
+  }
+  #gate .wl-nudge b { color: #ff9f2e; font-weight: 700; }
+  /* the x: only in the pop-up */
+  #gate .wl-pop-x { display: none; }
+  body.home.gate-on.wl-page #gate .wl-pop-x {
+    position: absolute; top: 12px; right: 12px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px;
+    margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-3); cursor: pointer;
+  }
+  body.home.gate-on.wl-page #gate .wl-pop-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  body.home.gate-on.wl-page #gate .wl-pop-x:hover { color: var(--text); background: var(--hover); }
+  body.home.gate-on.wl-page #gate .wl-pop-x:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  /* phone: a sheet from the bottom with a grab handle; the guy stands above it */
+  @media (max-width: 640px) {
+    body.home.gate-on.wl-page #gate { place-items: end stretch; padding: 0; overflow: hidden; }
+    body.home.gate-on.wl-page #gate > .gate-card {
+      width: auto; max-height: calc(100svh - 120px); overflow-y: auto; padding: 14px 24px calc(24px + env(safe-area-inset-bottom));
+      border-bottom: 0; border-radius: 28px 28px 0 0; animation-name: wl-sheet-in;
+    }
+    body.home.gate-on.wl-page #gate > .gate-card::before {
+      content: ""; display: block; width: 40px; height: 4px; margin: 0 auto 16px; border-radius: 2px; background: var(--line-2);
+    }
+    body.home.gate-on.wl-page #gate .wl-pop-x { top: 6px; right: 8px; }
+    body.home.gate-on.wl-page #gate .wl-num { font-size: var(--wl-num-fs, 80px); }
+    body.home.gate-on.wl-page #gate .wl-acts { margin-top: 20px; }
+    body.home.gate-on.wl-page #gate .gate-spot .wl-main { margin: 0; padding: 0; }
+  }
+  @keyframes wl-sheet-in { from { translate: 0 100%; } }
+  @media (prefers-reduced-motion: reduce) {
+    body.home.gate-on.wl-page #gate > .gate-card { animation: none; }
+  }
+  /* any meme fills the guy's 5:4 frame without stretching: GIPHY's picks and IShowSpeed's square come in other shapes */
+  html body.lp.home #lp-meme-g { object-fit: cover; }
   body.wl-page #gate .wl-discord-row { margin-top: 10px; }
   body.wl-page #gate #err:empty { display: none; }
   body.wl-page #gate #err { margin-top: 14px; }
@@ -15812,6 +15886,9 @@ html body.lp.home .lp-slot {
   vertical-align: baseline; overflow: hidden; padding: 0 3px 4px; transition: width .46s cubic-bezier(.16, 1, .3, 1);
 }
 html body.lp.home .lp-w { grid-area: 1 / 1; white-space: nowrap; color: #ff9f2e; font-weight: 600; }
+/* "viral script" in the sentence (owner, 2026-12-08: "for this script have it say viral script and make the orange
+   accent"): the changing word's orange and weight, on the h1's tail and on the phone's second line */
+html body.lp.home .lp-vs { color: #ff9f2e; font-weight: 600; }
 html body.lp.home .lp-w:not(.is-on) { opacity: 0; }
 html body.lp.home .lp-fill-ctl {
   position: absolute; left: -8px; right: -8px; top: -9px; bottom: -9px; margin: 0; padding: 0; border: 0; border-radius: 12px;
@@ -16110,9 +16187,12 @@ html body.lp.home #lp-join.lp-join.is-done .lp-sj-lead { display: none; }
   }
   html body.lp.home .lp-one-guy { margin: 0 0 8px; }
   html body.lp.home .lp-fill { margin: 0; }
-  html body.lp.home .lp-fill-h, html body.lp.home #lp-join.lp-join { font-size: clamp(16px, calc((100vw - 40px) / 14.8), 24px); line-height: 1.35; }
+  /* /16.4, was /14.8: "into my viral script, count me in at" is the longest phrase line now (2026-12-08), and it keeps
+     about 20px of air each side from 320px up */
+  html body.lp.home .lp-fill-h, html body.lp.home #lp-join.lp-join { font-size: clamp(16px, calc((100vw - 40px) / 16.4), 24px); line-height: 1.35; }
   html body.lp.home .lp-fill-h { margin: 0; }
-  html body.lp.home .lp-fill-tail { display: none; }
+  /* "into" ends the first line (owner, 2026-12-08: "make the 'into' the first line"): only the tail's rest moves down */
+  html body.lp.home .lp-tail-rest { display: none; }
   html body.lp.home .lp-sj-phone { display: inline; }
   html body.lp.home .lp-sj-lead { flex-basis: 100%; text-align: center; }
   html body.lp.home #lp-join.lp-join { row-gap: 6px; }

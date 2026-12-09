@@ -562,7 +562,7 @@ for (const el of document.querySelectorAll("[data-carry-utm]")) {
    or ?gift= link shows the friend's banner on the landing instead (WL_UI.banner: "{Name} is inviting you to lynxr",
    the name looked up for that code by ref_peek, never read from the link), and a ?gift= invite beats a kept spot.
 
-   ?wltest=<scenario> (localhost / 127.0.0.1 ONLY) swaps the network for canned answers so every card can be looked at
+   ?wltest=<scenario> (localhost / 127.0.0.1 and Cloudflare Pages previews, *.pages.dev, ONLY) swaps the network for canned answers so every card can be looked at
    without sending anything: wait, wait-ref (the join card), new, new-guess (the queue page a join opens, joined as
    you@ / maya.lee@example.invalid), new-next, new-nomail, exists, account, limited, error; waiting, unconfirmed (an old
    database's word: paints exactly as waiting), released, left, none, stop (the queue page from a link); crew, founding,
@@ -645,7 +645,9 @@ const WL_ARRIVAL = (() => {
 })();
 
 const WLTEST = (() => {
-  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return null;
+  // here and on Cloudflare Pages preview links (*.pages.dev, owner 2026-12-08: preview a phone session's branch with fake
+  // answers); never on lynxr.io. It only swaps the network for canned answers, so a public preview link risks nothing.
+  if (!/^(localhost|127\.0\.0\.1)$|\.pages\.dev$/.test(location.hostname)) return null;
   let name;
   try { name = new URLSearchParams(location.search).get("wltest"); } catch { return null; }
   if (name === null) return null;
@@ -1026,7 +1028,6 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
     loading: "Loading your place in line…",
     label: "your place in line",                                                                       // C14
     sent: "lynxr sent you an email", onList: "you're on the list",                                     // C126 / C127
-    sentTo: ["It's on its way to ", ", with a link back to this page any time."],                       // C126, around the address
     nextBatch: (n) => `You're in the next batch of ${n}.`,                                              // C17
     invite: (k) => `Invite ${k} ${k === 1 ? "friend" : "friends"} to reach the next batch.`,
     inviteFriend: "Invite a friend",                                                                   // C129 / C132
@@ -1034,6 +1035,8 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
     moveUpTag: "move up the line",                                                                     // C131
     copyLink: "Copy link", copyInvite: "Copy your invite link",                                        // C132
     copied: "Copied", hold: "Press and hold the link to copy it.",
+    nudge: ["+10", " spots per friend who joins"],                                                   // the pop-up's line (owner, 2026-12-08)
+    linkCopied: "Link copied. Paste it to a friend.",
     back: "Back to my place in line",                                                                  // C131
     didntGet: "Didn't get it? ",                                                                       // C130
     // the invite name, asked once, just in time (C133 / C134)
@@ -1165,7 +1168,7 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
     const pos = Number(a.position), size = Number(a.batch_size), places = Number(a.places);
     let text = "";
     if (pos > 0 && size > 0) {
-      if (pos <= size) text = SAYS.nextBatch(size);
+      if (pos <= size) text = "";                                // no "You're in the next batch of 100." (owner, 2026-12-08: "remove this")
       else if (places > 0) {
         const k = Math.ceil((pos - size) / places);
         if (k <= 20) text = SAYS.invite(k);                       // far back, "invite 12,336 friends" helps nobody: the button says it
@@ -1200,6 +1203,9 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
   /* "Use a different email": forget this device's link and friend's code, back to the join card, the address selected. */
   const otherEmail = () => {
     wlForget();
+    // the pop-up just closes and the landing's own field takes the new address (owner, 2026-12-08: "have it just go back
+    // to the main landing, no need for this" join card); landingFirst empties the field and focuses it once it is closed
+    if (popUp()) { document.dispatchEvent(new CustomEvent("lynxr:rejoin")); popClose(); return; }
     mode("wait");
     paintWait();
     field.focus();
@@ -1262,19 +1268,15 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
     } else if (st === "waiting" || st === "unconfirmed") {         // "unconfirmed": an old database's word, the same page
       if (c.join) eyebrow(spotCard, c.mailed ? SAYS.sent : SAYS.onList);
       setNum(a.position);
-      if (c.join && c.mailed) {                                   // the address in <strong>, built with DOM calls (C126)
-        line.replaceChildren(document.createTextNode(SAYS.sentTo[0]), el("strong", "", String(c.email || "")),
-          document.createTextNode(SAYS.sentTo[1]));
-        line.hidden = false;
-      } else if (c.join) setLine(SAYS.noMail);
+      // no "it's on its way to <address>" line under the number (owner, 2026-12-08: "remove this"); the eyebrow over it
+      // still says the email went. A join whose email did not go still says so.
+      if (c.join && !c.mailed) setLine(SAYS.noMail);
       setTitle(a);
       setBatch(a);
       setCrew(a);
       setDiscord(a);
       const code = codeOf(a);
-      if (code && referOk) {
-        acts.append(primary(SAYS.inviteFriend, () => paintRefer(code, { token: c.token || "", name: a.name || "", email: c.email || "" })));
-      }
+      if (code && referOk) acts.append(nudge(), inviteNow(code));
       if (c.join) acts.append(row(document.createTextNode(SAYS.didntGet), againBtn(c)));
       acts.append(row(linkBtn(SAYS.other, otherEmail)));
     } else if (st === "released") {
@@ -1344,6 +1346,56 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
     try { getSelection().selectAllChildren(rLink); } catch { /* nothing to select */ }
     say(SAYS.hold);
   };
+  /* ONE POP-UP, ONE TAP TO INVITE (owner, 2026-12-08: "how can we combine both the immediate thank you page and the refer
+     a friend nudge in one popup", then mockup A, "this good"). The queue card carries the refer screen's promise as one
+     line under the number (+10 in the orange) and its button invites straight away, with no second screen: Messages on
+     a phone (the sms: link itself, never preventDefault), the share sheet on a computer that has one, and on one that
+     does not, the link copied (or shown to press and hold where copying is refused). The tap also tells the landing
+     (lynxr:invited) so the guy's reaction changes (landingFirst, THE JOIN POP-UP). */
+  const nudge = () => {
+    const p = el("p", "wl-nudge");
+    p.append(el("b", "", SAYS.nudge[0]), document.createTextNode(SAYS.nudge[1]));
+    return p;
+  };
+  const inviteNow = (code) => {
+    shareUrl = wlShareUrl(code);
+    const told = () => document.dispatchEvent(new CustomEvent("lynxr:invited"));
+    if (PLATFORM) {
+      const a = el("a", "btn onb-shim wl-act-go", SAYS.inviteFriend);
+      a.href = smsHref(shareText());
+      a.addEventListener("click", told);
+      return a;
+    }
+    const b = primary(SAYS.inviteFriend, async () => {
+      told();
+      if (typeof navigator.share === "function") {
+        try { await navigator.share({ title: "lynxr", text: WL_SHARE_MSG, url: shareUrl }); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }   // closed the sheet: nothing to do; any other failure copies
+      }
+      let ok = false;
+      try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(shareUrl); ok = true; } } catch { /* refused */ }
+      if (ok) {
+        b.textContent = SAYS.copied;
+        say(SAYS.linkCopied);
+        clearTimeout(b._wlC);
+        b._wlC = setTimeout(() => { b.textContent = SAYS.inviteFriend; }, 1500);
+        return;
+      }
+      line.textContent = shareUrl;                                // copy refused: the link itself, to press and hold
+      line.hidden = false;
+      try { getSelection().selectAllChildren(line); } catch { /* nothing to select */ }
+      say(SAYS.hold);
+    });
+    return b;
+  };
+  /* ...and it closes like a pop-up: its x, Escape, or a click outside the card all do what gate-back does (creator.js:
+     Back when the gate pushed a history entry, else hideGate). */
+  const popUp = () => document.body.classList.contains("home") && document.body.classList.contains("gate-on")
+    && document.body.classList.contains("wl-page");
+  const popClose = () => $("gate-back")?.click();
+  $("wl-pop-x")?.addEventListener("click", popClose);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && popUp()) { e.preventDefault(); popClose(); } });
+  $("gate")?.addEventListener("click", (e) => { if (popUp() && e.target === e.currentTarget) popClose(); });
   const nForm = $("wlr-name-form"), nField = $("wlr-name"), nHint = $("wlr-name-hint");
   const nSet = $("wlr-name-set"), nSays = $("wlr-name-says"), nChange = $("wlr-name-change");
   const nameOk = !!(nForm && nField && nHint && nSet && nSays && nChange);
@@ -1399,6 +1451,9 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
     const copyFirst = !phone && !sheet;                           // a computer with no share sheet: copying IS the invite
     rCopy.className = copyFirst ? "btn onb-shim wl-r-go" : "ghost wl-r-alt";
     rCopy.textContent = rCopy.dataset.label = copyFirst ? SAYS.copyInvite : SAYS.copyLink;
+    // no second "copy link" button (owner, 2026-12-08: "remove this"): it shows only where copying IS the invite (a
+    // computer with no share sheet); a share sheet that fails still falls back to copying, and then it appears
+    rCopy.hidden = !copyFirst;
     rSkip.textContent = SAYS.back;
     paintName();
     focusOn(rBig);
@@ -1409,7 +1464,7 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
     rShare?.addEventListener("click", async () => {
       saveName();
       try { await navigator.share({ title: "lynxr", text: WL_SHARE_MSG, url: shareUrl }); }
-      catch (e) { if (!e || e.name !== "AbortError") copyLink(rCopy, rCopy.dataset.label || SAYS.copyLink); }
+      catch (e) { if (!e || e.name !== "AbortError") { rCopy.hidden = false; copyLink(rCopy, rCopy.dataset.label || SAYS.copyLink); } }
     });
     rSkip.addEventListener("click", () => { if (shown) paintSpot(shown.a, shown.c); });
   }
@@ -2056,7 +2111,8 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
   // field holding focus, morphs him at every width; on a phone that means tapping into the field to type your email.
   const touchUI = matchMedia("(hover: none)");
   let memeEl = null, fHov = false, fFoc = false, deskT = 0;
-  const deskOn = () => !!form && !form.classList.contains("is-done") && (fHov || fFoc) && !body.classList.contains("lp-meme-x");
+  const popOn = () => body.classList.contains("gate-on") && body.classList.contains("wl-page");   // THE JOIN POP-UP
+  const deskOn = () => popOn() || (!!form && !form.classList.contains("is-done") && (fHov || fFoc) && !body.classList.contains("lp-meme-x"));
   const holdWord = () => { memeHold = !!memeEl || deskOn(); schedule(); };
   /* THE MORPH (owner, 2026-12-08: "have the lynxr logo become the meme, like it morphs into it"). The meme no longer
      appears beside the field or beside him: HE turns into it, in place. Luffy is laid over him at his exact spot (his
@@ -2067,8 +2123,12 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
      the meme. Reduced motion: no shape change, a 150ms crossfade (app.css .is-memed / .is-on). */
   const guyEl = $("lp-guy"), oneIn = guyEl && guyEl.parentElement;
   let mAnim = null, fAnim = null, gAnim = null, morphD = 0;
+  // his spot in .lp-one-in from layout offsets, not his drawn box: the join pop-up moves and scales him (THE JOIN POP-UP)
+  // and that must never feed back into where the meme is laid
+  const guyBox = () => ({ x: guyEl.offsetLeft, y: guyEl.offsetTop, D: guyEl.offsetWidth });
   const placeMeme = () => {
-    const g = guyEl.getBoundingClientRect(), p = oneIn.getBoundingClientRect(), D = g.width;
+    const { x, y, D } = guyBox();
+    const g = { left: x, top: y }, p = { left: 0, top: 0 };
     memeG.style.width = (D * 1.25).toFixed(1) + "px";
     memeG.style.left = (g.left - p.left + D / 2 - D * 0.625).toFixed(1) + "px";
     memeG.style.top = (g.top - p.top).toFixed(1) + "px";
@@ -2120,6 +2180,96 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     if (memeEl) return;
     memeEl = memeG; morph(true); holdWord();
   };
+  /* THE JOIN POP-UP (owner, 2026-12-08: "once i enter my email for the waitlist have it be a pop up instead of a new
+     page", "have the lynxr that is the main one ... move the left or right so that the reation is there but below the
+     popup", then mockup A, "this good"). While the queue card is up over the landing (body.gate-on.wl-page; app.css THE
+     JOIN POP-UP), he stays the meme (popOn() in deskOn) and moves out from under the card, on the page, beneath its
+     layer: to its left on a computer, scaled up to as much as the room allows (up to 260px wide); above it, where he
+     stood, on a phone, where the card is a sheet from the bottom; above it too on a window too narrow for the side.
+     Tapping invite a friend (home.js inviteNow sends lynxr:invited) turns him into IShowSpeed's "wow". Closing plays it
+     all back: he moves home, turns back into himself, and the meme returns to this visit's pick. The move is its own
+     animation (translate and scale), separate from the morph's (opacity and clip-path); reduced motion jumps there. */
+  const SPEED_MOVING = "/assets/landing/reaction-speed-wow.webp", SPEED_STILL = "/assets/landing/reaction-speed.webp";
+  let popWas = false, moveA = [], speedOn = false, rejoin = false;
+  const card = () => document.querySelector("#gate > .gate-card");
+  const moveTo = (dx, dy, sc, byDy) => {
+    const old = moveA;
+    moveA = [[guyEl, dx, dy, sc], [memeG, dx, dy, sc], [memeBy, dx, byDy, 1]].filter(([e]) => e).map(([e, x, y, k]) => {
+      const cs = getComputedStyle(e);
+      return e.animate([{ translate: cs.translate === "none" ? "0px 0px" : cs.translate, scale: cs.scale === "none" ? "1" : cs.scale },
+        { translate: `${x.toFixed(1)}px ${y.toFixed(1)}px`, scale: String(k) }],
+        { duration: calm.matches ? 0 : 560, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "forwards" });
+    });
+    old.forEach((a) => a.cancel());
+    return moveA;
+  };
+  const popPlace = () => {
+    const c = card();
+    if (!popOn() || !c || !guyEl || !memeG || !oneIn) return;
+    const { x, y, D } = guyBox(), o = oneIn.getBoundingClientRect();
+    const gx = o.left + x + D / 2, gy = o.top + y + D / 2;          // his centre at home
+    const W = innerWidth, H = innerHeight, cw = c.offsetWidth, ch = c.offsetHeight;
+    const sheet = W <= 640;
+    const cl = (W - cw) / 2, ct = sheet ? H - ch : Math.max(24, (H - ch) / 2);   // the card's box once it has settled
+    const side = cl - 64 - 24;                                      // room beside it, less the gap and the page edge
+    let tx, ty, sc;
+    if (!sheet && side >= 140) {
+      sc = Math.min(260, side) / (D * 1.25);
+      tx = cl - 64 - (D * 1.25 * sc) / 2;
+      ty = ct + ch / 2;
+    } else {
+      const room = ct - 28 - 72;                                    // above the card, under the bar and the live pill
+      sc = Math.max(0.6, Math.min(1.5, room / D));
+      tx = W / 2;
+      ty = ct - 28 - (D * sc) / 2;
+    }
+    moveTo(tx - gx, ty - gy, sc, ty - (D * sc) / 2 - (o.top + y));
+  };
+  const speedSwap = () => {
+    if (!popOn() || speedOn || !memeG) return;
+    speedOn = true;
+    const src = calm.matches ? SPEED_STILL : SPEED_MOVING, pre = new Image();
+    pre.src = src;
+    const swap = () => {
+      if (!popOn()) return;
+      memeG.src = src;
+      if (memeBy) memeBy.hidden = true;                             // our own file, not a GIPHY pick: no credit
+      if (!calm.matches) memeG.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+    };
+    (pre.decode ? pre.decode() : Promise.resolve()).then(swap, swap);
+  };
+  const popSync = () => {
+    const up = popOn();
+    if (up === popWas) return;
+    popWas = up;
+    // a pop-up: the page behind it takes no focus or clicks while it is up (its words are hidden, its bar faded)
+    for (const n of [document.querySelector(".lp-bar"), $("lp-main")]) n?.toggleAttribute("inert", up);
+    if (up) {
+      showMeme();
+      requestAnimationFrame(popPlace);
+      return;
+    }
+    const back = moveTo(0, 0, 1, 0);
+    hideMeme();
+    if (rejoin) {                                                   // "use a different email": the field, empty and ready
+      rejoin = false;
+      const f = $("lp-join"), i = $("lp-email"), d = $("lp-join-done");
+      f?.classList.remove("is-done");
+      if (d) d.hidden = true;
+      if (i) { i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); requestAnimationFrame(() => i.focus()); }
+    }
+    Promise.all(back.map((a) => a.finished.catch(() => {}))).then(() => { if (!popOn()) { back.forEach((a) => a.cancel()); } });
+    if (speedOn) { speedOn = false; setTimeout(() => { if (!popOn()) memeSrc(); }, 480); }
+  };
+  if (guyEl && memeG && oneIn) {
+    new MutationObserver(popSync).observe(body, { attributes: true, attributeFilter: ["class"] });
+    addEventListener("resize", () => { if (popOn()) popPlace(); }, { passive: true });
+    // the card grows when a line is added (the link to press and hold, a message): he moves with it, never under it
+    if (card() && typeof ResizeObserver === "function") new ResizeObserver(() => { if (popOn()) popPlace(); }).observe(card());
+    document.addEventListener("lynxr:invited", speedSwap);
+    document.addEventListener("lynxr:rejoin", () => { rejoin = true; });
+    popSync();                                                      // a kept spot can open the pop-up before this runs
+  }
   // the random GIPHY pick (A DIFFERENT ONE EVERY VISIT, above): fetched once the page has loaded, decoded off-screen,
   // then swapped in while he is himself, never mid-morph. Two tries (a GIF can be removed or re-rated), then Luffy.
   const swapIn = () => {
@@ -2162,7 +2312,7 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     form.addEventListener("focusin", () => { const w = deskOn(); fFoc = true; deskSync(w); });
     form.addEventListener("focusout", (e) => { if (!form.contains(e.relatedTarget)) { fFoc = false; deskSync(true); } });
     addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || popOn()) return;                   // with the pop-up up, Escape closes it (home.js popClose)
       if (fHov || fFoc) body.classList.add("lp-meme-x");          // app.css hides the hover / focus meme until both leave
       hideMeme(); holdWord();
     });
@@ -2252,7 +2402,9 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
       if (!r || !r.out) { say(""); if (W.open) W.open(v); return; }   // the unexpected: the card takes it from here
       const s = r.out.status;
       if (s === "bad_email") { setBad(true); say("That email doesn't look right. Check it and try again.", true); input.focus(); return; }
-      if (s === "new") { hideMeme(); input.value = ""; say(""); form.classList.add("is-done"); done.hidden = false; return; }   // the queue page is open; this is what Back shows
+      // the queue page is open; this is what Back shows. With the join pop-up up he stays the meme beside it (THE JOIN POP-UP
+      // puts him back when it closes); calling hideMeme() here turned him back into himself the moment it opened.
+      if (s === "new") { if (!popOn()) hideMeme(); input.value = ""; say(""); form.classList.add("is-done"); done.hidden = false; return; }
       say(r.say || "");                                            // the card's own line; "account" opened the card ("")
     });
     input.addEventListener("input", () => { if (form.classList.contains("is-bad")) { setBad(false); say(""); } });

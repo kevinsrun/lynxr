@@ -75,16 +75,16 @@
 <meta name="twitter:description" content="Paste a link. Get a script for your next UGC video, written for the brand you make it for.">
 <meta name="twitter:image" content="https://lynxr.io/og-v6.png">
 <link rel="canonical" href="https://lynxr.io/">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208i">
-<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261208i">
-<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261208i">
-<link rel="shortcut icon" href="/favicon.ico?v=20261208i">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261208i">
-<link rel="manifest" href="/site.webmanifest?v=20261208i">
-<script src="/lynxr-guy.js?v=20261208i" defer></script>
-<link rel="stylesheet" href="/app.css?v=20261208i">
-<script src="/theme.js?v=20261208i"></script>
-<script src="/backdrop.js?v=20261208i" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208x">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261208x">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261208x">
+<link rel="shortcut icon" href="/favicon.ico?v=20261208x">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261208x">
+<link rel="manifest" href="/site.webmanifest?v=20261208x">
+<script src="/lynxr-guy.js?v=20261208x" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261208x">
+<script src="/theme.js?v=20261208x"></script>
+<script src="/backdrop.js?v=20261208x" defer></script>
 <!-- BEGIN SHARED ENTITY JSON-LD -->
 <script type="application/ld+json">
 {
@@ -348,7 +348,7 @@
       <span class="lp-meme-by" id="lp-meme-by" aria-hidden="true" hidden>powered by <span class="entity">GIPHY</span></span>
       <p class="lp-one-word" aria-hidden="true">lynxr</p>
       <div class="lp-fill" id="lp-fill">
-        <h1 class="lp-fill-h" id="lp-one-h"><span class="sr-only">Turn a viral video, like a GRWM, a storytime or an unboxing, into my script</span><span class="lp-fill-v" aria-hidden="true"><span>Turn </span><span class="lp-art" id="lp-art">a</span> <span class="lp-slot" id="lp-slot"><span class="lp-w is-on">storytime</span></span><span class="lp-fill-tail"> into my script,</span></span></h1>
+        <h1 class="lp-fill-h" id="lp-one-h"><span class="sr-only">Turn a viral video, like a GRWM, a storytime or an unboxing, into my viral script</span><span class="lp-fill-v" aria-hidden="true"><span>Turn </span><span class="lp-art" id="lp-art">a</span> <span class="lp-slot" id="lp-slot"><span class="lp-w is-on">storytime</span></span><span class="lp-fill-tail"><span class="lp-tail-into"> into</span><span class="lp-tail-rest"> my <span class="lp-vs">viral script</span>,</span></span></span></h1>
         <button class="lp-fill-ctl" id="lp-fill-ctl" type="button" aria-label="Hold the changing word while this is focused"></button>
       </div>
       <!-- ONE WORD CHANGES (owner, 2026-12-08: "have the letter a be the same as the other text color. and then the oragne that changes words stay orange so now only one word changes in this setnce"): the article is fixed text (#lp-art, the frame's grey) and only the format cycles, in orange. data-art="an" makes home.js turn the article into "an" while that word shows. -->
@@ -365,8 +365,10 @@
             <label class="sr-only" for="lp-email">Your email</label>
             <!-- THE SENTENCE (owner, 2026-12-08, type mockup 41): "Turn a ___ into my script, count me in at ___" with the
                  email as the second blank. On phones the h1's tail moves here, so the lines break by phrase: "turn a ___" /
-                 "into my script, count me in at" / the email and the arrow. Decorative copy (the label names the field). -->
-            <span class="lp-sj-lead" aria-hidden="true"><span class="lp-sj-phone">Into my script, </span>count me in at</span>
+                 "my viral script, count me in at" / the email and the arrow ("into" ends the first line, owner same
+                 day: "make the 'into' the first line"). "viral script" is orange (owner, same
+                 day: "have it say viral script and make the orange accent"). Decorative copy (the label names the field). -->
+            <span class="lp-sj-lead" aria-hidden="true"><span class="lp-sj-phone">my <span class="lp-vs">viral script</span>, </span>count me in at</span>
             <input class="lp-join-in" id="lp-email" type="email" autocomplete="email" inputmode="email" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Your email" aria-describedby="lp-join-msg">
             <button class="lp-join-go" id="lp-join-go" type="submit" aria-label="Join the waitlist"><svg class="lp-join-arrow" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5"/></svg><span class="lp-join-spin" aria-hidden="true"></span></button>
             <p class="lp-join-done" id="lp-join-done" tabindex="-1" hidden><svg class="lp-join-check" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 10.5l3.2 3.2L15 7"/></svg><span>You're on the list. We'll email you when it's your turn.</span></p>
@@ -475,6 +477,10 @@
          opened (see showGate() in creator.js), so Back does the same thing;
          this is the same action for someone who never touched the URL bar. -->
     <button type="button" class="linkish gate-back" id="gate-back">&larr; back to lynxr</button>
+    <!-- THE JOIN POP-UP'S CLOSE (owner, 2026-12-08: "once i enter my email for the waitlist have it be a pop up instead of
+         a new page"): shown only while the queue card is a pop-up over the landing (app.css), and the same action as
+         gate-back, so Back, Escape, a click outside and this all close it the same way (home.js). -->
+    <button type="button" class="wl-pop-x" id="wl-pop-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="wordmark"><svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></div>
     <p class="tagline" id="gate-tagline">for creators</p>
     <!-- THE AGREEMENT (owner, 2026-09-25: replace the tick box with a plain line, the way the landing's
@@ -596,13 +602,9 @@
       <div class="wl-main">
         <p class="wl-num is-plus" id="wlr-big" tabindex="-1"><span class="sr-only">Move up </span>+10</p>
         <p class="wl-num-lbl" id="wlr-lbl">places for every friend who joins with your link</p>
-        <form class="wl-name" id="wlr-name-form" novalidate hidden>
-          <label class="wl-name-lbl" for="wlr-name">Your first name</label>
-          <input type="text" id="wlr-name" maxlength="20" autocomplete="given-name" autocapitalize="words"
-                 spellcheck="false" placeholder="First name" aria-describedby="wlr-name-hint">
-          <p class="wl-name-hint" id="wlr-name-hint" aria-live="polite"></p>
-        </form>
-        <p class="wl-name-set" id="wlr-name-set" hidden><span id="wlr-name-says"></span> <button type="button" class="linkish" id="wlr-name-change">Change</button></p>
+        <!-- NO FIRST NAME (owner, 2026-12-08: "dont do the first name thing, have it just be a friend, thats fine"): the
+             name field and its "change" line are gone, so a friend's banner always reads "a friend is inviting you to
+             lynxr". home.js's name code needs all of those elements (nameOk) and goes quiet without them. -->
         <p class="wl-link" id="wlr-link" hidden></p>
       </div>
       <div class="wl-acts wl-r-acts">
@@ -990,10 +992,10 @@
      the seats-full link when nothing inbound has already claimed one, and
      home.js's carry-utm loop must have run first for that check to mean
      anything. -->
-<script src="/site.js?v=20261208i" defer></script>
-<script src="/footer.js?v=20261208i" defer></script>
-<script src="/home.js?v=20261208i" defer></script>
-<script src="/avatar.js?v=20261208i" defer></script>
-<script src="/creator.js?v=20261208i" defer></script>
+<script src="/site.js?v=20261208x" defer></script>
+<script src="/footer.js?v=20261208x" defer></script>
+<script src="/home.js?v=20261208x" defer></script>
+<script src="/avatar.js?v=20261208x" defer></script>
+<script src="/creator.js?v=20261208x" defer></script>
 </body>
 </html>
