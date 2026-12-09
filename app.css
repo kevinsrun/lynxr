@@ -15969,8 +15969,8 @@ html body.lp.home #lp-join-note .lp-join-msg { color: #b9b7c9; }
 /* A FRIEND'S LINK: A STICKY NOTE BESIDE HIM (owner, 2026-12-09: "lets go with 13-sticky-note", mockup 13 of
    ~/Lynxr-redesign/directions-1201/invited; then, with a phone shot of it: "have the sticker thing still be this
    orientation and placement"). The landing as it is, with a note taped on at his upper right, tilted 7deg, its left edge
-   8px over his: "psst. a friend invited you". Soft white on the night, ink text, a grey tape strip; it settles in once,
-   half a second after load (none under reduced motion). The same spot at every size: it lives in the word (so it rides
+   8px over his: "psst. a friend invited you". Soft white on the night, ink text, a grey tape strip; it pops on once,
+   0.2 s after it shows (none under reduced motion), and then he morphs into the invite clip. The same spot at every size: it lives in the word (so it rides
    above the GIF and hides with the word under the join pop-up, body.wl-page), and the word shares his centre line, so
    "50% + half his width" is his right edge. His width: 128px (92 on phones under 620px tall, 152 from 1280px), with
    8px under him on a phone and 16px from 900px; `top` is minus (his width + that gap) plus 14% of his width. On the
@@ -15982,7 +15982,7 @@ html body.lp.home .lp-sticky {
   width: max-content; max-width: min(112px, calc(50vw - 66px));
   padding: 8px 10px 9px; border-radius: 3px; background: #f2f2f0; color: #141414; box-shadow: 0 10px 24px rgba(20, 20, 20, .5);
   font-size: 13px; font-weight: 600; line-height: 16px; letter-spacing: 0; text-align: left; rotate: 7deg;
-  animation: lp-sticky-in .4s cubic-bezier(.16, 1, .3, 1) .5s both;
+  transform-origin: 50% 0; animation: lp-sticky-in .5s cubic-bezier(.34, 1.45, .64, 1) .2s both;
 }
 html body.lp.home .lp-sticky > span:first-child { font-weight: 800; }
 html body.lp.home .lp-sticky::before {
@@ -15998,7 +15998,10 @@ html body.lp.home .lp-sticky::before {
   html body.lp.home .lp-sticky { left: calc(50% + 68px); top: -147px; max-width: 132px; padding: 10px 12px 11px; font-size: 15px; line-height: 18px; }
   html body.lp.home .lp-sticky::before { width: 46px; height: 16px; top: -8px; }
 }
-@keyframes lp-sticky-in { from { opacity: 0; scale: 1.15; } to { opacity: 1; scale: 1; } }
+/* the pop (owner, 2026-12-09: "a smooth invit sticker pops up and then it morphs into michael scott"): slapped on at its
+   tape, from small and straight to full size at its 7deg tilt on a springy ease (a touch past, then settles); the guy's
+   morph waits for it to finish (home.js THE INVITE MORPH, ONCE) */
+@keyframes lp-sticky-in { from { opacity: 0; scale: .55; rotate: 0deg; } 35% { opacity: 1; } to { opacity: 1; scale: 1; rotate: 7deg; } }
 @media (prefers-reduced-motion: reduce) { html body.lp.home .lp-sticky { animation: none; } }
 /* "This email already has an account. Sign in" (owner, 2026-12-08: the join card is gone, so the landing's line carries
    the way in): drawn like the consent line's links above, soft white and underlined, with a 44px tall press area. */

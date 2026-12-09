@@ -924,6 +924,52 @@ async function wlLeave(token) {
   return { ok: false };
 }
 
+/* HAPTICS: A SMALL REWARD FOR MOVING FORWARD (owner, 2026-12-09: "add some tasteful haptics on phone for clicks that
+   push them to the next step. almost like they are getting a haptic feedback as a reward for getting on the waitlist").
+   Touch screens only, never under prefers-reduced-motion (CLAUDE.md "Motion with a job"), and only on steps forward:
+   joining (the email's arrow or the keyboard's Go, once the address looks like one), invite a friend, copy link, claim
+   your invite, a dead end's join the waitlist (HAPTIC_FORWARD). Never back, close, an error, sign in or leave.
+   - Android (navigator.vibrate): a crisp 12ms tick on a forward press. Joining waits for the spot to be real, then gets
+     the reward instead of the tick: a short double, 14ms, a 70ms rest, 28ms.
+   - iPhone: Safari has no vibration API. Since iOS 18, a switch control (<input type="checkbox" switch>) ticks the
+     Taptic Engine when it flips, and clicking its label flips it, but only inside the tap itself. So an iPhone gets the
+     one tick at the press (the join's included) and never the later double. The switch is made here, never displayed
+     and hidden from assistive tech; older iPhones and other browsers feel nothing. */
+const HAPTIC = (() => {
+  const touch = matchMedia("(pointer: coarse)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const buzz = typeof navigator.vibrate === "function";
+  let sw = null, lastAt = -1e9;
+  const on = () => touch.matches && !calm.matches;
+  const tick = () => {
+    const now = performance.now();
+    if (now - lastAt < 250) return;                                // one press, one tick (a click that also submits)
+    lastAt = now;
+    try {
+      if (buzz) { navigator.vibrate(12); return; }
+      if (!sw) {
+        sw = document.createElement("label");
+        sw.setAttribute("aria-hidden", "true");
+        sw.style.display = "none";                                 // CSSOM, so the CSP keeps it
+        const box = document.createElement("input");
+        box.type = "checkbox"; box.tabIndex = -1; box.setAttribute("switch", "");
+        sw.append(box);
+        document.body.append(sw);
+      }
+      sw.click();
+    } catch { /* no haptics here: fine */ }
+  };
+  return {
+    tap() { if (on()) tick(); },                                   // a forward press, from inside the click itself
+    joinPress() { if (on() && !buzz) tick(); },                    // the join's press: iPhones tick now (they can't later)
+    win() { if (on() && buzz) { try { navigator.vibrate([14, 70, 28]); } catch { /* fine */ } } },   // the spot is real
+  };
+})();
+const HAPTIC_FORWARD = ".wl-act-go, #wlr-text, #wlr-share, #wlr-copy, #lp-first-cta, #wlg-go";
+document.addEventListener("click", (e) => {
+  const b = e.target instanceof Element ? e.target.closest(HAPTIC_FORWARD) : null;
+  if (b && !b.disabled && b.getAttribute("aria-disabled") !== "true") HAPTIC.tap();
+}, true);
+
 /** THE LANDING IS THE ONLY JOIN SCREEN (owner, 2026-12-08, of the "Hi lynxr, save my spot" join card: "i dont want this
     screen to even be an option", and of the join pop-up: "this is the only other page for the waitlist"). Every way that
     used to open that card (a "join the waitlist" link, the sign-in card's switch, "use a different email", the join
@@ -976,7 +1022,9 @@ async function wlJoinInline(raw) {
   if (out.status === "bad_email") return { out, say: "" };
   return { out, say: WL_UI.joinedSays ? WL_UI.joinedSays(out) : "" };
 }
-window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wlCall({ action: "count" }, { url: WL_COUNT_FN }) };   // count: the landing's live pill (landingFirst 3c), from waitlist_count
+window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wlCall({ action: "count" }, { url: WL_COUNT_FN }),   // count: the landing's live pill (landingFirst 3c), from waitlist_count
+  // landingFirst lives outside this wrapper: it gets the join's words and the haptics through here, never by name
+  says: (out) => (WL_UI.joinedSays ? WL_UI.joinedSays(out) : ""), haptic: HAPTIC };
 
 /* ===========================================================================================================
    THE WAITLIST SCREENS — the painters (plan ~/.claude/plans/waitlist-referral-queue.md, step 10; the crew line, title,
@@ -2307,7 +2355,7 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     memeSrc();
   };
   // one GIPHY lookup: { moving, still, id } once decoded, "limit" when over the hourly limit, else null
-  const fetchPick = async (id) => {
+  const fetchPick = async (id, withStill = false) => {
     try {
       const r = await fetch(`https://api.giphy.com/v1/gifs/${id}?api_key=${encodeURIComponent(GIPHY_KEY)}&rating=pg`,
         { credentials: "omit", referrerPolicy: "no-referrer" });
@@ -2320,8 +2368,9 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
       const moving = big ? o.webp : (fh.webp || fh.url);
       const still = ((big ? im.original_still : im.fixed_height_still) || {}).url;
       if (!moving || !still) return null;
-      const pre = new Image(); pre.referrerPolicy = "no-referrer"; pre.src = calm.matches ? still : moving;
-      await pre.decode();
+      const load = (src) => { const im = new Image(); im.referrerPolicy = "no-referrer"; im.src = src; return im.decode(); };
+      // withStill: the first frame too, side by side (the invite's one go starts on it, THE INVITE MORPH, ONCE)
+      await Promise.all([load(calm.matches ? still : moving), withStill && !calm.matches ? load(still) : null]);
       return { moving, still, id: dat.id || id };   // the id GIPHY sent back (WHICH WAY IT FACES)
     } catch (_) { return null; }                       // network, CSP or decode failure
   };
@@ -2329,8 +2378,13 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
      powered by giphy somewhere"; then 2026-12-09: "have the michael scott loop once and then from there have it be like
      the main landing page where it comes up when someone hovers or clicks"). A friend arriving on a working invite link
      (body.wl-invite-ok, set by WL_UI.banner) gets The Office's "Happy Season 5" GIF as this visit's pick, live from
-     GIPHY like every other pick and never copied. The guy morphs into it ONCE on his own, 1.8 s after it is ready, and
-     the clip PLAYS ONCE (owner, 2026-12-09: "on laod have the michael scott loop happen ONCE"; it is 16 frames, 1.12 s,
+     GIPHY like every other pick and never copied. ON LOAD, ONE SEQUENCE (owner, 2026-12-09: "have the one loop happen
+     as soon as it loads as in its like a smooth invit sticker pops up and then it morphs into michael scott. and then
+     back to normal like the main ladning"): the sticky note pops on (app.css, 0.2 s in, 0.5 s), and the moment it has
+     settled the guy morphs into the clip. The clip is asked for as soon as the invite is known (the class change), not
+     after the page's load event, with its first frame decoded alongside, so it is normally ready before the note
+     settles; if it is late, the morph starts the moment it is ready. The clip PLAYS ONCE (owner, 2026-12-09: "on laod
+     have the michael scott loop happen ONCE"; it is 16 frames, 1.12 s,
      and the old 2.6 s hold showed it about three times, starting mid-gesture): until then the element holds GIPHY's
      still (the first frame), because an animated image keeps running while it is on the page, even unseen; he morphs
      into that still (640ms), the moving clip goes in the moment he is fully open, so it starts from its first frame, and
@@ -2341,13 +2395,17 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
      dropped; it waits while the tab is hidden. Off under reduced motion; if GIPHY does not answer, he stays himself. */
   const OFFICE_ID = "cXblnKXr2BQOaYnTni", OFFICE_PLAY = 1120;     // one play of it: 16 frames, measured 2026-12-09
   const MORPH_IN = 640, MORPH_BACK = 427;                         // the morph's own timings (640ms in, back at 1.5x)
+  // the clip held at full size, from its first moving frame until he starts turning back (owner, 2026-12-09: "have the
+  // totla gif time be 1.3 seconds", then "still too short" of 1.3 s that counted the turn back too). It plays 1.12 s, so
+  // its first frames start again just before he turns back.
+  const OFFICE_HOLD = 1300;
   const officeWanted = () => body.classList.contains("wl-invite-ok");
   const officeOn = () => officeWanted() && !!pick && pick.id === OFFICE_ID && !calm.matches;
   let officeAsked = false, loopT = 0;
   const loopFlip = () => {
     loopT = 0;
     if (officeStep !== 0 || !officeOn()) return;
-    if (document.hidden || !memeG || memeG.src !== pick.still || !memeG.complete) { loopT = setTimeout(loopFlip, 700); return; }
+    if (document.hidden || !memeG || memeG.src !== pick.still || !memeG.complete) { loopT = setTimeout(loopFlip, 100); return; }
     officeStep = 1;
     showMeme();
     setTimeout(() => { if (officeStep === 1 && memeEl) memeG.src = pick.moving; }, MORPH_IN);   // fully open: from frame one
@@ -2356,13 +2414,23 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
       officeStep = 2;
       if (memeG.src !== pick.moving) memeG.src = pick.moving;       // (a hover that ended early sent him back already)
       if (memeEl && !deskOn()) hideMeme();                           // a visitor on the field keeps it, as on the landing
-    }, MORPH_IN + OFFICE_PLAY - MORPH_BACK);
+    }, MORPH_IN + OFFICE_HOLD);
   };
-  const loopKick = () => { clearTimeout(loopT); loopT = officeOn() ? setTimeout(loopFlip, 1800) : 0; };
+  // the note's pop has settled (or there is no pop: no note, reduced motion, already done)
+  const noteSettled = () => {
+    const n = $("lp-sticky");
+    const a = n && !n.hidden && n.getAnimations ? n.getAnimations().find((x) => x.animationName === "lp-sticky-in") : null;
+    return a ? a.finished.then(() => {}, () => {}) : Promise.resolve();
+  };
+  const loopKick = () => {
+    clearTimeout(loopT); loopT = 0;
+    if (!officeOn()) return;
+    noteSettled().then(() => { if (officeStep === 0) loopT = setTimeout(loopFlip, 80); });   // a breath, then the morph
+  };
   const loadOffice = async () => {
     if (officeAsked || !GIPHY_KEY || !memeG) return;
     officeAsked = true;
-    const p = await fetchPick(OFFICE_ID);
+    const p = await fetchPick(OFFICE_ID, true);
     if (!p || p === "limit") return;
     pick = p;
     // its one go plays from the first frame: the still waits in the element until then (THE INVITE MORPH, ONCE, above).
@@ -2387,8 +2455,8 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
       pick = p; swapIn(); return;
     }
   };
-  // the invite banner can land after the page loads (its name lookup): ask for the clip then
-  new MutationObserver(() => { if (officeWanted() && !officeAsked && document.readyState === "complete") loadOffice(); })
+  // the invite is known (WL_UI.banner sets the class, at DOMContentLoaded): ask for the clip right then, not at load
+  new MutationObserver(() => { if (officeWanted() && !officeAsked) loadOffice(); })
     .observe(body, { attributes: true, attributeFilter: ["class"] });
   if (document.readyState === "complete") setTimeout(loadPick, 0);
   else addEventListener("load", () => setTimeout(loadPick, 0), { once: true });
@@ -2486,16 +2554,19 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
       const v = input.value.trim();
       if (!v) { setBad(true); say("Add your email first.", true); input.focus(); return; }
       const W = window.lynxrWaitlist;
-      if (!W || typeof W.joinInline !== "function") { say(WL_UI.joinedSays ? WL_UI.joinedSays({ status: "trouble" }) : "", true); return; }
+      // the waitlist's words come through the bridge (this code is outside its wrapper); the literal is for no bridge at all
+      const trouble = () => say((W && W.says && W.says({ status: "trouble" })) || "The waitlist is having trouble right now. Try again in a minute.", true);
+      if (!W || typeof W.joinInline !== "function") { trouble(); return; }
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) W.haptic?.joinPress();   // looks like an address: an iPhone's one tick (home.js HAPTICS)
       setBad(false); setBusy(true); say("Joining…");
       let r = null;
       try { r = await W.joinInline(v); } catch { r = null; } finally { setBusy(false); }
-      if (!r || !r.out) { say(WL_UI.joinedSays ? WL_UI.joinedSays({ status: "trouble" }) : "", true); return; }   // the unexpected
+      if (!r || !r.out) { trouble(); return; }                  // the unexpected
       const s = r.out.status;
       if (s === "bad_email") { setBad(true); say("That email doesn't look right. Check it and try again.", true); input.focus(); return; }
       // the queue page is open; this is what Back shows. With the join pop-up up he stays the meme beside it (THE JOIN POP-UP
       // puts him back when it closes); calling hideMeme() here turned him back into himself the moment it opened.
-      if (s === "new") { if (!popOn()) hideMeme(); input.value = ""; say(""); form.classList.add("is-done"); done.hidden = false; return; }
+      if (s === "new") { W.haptic?.win(); if (!popOn()) hideMeme(); input.value = ""; say(""); form.classList.add("is-done"); done.hidden = false; return; }
       say(r.say || "");                                            // the card's own line
       if (s === "account" && typeof showGate === "function") {     // ...and its way in: the sign-in card, this email in it
         const signIn = document.createElement("button");

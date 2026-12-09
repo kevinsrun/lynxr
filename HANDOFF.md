@@ -50,7 +50,23 @@ the right). Tagged by eye from first frames, clear cases only: 2 face left, 7 ri
 the card down to ~770px windows (gap and size shrink first); phones keep it above the full-width sheet (no room beside
 it). Probe: left/right/Speed correct at 1440, 900 and 768 wide.
 
-**A FRIEND'S LINK IS THE LANDING WITH A STICKY NOTE (2026-12-09, stamp `20261209c`, not pushed).** Owner, picking
+**HAPTICS ON THE WAITLIST'S STEPS FORWARD (2026-12-09, stamp `20261209g`, not pushed).** Owner: "add some tasteful
+haptics on phone for clicks that push them to the next step. almost like they are getting a haptic feedback as a reward
+for getting on the waitlist". `home.js` HAPTIC (inside the waitlist wrapper; the landing reaches it through
+`window.lynxrWaitlist.haptic`). Touch screens only, never under reduced motion, only steps forward: joining, invite a
+friend, copy link, claim your invite, a dead end's join the waitlist (HAPTIC_FORWARD); never back, close, errors, sign
+in or leave. Android (navigator.vibrate): a 12ms tick per forward press; a join gets the reward instead, a short double
+(14ms, 70ms rest, 28ms) once the spot is real. iPhone: no vibration API, so it uses iOS 18's switch control (a hidden
+`<input type="checkbox" switch>` whose label is clicked inside the tap ticks the Taptic Engine); that only works inside
+the tap, so iPhones get one tick at the join press (when the address looks like one) and none later. This bends
+CLAUDE.md's "a haptic tap only where navigator.vibrate exists" (written when iOS had no way at all); delete the switch
+branch in HAPTIC's tick() to make it Android only. Verified by recording the calls in headless Brave: Android join ->
+[14,70,28], invite -> 12; iPhone join press -> tick, invite -> tick; desktop, reduced motion and "abc" -> nothing.
+FIXED IN THE SAME PASS, LIVE SINCE THE 00:17 PUSH: a join that failed outright (offline, the function down) threw a
+ReferenceError (the landing code named WL_UI, which lives in the other wrapper) and left "Joining..." on screen; it now
+says "The waitlist is having trouble right now. Try again in a minute." through the bridge (`lynxrWaitlist.says`).
+
+**A FRIEND'S LINK IS THE LANDING WITH A STICKY NOTE (2026-12-09, stamp `20261209g`, not pushed).** Owner, picking
 mockup 13 of the 20 invited-page directions (~/Lynxr-redesign/directions-1201/invited/): "lets go with 13-sticky-note",
 then, with a phone shot of it: "have the sticker thing still be this orientation and placement". A ?join= link (or a
 share code this device kept) now shows the landing as it is, email field and all, plus a tilted note taped on at the
@@ -58,7 +74,11 @@ guy's upper right: "psst. a friend invited you" (`index.html` #lp-sticky inside 
 readers; `app.css` "A FRIEND'S LINK: A STICKY NOTE BESIDE HIM"; `home.js` WL_UI.banner "join"). The same spot at every
 size, 8px over his edge. The Office GIF plays ONCE on its own now (owner: "have the michael scott loop once and then from
 there have it be like the main landing page where it comes up when someone hovers or clicks", then "on laod have the
-michael scott loop happen ONCE"): he turns into it 1.8 s after it loads and the clip PLAYS ONCE (16 frames, 1.12 s; the
+michael scott loop happen ONCE", then "as soon as it loads ... a smooth invit sticker pops up and then it morphs into
+michael scott"; approved as seen: "whatever i have right now is good"): the note pops on 0.2 s in (0.5 s, springy, from
+its tape), the clip is asked for the moment the invite is known (not at the load event), the guy morphs the moment the
+note settles, and the clip PLAYS ONCE, held at full size 1.3 s from its first moving frame, then the 0.43 s turn back
+("have the totla gif time be 1.3 seconds", "still too short"; OFFICE_HOLD) (16 frames, 1.12 s; the
 old 2.6 s hold showed it ~3 times from a random frame). GIPHY's still (its first frame) waits in the element until then,
 the moving clip goes in the moment he is fully open so it starts from frame one, and he turns back as it ends. After
 that it comes back only on hovering, clicking or tapping into the email field, or under the join pop-up, and loops as
