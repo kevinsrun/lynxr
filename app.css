@@ -14550,8 +14550,7 @@
      height (--lpf-go is the button's slot in the first screen's height math), so the group still fits one screen.
      The x (2026-11-23, "really cute with the x"): the live glass x, unrestyled, in its giggle face at 72px (64px on a
      phone), in the old mark's slot; its one wave is avatar.js's "hello" gesture, started by home.js and never under
-     reduced motion (the gesture block's own reduced-motion rule stops it too). While the name is being asked
-     (.is-pending) the words keep their space but are not drawn, so nothing changes size when they arrive. */
+     reduced motion (the gesture block's own reduced-motion rule stops it too). */
   html body.home .lp-invite[hidden] { display: none; }
   html body.home.wl-invited { --lpf-go: 185px; }   /* the card's painted height, measured 2026-11-23: 185 at 390x844, 178 at 1440x900 */
   html body.home .lp-first-go.is-invited {
@@ -14564,7 +14563,6 @@
   }
   html body.home .lp-invite-x { grid-row: 1 / span 2; display: block; width: 72px; height: 72px; --gw: 72px; }
   html body.home .lp-invite-x .lx { display: block; width: 100%; height: 100%; }
-  html body.home .lp-invite.is-pending :is(.lp-invite-t, .lp-invite-s) { visibility: hidden; }
   html body.home .lp-invite-t { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--text); }
   html body.home .lp-invite-s { margin: 3px 0 0; font-size: var(--fs-14); line-height: 1.4; color: var(--text-2); }
   html body.home .lp-first-go.is-invited .lp-first-cta { width: 100%; min-width: 0; }
@@ -15968,6 +15966,49 @@ html body.lp.home #lp-join-note .lp-join-consent a {
 @media (hover: hover) { html body.lp.home #lp-join-note .lp-join-consent a:hover { text-decoration-color: #eeedf5; } }
 html:not([data-look="v1"]) body.lp.home #lp-join-note .lp-join-consent a:focus-visible { outline: 2px solid #ff9f2e; outline-offset: -8px; }
 html body.lp.home #lp-join-note .lp-join-msg { color: #b9b7c9; }
+/* A FRIEND'S LINK: A STICKY NOTE BESIDE HIM (owner, 2026-12-09: "lets go with 13-sticky-note", mockup 13 of
+   ~/Lynxr-redesign/directions-1201/invited; then, with a phone shot of it: "have the sticker thing still be this
+   orientation and placement"). The landing as it is, with a note taped on at his upper right, tilted 7deg, its left edge
+   8px over his: "psst. a friend invited you". Soft white on the night, ink text, a grey tape strip; it settles in once,
+   half a second after load (none under reduced motion). The same spot at every size: it lives in the word (so it rides
+   above the GIF and hides with the word under the join pop-up, body.wl-page), and the word shares his centre line, so
+   "50% + half his width" is his right edge. His width: 128px (92 on phones under 620px tall, 152 from 1280px), with
+   8px under him on a phone and 16px from 900px; `top` is minus (his width + that gap) plus 14% of his width. On the
+   GIF it covers only the top of its right edge, never the bottom corner where a clip's watermark sits. */
+html body.lp.home.wl-invite-join .lp-one-word { position: relative; z-index: 4; }
+html body.lp.home .lp-sticky[hidden] { display: none; }
+html body.lp.home .lp-sticky {
+  position: absolute; left: calc(50% + 56px); top: -118px; box-sizing: border-box; display: grid; gap: 2px;
+  width: max-content; max-width: min(112px, calc(50vw - 66px));
+  padding: 8px 10px 9px; border-radius: 3px; background: #f2f2f0; color: #141414; box-shadow: 0 10px 24px rgba(20, 20, 20, .5);
+  font-size: 13px; font-weight: 600; line-height: 16px; letter-spacing: 0; text-align: left; rotate: 7deg;
+  animation: lp-sticky-in .4s cubic-bezier(.16, 1, .3, 1) .5s both;
+}
+html body.lp.home .lp-sticky > span:first-child { font-weight: 800; }
+html body.lp.home .lp-sticky::before {
+  content: ""; position: absolute; left: 50%; top: -7px; width: 40px; height: 14px; translate: -50% 0; rotate: -5deg;
+  background: rgba(185, 183, 201, .6);
+}
+@media (max-width: 899px) and (max-height: 620px) {   /* him at 92px: a note in proportion, so it stays off the GIF's bottom corner */
+  html body.lp.home .lp-sticky { left: calc(50% + 38px); top: -87px; max-width: min(100px, calc(50vw - 48px)); padding: 6px 8px 7px; font-size: 12px; line-height: 14px; }
+  html body.lp.home .lp-sticky::before { width: 32px; height: 12px; top: -6px; }
+}
+@media (min-width: 900px) { html body.lp.home .lp-sticky { top: -126px; } }
+@media (min-width: 1280px) {
+  html body.lp.home .lp-sticky { left: calc(50% + 68px); top: -147px; max-width: 132px; padding: 10px 12px 11px; font-size: 15px; line-height: 18px; }
+  html body.lp.home .lp-sticky::before { width: 46px; height: 16px; top: -8px; }
+}
+@keyframes lp-sticky-in { from { opacity: 0; scale: 1.15; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { html body.lp.home .lp-sticky { animation: none; } }
+/* "This email already has an account. Sign in" (owner, 2026-12-08: the join card is gone, so the landing's line carries
+   the way in): drawn like the consent line's links above, soft white and underlined, with a 44px tall press area. */
+html body.lp.home #lp-join-note .lp-join-signin {
+  padding: 13px 2px; margin: -13px -2px; border: 0; border-radius: 6px; background: none; color: #eeedf5;
+  font: inherit; text-transform: inherit; cursor: pointer;
+  text-decoration: underline; text-decoration-color: #6b6979; text-underline-offset: 3px;
+}
+@media (hover: hover) { html body.lp.home #lp-join-note .lp-join-signin:hover { text-decoration-color: #eeedf5; } }
+html body.lp.home #lp-join-note .lp-join-signin:focus-visible { outline: 2px solid #ff9f2e; outline-offset: 2px; }
 html body.lp.home #lp-join-note.has-msg .lp-join-consent { visibility: hidden; }
 html body.lp.home #lp-join-note.is-bad .lp-join-msg { color: #ff8f8f; }
 

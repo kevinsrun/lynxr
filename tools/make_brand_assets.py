@@ -26,7 +26,7 @@ rasterises the SVG art. Lives in tools/, not pipeline/: a push touching pipeline
     ./venv/bin/python tools/make_brand_assets.py
     ./venv/bin/python tools/make_brand_assets.py --out /private/tmp/lynxr-guy-brand-dry --social /private/tmp/lynxr-guy-brand-dry/social
 """
-import argparse, subprocess, tempfile
+import argparse, math, subprocess, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -171,7 +171,13 @@ def render_og(label, out, tmp, fonts):
 
 NIGHT, NIGHT_DOT, NIGHT_SUB, NIGHT_ACT = "#141414", (238, 237, 245), "#b9b7c9", "#ff9f2e"
 
-def render_og_night(label, out, tmp, fonts):
+# the invite preview (owner, 2026-12-08: "you can make the lynxr text smaller", then "make the lynxr text smaller and have
+# the logo be bigger"); the other banners keep word 200, guy 132
+# The invite lockup keeps og-invite-v3.png's sizes (owner, 2026-12-08, sending the v3 bubble: "for right now make the
+# imessage bubble this but have the lynxr bounce and blink like its alive"); the 120/180 try (og-invite-v5) was dropped.
+INVITE_WORD_PX, INVITE_GUY_PX = 200, 132
+
+def render_og_night(label, out, tmp, fonts, guy=True, word_px=200, guy_px=132):
     """THE 2026-11 LOOK (owner, 2026-11-26: "change all the share banners too with this revamp"): the landing's night
     (#141414 since 2026-11-30, was #212227) with a scatter of faint star dots, the soft-white guy over the big lowercase "lynxr", and one line under it:
     "let's go viral", or the label (the invite's in the press orange)."""
@@ -184,9 +190,9 @@ def render_og_night(label, out, tmp, fonts):
         x, y, r = rnd.uniform(0, W * SS), rnd.uniform(0, H * SS), rnd.choice([1.6, 2, 2.4, 3])
         a = rnd.choice([70, 100, 130, 160])
         d.ellipse((x - r, y - r, x + r, y + r), fill=NIGHT_DOT + (a,))
-    gw = 132 * SS
+    gw = guy_px * SS
     g = sips(logo_svg(gw, gw, GUY_WHITE, GUY_INK), gw, gw, tmp, "nguy")
-    WORD_PX = 200
+    WORD_PX = word_px
     wf = font(fonts / Path(WORD_FONT).name, WORD_PX * SS, 800)
     track = -0.05 * WORD_PX * SS
     ww = tracked_width(d, WORD, wf, track)
@@ -197,20 +203,237 @@ def render_og_night(label, out, tmp, fonts):
     gap1, gap2 = 22 * SS, 18 * SS
     block = gw + gap1 + asc + desc + gap2 + 50 * SS - asc * 0.18
     y0 = (H * SS - block) / 2
-    img.alpha_composite(g, (round((W * SS - gw) / 2), round(y0)))
+    gx, gy = round((W * SS - gw) / 2), round(y0)
+    if guy:
+        img.alpha_composite(g, (gx, gy))
     wy = y0 + gw + gap1 - asc * 0.18
     tracked(d, (W * SS - ww) / 2, wy, WORD, wf, track, GUY_WHITE)
     sy = wy + asc + desc + gap2 * 0.2   # below the y's descender
     tracked(d, (W * SS - sw) / 2, sy, sub, sf, 0, NIGHT_ACT if label == "you're invited" else NIGHT_SUB)
+    if out is None:                       # the invite video: the canvas at 2x and where the guy goes
+        return img, (gx, gy, gw), SS
     img.convert("RGB").resize((W, H), Image.LANCZOS).save(out, optimize=True)
     print("wrote", out, (W, H))
+
+def bezier(x1, y1, x2, y2):
+    """CSS cubic-bezier(x1, y1, x2, y2) as a function of progress 0..1 (solved for x, then y)."""
+    def at(t, a, b): return 3 * a * (1 - t) ** 2 * t + 3 * b * (1 - t) * t ** 2 + t ** 3
+    def ease(x):
+        if x <= 0: return 0.0
+        if x >= 1: return 1.0
+        lo, hi = 0.0, 1.0
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            if at(mid, x1, x2) < x: lo = mid
+            else: hi = mid
+        return at((lo + hi) / 2, y1, y2)
+    return ease
+
+def constellation_svg(px, p, t, spread_to=1.9):
+    """THE GUY BECOMES HIS OWN CONSTELLATION (2026-12-08), our own drawing for the invite video. BRAND.md: "the circle
+    stays, the eyes come alive", "the logo is literally just the eyes", and the constellation is the brand's metaphor.
+    At p=0 this is the logo; as p goes to 1 his body fades, the ^^ thin into faint lines and spread out, and their six
+    points light up as stars (twinkling with t). The canvas is 500 units square around his centre (200,205), so the
+    spread stays inside it; his own 300-unit box sits at (100,100) of it."""
+    cx, cy = 200, 205
+    body_a = max(0.0, 1 - p / 0.6)
+    spread = 1 + (spread_to - 1) * p
+    sw = 22.5 + (3.2 - 22.5) * p
+    pts = []
+    for e in EYES:
+        xy = [tuple(map(float, q.split(","))) for q in e.split()]
+        pts.append([(cx + (x - cx) * spread, cy + (y - cy) * spread) for x, y in xy])
+    line = lambda c, a: "".join(f'<polyline points="{" ".join(f"{x:.2f},{y:.2f}" for x, y in e)}" fill="none" stroke="{c}" '
+                                f'stroke-opacity="{a:.3f}" stroke-width="{sw:.2f}" stroke-linecap="round" stroke-linejoin="round"/>' for e in pts)
+    import math
+    stars = ""
+    if p > 0:
+        for i, (x, y) in enumerate(q for e in pts for q in e):
+            tw = 1 + 0.18 * math.sin(t * 5.1 + i * 1.7) * p
+            r = 6.5 * p * tw
+            stars += (f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r * 2.6:.2f}" fill="{GUY_WHITE}" fill-opacity="{0.16 * p:.3f}"/>'
+                      f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{GUY_WHITE}"/>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -45 500 500" width="{px}" height="{px}">'
+            f'<path d="{CIRCLE}" fill="{GUY_WHITE}" fill-opacity="{body_a:.3f}"/>'
+            f'{line(GUY_INK, body_a)}{line(GUY_WHITE, (1 - body_a) * 0.55)}{stars}</svg>\n')
+
+def render_og_invite_bounce(out, tmp, fonts, cycles=4, fps=60, word_px=INVITE_WORD_PX, guy_px=INVITE_GUY_PX):
+    """THE INVITE BUBBLE IS ALIVE AND EXCITED (owner, 2026-12-08: "for the imessage bubble, just have the lynxr bounce a
+    bit and blink like its alive and excited", "make it a loop that looks smooth", then, sending the og-invite-v3 bubble:
+    "for right now make the imessage bubble this but have the lynxr bounce and blink like its alive and excited").
+    og-invite-v3.png's frame with only the guy moving: three quick hops that settle (26, 20, 10px at 1x), his ^^ lifting
+    while he is up and a happy side-to-side wiggle through them (up to 8 degrees, biggest on the middle hop), then he
+    lands, blinks and rests. Smooth: 60fps, every hop a raised cosine (leaves and touches down at zero speed) and the
+    wiggle starts and ends at zero speed too, so nothing jolts; the loop's seam sits in his rest. He stays a perfect
+    circle the whole time: no squash or stretch, the tilt only turns his eyes (BRAND.md: "the circle stays, the eyes
+    come alive"). One cycle is 2.4 s; `cycles` of them in the file. Messages plays it in the bubble (Apple TN3156)."""
+    base, (gx, gy, gw), SS = render_og_night("you're invited", None, tmp, fonts, guy=False, word_px=word_px, guy_px=guy_px)
+    W, H = base.size
+    guys = {}
+    def guy_at(k, lift, ang):
+        key = (round(k, 2), round(lift), round(ang * 4) / 4)
+        if key not in guys:
+            eyes = []
+            for pts in EYES:
+                xy = [tuple(map(float, q.split(","))) for q in pts.split()]
+                cy = sum(y for _, y in xy) / len(xy)
+                eyes.append(" ".join(f"{x},{cy + (y - cy) * key[0] - key[1]:.2f}" for x, y in xy))
+            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 55 300 300" width="{gw}" height="{gw}">'
+                   f'<g transform="rotate({key[2]:.2f} 200 205)">{guy_g(GUY_WHITE, GUY_INK, tuple(eyes))}</g></svg>\n')
+            guys[key] = sips(svg, gw, gw, tmp, f"b{int(key[0] * 100)}_{key[1]}_{int(key[2] * 4 + 400)}")
+        return guys[key]
+    CYCLE, HOP, TILT = 2.4, 0.30, 8.0                                    # seconds, seconds a hop, degrees
+    HEIGHTS = (26, 20, 10)                                              # 1x pixels: excited, then settling
+    ACTIVE = HOP * len(HEIGHTS)
+    BLINK = (1.30, 1.54)
+    def state(t):
+        """(rise in 1x px, eye squash, eye lift in logo units, tilt in degrees) at time t within a cycle"""
+        rise = lift = ang = 0.0
+        if t < ACTIVE:
+            i = int(t // HOP); u = (t - i * HOP) / HOP
+            rise = HEIGHTS[i] * (1 - math.cos(2 * math.pi * u)) / 2        # up and down, zero speed at both ends
+            lift = 9 * rise / HEIGHTS[0]                                 # his eyes go up with him
+            ang = TILT * math.sin(math.pi * t / HOP) * math.sin(math.pi * t / ACTIVE) ** 2   # left, right, left
+        k = 1.0
+        if BLINK[0] <= t <= BLINK[1]:
+            u = (t - BLINK[0]) / (BLINK[1] - BLINK[0])
+            k = 1 - 0.88 * (1 - math.cos(2 * math.pi * u)) / 2             # eases shut and open
+        return rise, k, lift, ang
+    ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                           "-s", f"{W // SS}x{H // SS}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                           "-preset", "slow", "-crf", "24", "-movflags", "+faststart", "-an", str(out)], stdin=subprocess.PIPE)
+    n = round(CYCLE * fps)
+    frames = []
+    for f in range(n):
+        rise, k, lift, ang = state(f / fps)
+        img = base.copy()
+        img.alpha_composite(guy_at(k, lift, ang), (gx, round(gy - rise * SS)))   # half-pixel steps once downsampled
+        frames.append(img.convert("RGB").resize((W // SS, H // SS), Image.LANCZOS).tobytes())
+    for _ in range(cycles):
+        for fr in frames:
+            ff.stdin.write(fr)
+    ff.stdin.close()
+    if ff.wait() != 0:
+        raise SystemExit("ffmpeg failed")
+    print("wrote", out, f"{n * cycles} frames, {CYCLE * cycles:.1f} s")
+
+def render_og_invite_video(out, tmp, fonts, meme, cycles=3, fps=30, word_px=INVITE_WORD_PX, guy_px=INVITE_GUY_PX):
+    """THE INVITE PREVIEW MOVES (owner, 2026-12-08: "the only thing i want to be animated is the lynxr and have it blink
+    and then also morph and morph back so its like a loop"; "i like the imessage thing, lets do it"). Messages downloads
+    an og:video MP4 in a link preview and plays it (Apple TN3156); every other app keeps the still og-invite-v3.png, drawn
+    from the same frame. Everything is still except the guy: he blinks, then becomes his own constellation
+    (constellation_svg) and forms back. A clip to morph into instead (`meme`) must be one we have the rights to: the
+    owner's first pick was an NBC clip, kept out because re-encoding it into our own promo copies their footage. With a
+    `meme` he MORPHS into it
+    exactly as on the landing (home.js landingFirst THE MORPH: the meme laid over him at his height, at its own shape;
+    one 640ms ease-in-out from his circle to its square corners, the crossfade over its first 40%), holds while it plays,
+    and morphs back 1.5x faster. One cycle is 4.2 s and ends where it starts, so it loops seamlessly; `cycles` of them in
+    one file in case a player plays it once."""
+    base, (gx, gy, gw), SS = render_og_night("you're invited", None, tmp, fonts, guy=False, word_px=word_px, guy_px=guy_px)
+    W, H = base.size
+    # the guy: the logo itself, with the ^^ squashed toward their middle for the blink (one raster per squash)
+    def eyes_at(k):
+        out_ = []
+        for pts in EYES:
+            xy = [tuple(map(float, q.split(","))) for q in pts.split()]
+            cy = sum(y for _, y in xy) / len(xy)
+            out_.append(" ".join(f"{x},{cy + (y - cy) * k:.2f}" for x, y in xy))
+        return tuple(out_)
+    guys = {}
+    def guy_at(k):
+        k = round(k, 2)
+        if k not in guys:
+            svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 55 300 300" width="{gw}" height="{gw}">{guy_g(GUY_WHITE, GUY_INK, eyes_at(k))}</svg>\n'
+            guys[k] = sips(svg, gw, gw, tmp, f"blink{int(k * 100)}")
+        return guys[k]
+    # the meme: at his height and its own shape, frame by frame with its own timing. No meme: his constellation instead.
+    frames, times, loop_len, mw, mh = [], [], 1.0, gw, gw
+    if meme:
+        src = Image.open(meme)
+        mw, mh = round(gw * src.width / src.height), gw
+        t_ = 0.0
+        for i in range(getattr(src, "n_frames", 1)):
+            src.seek(i)
+            frames.append(src.convert("RGBA").resize((mw, mh), Image.LANCZOS))
+            times.append(t_); t_ += (src.info.get("duration", 40) or 40) / 1000
+        loop_len = t_
+    def meme_at(t):
+        t %= loop_len
+        i = max(j for j, s0 in enumerate(times) if s0 <= t)
+        return frames[i]
+    mx, my = gx + gw // 2 - mw // 2, gy                                 # centred on him, his top
+    SHAPE, FADE = bezier(.45, 0, .2, 1), bezier(.33, 0, .2, 1)
+    BLINK = (0.55, 0.80)                                                # eyes close and open
+    IN, HOLD_END, BACK = (1.20, 0.64), 3.10, 0.43                       # morph in, hold, morph back (1.5x)
+    CYCLE = 4.2
+    def state(t):
+        """(eye squash, morph progress x 0..1) at time t within a cycle"""
+        k = 1.0
+        if BLINK[0] <= t <= BLINK[1]:
+            u = (t - BLINK[0]) / (BLINK[1] - BLINK[0])
+            k = 1 - 0.88 * (1 - abs(1 - 2 * u)) ** 0.7                   # down to 12% and back
+        if IN[0] <= t < IN[0] + IN[1]: x = (t - IN[0]) / IN[1]
+        elif IN[0] + IN[1] <= t < HOLD_END: x = 1.0
+        elif HOLD_END <= t < HOLD_END + BACK: x = 1 - (t - HOLD_END) / BACK
+        else: x = 0.0
+        return k, x
+    ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                           "-s", f"{W // SS}x{H // SS}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                           "-preset", "slow", "-crf", "24", "-movflags", "+faststart", "-an", str(out)], stdin=subprocess.PIPE)
+    n = round(CYCLE * fps)
+    cpx = round(gw * 500 / 300)                                       # the constellation's canvas, 500 units to his 300
+    cache = {}
+    for f in range(n * cycles):
+        t = (f % n) / fps
+        k, x = state(t)
+        if not meme and x > 0:
+            if f % n not in cache:
+                c = sips(constellation_svg(cpx, SHAPE(x), t), cpx, cpx, tmp, "con")
+                cache[f % n] = c
+            img = base.copy()
+            img.alpha_composite(cache[f % n], (gx - round(gw / 3), gy - round(gw / 3)))
+            ff.stdin.write(img.convert("RGB").resize((W // SS, H // SS), Image.LANCZOS).tobytes())
+            continue
+        img = base.copy()
+        fade = 0.0 if x <= 0 else (1.0 if x >= 0.4 else FADE(x / 0.4))
+        if fade < 1:
+            g = guy_at(k)
+            if fade > 0:
+                a = g.getchannel("A").point(lambda v: round(v * (1 - fade)))
+                g = g.copy(); g.putalpha(a)
+            img.alpha_composite(g, (gx, gy))
+        if x > 0:
+            p = SHAPE(x)
+            h, r = (mw - mh) / 2 * (1 - p), (mh / 2) * (1 - p)          # his circle inside the meme's box, opening out
+            mask = Image.new("L", (mw, mh), 0)
+            ImageDraw.Draw(mask).rounded_rectangle((h, 0, mw - h, mh - 1), radius=r, fill=round(255 * fade))
+            m = meme_at(t - IN[0]).copy()
+            m.putalpha(mask)
+            img.alpha_composite(m, (mx, my))
+        ff.stdin.write(img.convert("RGB").resize((W // SS, H // SS), Image.LANCZOS).tobytes())
+    ff.stdin.close()
+    if ff.wait() != 0:
+        raise SystemExit("ffmpeg failed")
+    print("wrote", out, f"{n * cycles} frames, {CYCLE * cycles:.1f} s")
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT))
     ap.add_argument("--fonts", default=str(ROOT / "fonts"))
     ap.add_argument("--social", default="", help="a directory OUTSIDE the repo for the profile picture")
+    ap.add_argument("--invite-video", action="store_true", help="only render the invite bubble's video, og-invite-v6.mp4 (needs ffmpeg); its still is og-invite-v3.png from the full run")
+    ap.add_argument("--style", choices=("bounce", "constellation", "meme"), default="bounce",
+                    help="the invite video: he bounces and blinks (live), becomes his constellation, or morphs into --meme")
+    ap.add_argument("--meme", default="",
+                    help="a clip for him to morph into in the invite video instead of his constellation (only one we have the rights to)")
     a = ap.parse_args(); out = Path(a.out); fonts = Path(a.fonts); out.mkdir(parents=True, exist_ok=True)
+    if a.invite_video:
+        with tempfile.TemporaryDirectory() as tmp:
+            if a.style == "bounce":
+                render_og_invite_bounce(out / "og-invite-v6.mp4", tmp, fonts)
+            else:
+                render_og_invite_video(out / f"og-invite-{a.style}.mp4", tmp, fonts, Path(a.meme) if a.style == "meme" and a.meme else None)
+        return
     with tempfile.TemporaryDirectory() as tmp:
         (out / "favicon.svg").write_text(favicon_svg(64))
         print("wrote", out / "favicon.svg")
@@ -236,7 +459,7 @@ def main():
         render_og_night("", out / "og-v6.png", tmp, fonts)
         render_og_night("agency", out / "og-agency-v6.png", tmp, fonts)
         # The share link's preview (/join/, owner 2026-11-21): the same lockup, labelled for the friend who opens it.
-        render_og_night("you're invited", out / "og-invite-v3.png", tmp, fonts)
+        render_og_night("you're invited", out / "og-invite-v3.png", tmp, fonts, word_px=INVITE_WORD_PX, guy_px=INVITE_GUY_PX)
         if a.social:
             s = Path(a.social); s.mkdir(parents=True, exist_ok=True)
             opaque(sips(app_icon_svg(1024), 1024, 1024, tmp, "app1024"), GUY_INK).save(s / "lynxr-profile-1024.png", optimize=True)

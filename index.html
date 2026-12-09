@@ -75,16 +75,16 @@
 <meta name="twitter:description" content="Paste a link. Get a script for your next UGC video, written for the brand you make it for.">
 <meta name="twitter:image" content="https://lynxr.io/og-v6.png">
 <link rel="canonical" href="https://lynxr.io/">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208x">
-<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261208x">
-<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261208x">
-<link rel="shortcut icon" href="/favicon.ico?v=20261208x">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261208x">
-<link rel="manifest" href="/site.webmanifest?v=20261208x">
-<script src="/lynxr-guy.js?v=20261208x" defer></script>
-<link rel="stylesheet" href="/app.css?v=20261208x">
-<script src="/theme.js?v=20261208x"></script>
-<script src="/backdrop.js?v=20261208x" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209a">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261209a">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261209a">
+<link rel="shortcut icon" href="/favicon.ico?v=20261209a">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261209a">
+<link rel="manifest" href="/site.webmanifest?v=20261209a">
+<script src="/lynxr-guy.js?v=20261209a" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261209a">
+<script src="/theme.js?v=20261209a"></script>
+<script src="/backdrop.js?v=20261209a" defer></script>
 <!-- BEGIN SHARED ENTITY JSON-LD -->
 <script type="application/ld+json">
 {
@@ -336,9 +336,12 @@
        - the email field. It joins the waitlist through the join card's own code (home.js wlJoinInline), then shows the
          queue page. The form has no action: with JS off it cannot submit (the CSP's form-action 'none' blocks one too).
        - the meme beside the field, and its copy beside the guy for touch screens (decoration, alt="").
-       - THE FRIEND'S BANNER (owner, 2026-11-20 and 2026-11-21): a friend's link (/?join=CODE) or invite link
-         (/?gift=CODE) shows #lp-invite and the original join button (#lp-first-cta) in one card, exactly as before, and
-         the email field steps aside (home.js WL_UI.banner). Its text is set by textContent in home.js.
+       - A FRIEND'S LINK (/?join=CODE) is this same landing with a sticky note beside the guy, "psst. a friend
+         invited you" (owner, 2026-12-09, picking mockup 13 of ~/Lynxr-redesign/directions-1201/invited: "lets go with
+         13-sticky-note"), and its line for screen readers; the email field stays and carries the friend's code.
+       - THE INVITE CARD (owner, 2026-11-20 and 2026-11-21): an invite link (/?gift=CODE), or one that is used, broken or
+         paused, shows #lp-invite and the original join button (#lp-first-cta) in one card, and the email field steps
+         aside (home.js WL_UI.banner). Its text is set by textContent in home.js.
        No inline styles (CSP). -->
   <section class="lp-one" id="lp-one" aria-labelledby="lp-one-h">
     <div class="lp-one-in">
@@ -346,8 +349,9 @@
       <img class="lp-meme lp-meme-g" id="lp-meme-g" src="/assets/landing/reaction-luffy.webp" width="480" height="384" alt="" decoding="async">
       <!-- the GIPHY credit (owner, 2026-12-08: "Go with (a) Giphy"): shown only with a GIPHY pick, as GIPHY's API terms ask -->
       <span class="lp-meme-by" id="lp-meme-by" aria-hidden="true" hidden>powered by <span class="entity">GIPHY</span></span>
-      <p class="lp-one-word" aria-hidden="true">lynxr</p>
+      <p class="lp-one-word" aria-hidden="true">lynxr<span class="lp-sticky" id="lp-sticky" hidden><span>Psst.</span><span>A friend invited you</span></span></p>
       <div class="lp-fill" id="lp-fill">
+        <p class="sr-only" id="lp-sticky-sr" hidden>A friend invited you.</p>
         <h1 class="lp-fill-h" id="lp-one-h"><span class="sr-only">Turn a viral video, like a GRWM, a storytime or an unboxing, into my viral script</span><span class="lp-fill-v" aria-hidden="true"><span>Turn </span><span class="lp-art" id="lp-art">a</span> <span class="lp-slot" id="lp-slot"><span class="lp-w is-on">storytime</span></span><span class="lp-fill-tail"><span class="lp-tail-into"> into</span><span class="lp-tail-rest"> my <span class="lp-vs">viral script</span>,</span></span></span></h1>
         <button class="lp-fill-ctl" id="lp-fill-ctl" type="button" aria-label="Hold the changing word while this is focused"></button>
       </div>
@@ -992,10 +996,10 @@
      the seats-full link when nothing inbound has already claimed one, and
      home.js's carry-utm loop must have run first for that check to mean
      anything. -->
-<script src="/site.js?v=20261208x" defer></script>
-<script src="/footer.js?v=20261208x" defer></script>
-<script src="/home.js?v=20261208x" defer></script>
-<script src="/avatar.js?v=20261208x" defer></script>
-<script src="/creator.js?v=20261208x" defer></script>
+<script src="/site.js?v=20261209a" defer></script>
+<script src="/footer.js?v=20261209a" defer></script>
+<script src="/home.js?v=20261209a" defer></script>
+<script src="/avatar.js?v=20261209a" defer></script>
+<script src="/creator.js?v=20261209a" defer></script>
 </body>
 </html>

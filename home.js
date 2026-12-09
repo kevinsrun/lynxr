@@ -559,8 +559,8 @@ for (const el of document.querySelectorAll("[data-carry-utm]")) {
    FRIEND -> the REFER screen (+10 a friend, their first name asked once, just in time and optional, then Invite a
    friend = Messages on a phone, the share sheet on a computer; copy link; back). Four taps from the landing to
    Messages. A visitor whose device keeps their spot link lands straight on the queue page (wlBoot); a friend's ?join=
-   or ?gift= link shows the friend's banner on the landing instead (WL_UI.banner: "{Name} is inviting you to lynxr",
-   the name looked up for that code by ref_peek, never read from the link), and a ?gift= invite beats a kept spot.
+   link puts a sticky note on the landing ("psst. a friend invited you", never a name) and a ?gift= link shows the
+   invite card (WL_UI.banner), and a ?gift= invite beats a kept spot.
 
    ?wltest=<scenario> (localhost / 127.0.0.1 and Cloudflare Pages previews, *.pages.dev, ONLY) swaps the network for canned answers so every card can be looked at
    without sending anything: wait, wait-ref (the join card), new, new-guess (the queue page a join opens, joined as
@@ -568,8 +568,8 @@ for (const el of document.querySelectorAll("[data-carry-utm]")) {
    database's word: paints exactly as waiting), released, left, none, stop (the queue page from a link); crew, founding,
    released-discord (its crew line, title and Discord link); refer (new-guess, then its Invite a friend pressed: the
    name field prefilled "Maya"), refer-named (a spot whose invite name is already "Maya", then the same press); invite,
-   invite-named and gift-invite (the landing with a friend's banner for a ?join= without / with a name, and a ?gift=
-   link); gift, gift-used, gift-none, gift-off, gift-open (the invite card as a friend's link opens it), gift-claimed,
+   invite-named and gift-invite (the landing with a friend's sticky note for a ?join=, the same note for both since it
+   never names anyone, and the invite card for a ?gift= link); gift, gift-used, gift-none, gift-off, gift-open (the invite card as a friend's link opens it), gift-claimed,
    gift-nomail, gift-again, gift-account, gift-busy (the same, then claimed with friend@example.invalid). It never
    touches localStorage, and every body it is handed is kept in window.__wlCalls so a check can read what would have
    been sent. (story is parked with the story image: see the painter.)
@@ -614,8 +614,8 @@ const WL_UI = {
                    //                                    ("unconfirmed" from a database not yet re-run is painted exactly as waiting)
   gift: null,      // (answer, {code, phase: "peek"|"claim", email})   a gift link: peek {state: ok|used_up|none|off|limited|error},
                    //                                    claim {status: claimed|again|bad_email|used_up|none|off|busy|limited|error, mailed}
-  banner: null,    // (kind: "join" | "join-wait" | "gift" | "used" | "none" | "off", name?)   the friend's banner on the
-                   //                                    landing; "join-wait" holds its place, unread, while the name is asked
+  banner: null,    // (kind: "join" | "gift" | "used" | "none" | "off")   "join": the sticky note on the landing; the
+                   //                                    others: the invite card in place of the email field
 };
 
 /** The five keys read at load: valid values only (anything else is ignored, never stored, never sent). */
@@ -708,7 +708,6 @@ const WLTEST = (() => {
         const n = typeof body.name === "string" ? body.name : "";
         return n === "" ? { ok: true } : WL_NAME.test(n) ? { ok: true, name: n } : { ok: false, reason: "bad_name" };
       }
-      if (body.action === "ref_peek") return name === "invite-named" ? { name: "Maya" } : {};
       if (body.action === "resend") return { ok: true, mailed: true };
       if (body.action === "stop") return { ok: true };
       if (body.action === "gift_peek") return { state: PEEK[name] || "ok" };
@@ -917,11 +916,6 @@ async function wlSetName(token, name) {
   const n = res && typeof res.name === "string" && WL_NAME.test(res.name) ? res.name : "";
   return { ok: !!(res && res.ok === true), name: n };
 }
-/** The name a share code's owner chose for their invites, or "" (no name, unknown code, trouble: all the same). */
-async function wlRefName(code) {
-  const res = await wlCall({ action: "ref_peek", code });
-  return res && typeof res.name === "string" && WL_NAME.test(res.name) ? res.name : "";
-}
 
 /** "Leave the waitlist". Resolves {ok}; on success the stored private link is dropped. */
 async function wlLeave(token) {
@@ -930,31 +924,47 @@ async function wlLeave(token) {
   return { ok: false };
 }
 
+/** THE LANDING IS THE ONLY JOIN SCREEN (owner, 2026-12-08, of the "Hi lynxr, save my spot" join card: "i dont want this
+    screen to even be an option", and of the join pop-up: "this is the only other page for the waitlist"). Every way that
+    used to open that card (a "join the waitlist" link, the sign-in card's switch, "use a different email", the join
+    button of a dead invite or a left entry, ?signup=1) closes whatever card is up, the way Back does, and puts the person
+    in the landing's own email field, with `email` in it when one came along. The card's markup stays (creator.js still
+    names its mode) but nothing shows it. */
+function wlToLanding(email) {
+  const field = $("lp-email");
+  if (!field) return;
+  const ready = () => {
+    $("lp-join")?.classList.remove("is-done");
+    if ($("lp-join-done")) $("lp-join-done").hidden = true;
+    if (email) { field.value = email; field.dispatchEvent(new Event("input", { bubbles: true })); }
+    $("lp-one")?.scrollIntoView({ block: "start" });
+    try { field.focus({ preventScroll: true }); } catch { /* fine */ }
+  };
+  if (!document.body.classList.contains("gate-on")) { ready(); return; }
+  $("gate-back")?.click();                                        // ONE click: a second Back would leave the site
+  let n = 0;
+  const wait = () => (!document.body.classList.contains("gate-on") || ++n > 90 ? ready() : requestAnimationFrame(wait));
+  requestAnimationFrame(wait);
+}
 /** THE BRIDGE creator.js calls (window.lynxrWaitlist.open). With no email: a friend's invite kept on this device opens
     that invite first (it skips the line, so it beats a place in line), else a stored private link opens the queue page;
-    otherwise the wait card, with `email` put in the field (so a person who typed it on the sign-in card does not retype
-    it). A dead invite was dropped when its banner asked, so it never comes back here. */
+    otherwise the landing's email field (wlToLanding), with `email` in it (so a person who typed it on the sign-in card
+    does not retype it). A dead invite was dropped when its banner asked, so it never comes back here. */
 function wlOpen(email) {
   const addr = typeof email === "string" ? email.trim() : "";
   const gift = addr || (WLTEST && WLTEST.banner !== "gift") ? "" : wlGift();
   if (gift) { wlGiftOpen(gift); return; }
   const stored = addr ? "" : wlStoredSpot();
   if (stored) { wlOpenSpot(stored, {}); return; }
-  if (typeof showGate === "function") showGate("wait");
-  const field = $("wl-email");
-  if (field && addr) {
-    field.value = addr;
-    field.dispatchEvent(new Event("input", { bubbles: true }));   // the painter enables the button from this
-  }
-  if (WL_UI.wait) WL_UI.wait(addr);
+  wlToLanding(addr);
 }
 /** THE LANDING'S EMAIL FIELD (owner, 2026-12-08, landing mockup main-21: "change this to just the email input"). It joins
     through wlSubmit, the join card's own path: the same address check (a bad one sends nothing), the same request with
     the same consent tag, source and friend's code, the same private link kept on this device and the same "account"
     handling. Then the person lands where the card would have taken them:
     - a brand-new entry: THE QUEUE PAGE (wlSubmit's painter has already drawn it; this shows it, and Back returns);
-    - this email already has access: the join card with their email in it and the card's "Sign in below" line, so the
-      card's own Sign in switch is right there;
+    - this email already has an account: the landing says so, with a Sign in link that opens the sign-in card with the
+      email in it (no join card since 2026-12-08; the bar's own sign in is hidden in this look);
     - anything else (already on the list, limited, paused, offline, trouble): the landing says the card's own line in
       place (WL_UI.joinedSays). Nothing else moves.
     Resolves {out, say}: the join answer, and the line for the landing to show ("" when a card took over or the address
@@ -963,7 +973,6 @@ async function wlJoinInline(raw) {
   const email = String(raw || "").trim().toLowerCase();
   const out = await wlSubmit(email);
   if (out.status === "new") { if (typeof showGate === "function") showGate("spot"); return { out, say: "" }; }
-  if (out.status === "account") { wlOpen(email); if (WL_UI.joined) WL_UI.joined(out, email); return { out, say: "" }; }
   if (out.status === "bad_email") return { out, say: "" };
   return { out, say: WL_UI.joinedSays ? WL_UI.joinedSays(out) : "" };
 }
@@ -1019,7 +1028,7 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
 
   const SAYS = {
     bad: "Check your email address — it should look like name@example.com.",                          // C12
-    access: "This email already has access to lynxr. Sign in below.",                                  // C120
+    access: "This email already has an account.",                                                     // + the landing's Sign in                                  // C120
     limited: "Too many tries from this connection. Wait a few minutes and try again.",
     off: "The waitlist is paused for a moment. Try again later.",
     offline: "That didn't send. Check your connection and try again.",
@@ -1205,14 +1214,11 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
     wlForget();
     // the pop-up just closes and the landing's own field takes the new address (owner, 2026-12-08: "have it just go back
     // to the main landing, no need for this" join card); landingFirst empties the field and focuses it once it is closed
-    if (popUp()) { document.dispatchEvent(new CustomEvent("lynxr:rejoin")); popClose(); return; }
-    mode("wait");
-    paintWait();
-    field.focus();
-    field.select();
+    document.dispatchEvent(new CustomEvent("lynxr:rejoin"));
+    wlToLanding("");
   };
   /* In-page moves: no second history entry (showGate pushes one each time it opens the card, and it is open). */
-  const toWait = () => { mode("wait"); paintWait(); field.focus(); };
+  const toWait = () => wlToLanding("");                           // the landing is the only join screen (wlToLanding)
   const reload = async (token, ctx) => {
     WL_UI.loading("spot");
     const out = await wlSpot(token, ctx);
@@ -1487,21 +1493,16 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
     });
   }
 
-  /* ---------------- the friend's banner on the landing ----------------
-     The page's one button (#lp-first-cta) inside a card that says who is inviting them (C136, C111, C112): "{Name} is
-     inviting you to lynxr" with the name the friend chose for their invites (looked up for the code by wlJoinBanner,
-     never read from the link), else "a friend". The video above makes room for it (body.wl-invited in app.css). The x
-     is a live glass x in its happy "giggle" face (avatar.js; no looping mood) and waves ONCE when the words appear:
-     never under reduced motion, never twice in one page load; nothing else on the landing moves for it, and the CTA's
-     own shimmer stays the one loop. "join-wait" shows the card with its words held invisible while the name is asked
-     (at most 1.2 s), so the first screen does not change size when they arrive and "a friend" never turns into a name.
-     The button still runs creator.js's [data-gate="wait"] -> wlOpen: a kept invite opens the invite card, a kept share
-     code rides along on the join. */
+  /* ---------------- a friend's link and the invite card on the landing ----------------
+     A FRIEND'S LINK (?join=, owner 2026-12-09: "lets go with 13-sticky-note") is the landing as it is, plus a sticky
+     note beside him ("psst. a friend invited you", index.html #lp-sticky, app.css) and its line for screen readers.
+     The email field stays; the kept share code rides along on the join (wlSubmit), so joining still moves the friend up.
+     THE INVITE CARD (?gift=, and a used, broken or paused link; C111, C112): the page's one button (#lp-first-cta) inside
+     a card that says what the link is. The video above makes room for it (body.wl-invited in app.css). The x is a live
+     glass x in its happy "giggle" face (avatar.js; no looping mood) and waves ONCE for a working invite: never under
+     reduced motion, never twice in one page load. The button runs creator.js's [data-gate="wait"] -> wlOpen. */
   const inv = $("lp-invite"), invT = $("lp-invite-t"), invS = $("lp-invite-s"), cta = $("lp-first-cta");
   const BANNER = {
-    join: (n) => (n
-      ? [`${n} is inviting you to lynxr`, `Join the waitlist and you'll help ${n} move up 10 places.`, SAYS.join]   // C136
-      : ["A friend is inviting you to lynxr", "Join the waitlist and you'll help them move up 10 places.", SAYS.join]),
     gift: () => ["A friend gave you an invite", "Skip the waitlist and make your account now.", "Claim your invite"],   // C111
     used: () => ["This invite has been used", "You can still join the waitlist.", SAYS.join],                  // C112
     none: () => ["This invite link doesn't work", "You can still join the waitlist.", SAYS.join],
@@ -1516,23 +1517,30 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
     x.addEventListener("animationend", () => window.lynxrGesture(x, null), { once: true });
     window.lynxrGesture(x, "hello");
   };
-  WL_UI.banner = (kind, name) => {
-    const pending = kind === "join-wait";
-    const k = pending ? "join" : kind;
-    if (!BANNER[k] || !inv || !invT || !invS || !cta) return;
-    const b = BANNER[k](k === "join" && WL_NAME.test(String(name || "")) ? name : "");
+  WL_UI.banner = (kind) => {
+    // a working invite (not a used, broken or paused one): the guy loops into the Office clip (home.js THE INVITE LOOP)
+    document.body.classList.toggle("wl-invite-ok", kind === "join" || kind === "gift");
+    if (kind === "join") {
+      const note = $("lp-sticky"), sr = $("lp-sticky-sr");
+      if (note) note.hidden = false;
+      if (sr) sr.hidden = false;
+      document.body.classList.add("wl-invite-join");
+      return;
+    }
+    if (!BANNER[kind] || !inv || !invT || !invS || !cta) return;
+    const b = BANNER[kind]();
     invT.textContent = b[0];
     invS.textContent = b[1];
     cta.textContent = b[2];
-    inv.classList.toggle("is-pending", pending);
     inv.hidden = false;
-    /* the landing's email field steps aside: a friend's card keeps its one button, exactly as before (2026-12-08) */
+    /* the landing's email field steps aside: the invite card keeps its one button */
     cta.hidden = false;
     if ($("lp-join-row")) $("lp-join-row").hidden = true;
     inv.parentElement.classList.add("is-invited");
     document.body.classList.add("wl-invited");
-    if (!pending && (k === "join" || k === "gift")) wave();
+    if (kind === "gift") wave();
   };
+
 
   /* ---------------- the story image (B10) — PARKED 2026-11-20 ----------------
      The owner asked for the simplest flow ("no need for fluff"), so the refer screen offers text and copy only and the
@@ -1840,13 +1848,11 @@ window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wl
   WL_UI.spot = (out, ctx) => paintSpot(out, ctx || {});
 })();
 
-/** THE FRIEND'S BANNER for a share code: the card holds its place unread, the name the friend chose is asked once (at
-    most 1.2 s), then the words are painted ONCE: "{Name} is inviting you to lynxr", or "A friend ..." when there is no
-    name, the answer is slow, or anything fails. A name that arrives after the timer is ignored (no flash). */
-async function wlJoinBanner(code) {
-  WL_UI.banner?.("join-wait");
-  const name = await Promise.race([wlRefName(code), new Promise((r) => setTimeout(() => r(""), 1200))]);
-  WL_UI.banner?.("join", name);
+/** A FRIEND'S SHARE CODE: the sticky note on the landing (owner, 2026-12-09: "lets go with 13-sticky-note"). It always
+    says "a friend" (owner, 2026-12-08: "have it just be a friend"), so no name is looked up; the code itself is already
+    kept (wlRef) and rides along on the join. */
+function wlJoinBanner() {
+  WL_UI.banner?.("join");
 }
 
 /** On DOMContentLoaded, which fires AFTER the deferred creator.js has run (it owns showGate and the session).
@@ -1871,8 +1877,13 @@ function wlBoot() {
       wlGiftOpen("ABCDEFGH").then((out) => { if (WLTEST.claimNow && out.state === "ok") wlGiftClaim("ABCDEFGH", "friend@example.invalid"); });
       return;
     }
-    wlOpen("");
-    if (WLTEST.name !== "wait" && WLTEST.name !== "wait-ref") wlSubmit(WLTEST.as).then(press);   // the card the answer opens
+    wlOpen("");                                                   // the landing's field (the only join screen)
+    if (WLTEST.name !== "wait" && WLTEST.name !== "wait-ref") {   // the answer, joined through that field
+      const f = $("lp-join"), i = $("lp-email");
+      if (f && i) { i.value = WLTEST.as; i.dispatchEvent(new Event("input", { bubbles: true })); f.requestSubmit(); }
+      let n = 0; const later = () => ($("wl-acts")?.querySelector(".wl-act-go") || ++n > 40 ? press() : setTimeout(later, 100));
+      later();
+    }
     return;
   }
   let signedIn = false;
@@ -2096,7 +2107,15 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     "BqMe4wpFLkQLWyXqwf", "3o6MbhZORlagRIyHKw", "mFT4P0B17dZvylMet4", "L0O3TQpp0WnSXmxV8p", "Yyk6EkiuHD6zN3JtU9",
     "KINEZBEHHJxzEYQ4Dv"
   ];
-  let pick = null;   // { moving, still } once a GIPHY pick is decoded; null = Luffy
+  let pick = null;   // { moving, still, id } once a GIPHY pick is decoded; null = Luffy
+  /* WHICH WAY IT FACES (owner, 2026-12-08: "depending where they face, have it be on the left or right ... this one the
+     meme would be at the right cuz the meme is facing left"). In the join pop-up the meme sits on the side of the card it
+     looks toward: one facing left goes to the card's right. Tagged by eye from each GIF's first frame, clear cases only;
+     the rest face the camera and keep the left. Our own Speed faces left. */
+  // facing = where the nose points on screen (owner, of the cheering baby: "the kid in the gif is facing right")
+  const FACE_L = new Set(["J93sVmfYBtsRi", "KINEZBEHHJxzEYQ4Dv"]);                    // Snoopy, Ted Lasso's mower
+  const FACE_R = new Set(["DffShiJ47fPqM", "PklKBQ4bj7XXRHByqs", "HHzBaXsra2MHciRNQr",  // the cheering baby, three cuts
+    "MNmyTin5qt5LSXirxd", "Z6H0qdnXvEBpkSyCoj", "zfYpmAfrcVOAE", "EiQLm3oGy8Jd6"]);     // Jim, the footballer, Kermit, Wiig
   [memeF, memeG].forEach((m) => { if (m) m.referrerPolicy = "no-referrer"; });
   // decoded ahead of time (owner, 2026-12-08: "it has a hiccup during the morph"): the first frame of the moving meme is
   // ready before the morph ever asks for it, so the first morph does not stall on a decode
@@ -2184,26 +2203,29 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
      page", "have the lynxr that is the main one ... move the left or right so that the reation is there but below the
      popup", then mockup A, "this good"). While the queue card is up over the landing (body.gate-on.wl-page; app.css THE
      JOIN POP-UP), he stays the meme (popOn() in deskOn) and moves out from under the card, on the page, beneath its
-     layer: to its left on a computer, scaled up to as much as the room allows (up to 260px wide); above it, where he
-     stood, on a phone, where the card is a sheet from the bottom; above it too on a window too narrow for the side.
+     layer: beside it on a computer, on the side the meme faces (WHICH WAY IT FACES, above; facing the camera, the left),
+     scaled up to as much as the room allows (up to 260px wide); above it, where he stood, on a phone, where the card is
+     a full-width sheet from the bottom with no room beside it; above it too on a window too narrow for the side.
      Tapping invite a friend (home.js inviteNow sends lynxr:invited) turns him into IShowSpeed's "wow". Closing plays it
      all back: he moves home, turns back into himself, and the meme returns to this visit's pick. The move is its own
      animation (translate and scale), separate from the morph's (opacity and clip-path); reduced motion jumps there. */
   const SPEED_MOVING = "/assets/landing/reaction-speed-wow.webp", SPEED_STILL = "/assets/landing/reaction-speed.webp";
   let popWas = false, moveA = [], speedOn = false, rejoin = false;
   const card = () => document.querySelector("#gate > .gate-card");
-  const moveTo = (dx, dy, sc, byDy) => {
+  const moveTo = (dx, dy, sc, byDy, dur = 560) => {
     const old = moveA;
     moveA = [[guyEl, dx, dy, sc], [memeG, dx, dy, sc], [memeBy, dx, byDy, 1]].filter(([e]) => e).map(([e, x, y, k]) => {
       const cs = getComputedStyle(e);
       return e.animate([{ translate: cs.translate === "none" ? "0px 0px" : cs.translate, scale: cs.scale === "none" ? "1" : cs.scale },
         { translate: `${x.toFixed(1)}px ${y.toFixed(1)}px`, scale: String(k) }],
-        { duration: calm.matches ? 0 : 560, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "forwards" });
+        { duration: calm.matches ? 0 : dur, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "forwards" });
     });
     old.forEach((a) => a.cancel());
     return moveA;
   };
-  const popPlace = () => {
+  const facing = () => (speedOn ? "left" : pick && FACE_L.has(pick.id) ? "left" : pick && FACE_R.has(pick.id) ? "right" : "");
+  let placedRight = false;
+  const popPlace = (dur) => {
     const c = card();
     if (!popOn() || !c || !guyEl || !memeG || !oneIn) return;
     const { x, y, D } = guyBox(), o = oneIn.getBoundingClientRect();
@@ -2211,11 +2233,14 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     const W = innerWidth, H = innerHeight, cw = c.offsetWidth, ch = c.offsetHeight;
     const sheet = W <= 640;
     const cl = (W - cw) / 2, ct = sheet ? H - ch : Math.max(24, (H - ch) / 2);   // the card's box once it has settled
-    const side = cl - 64 - 24;                                      // room beside it, less the gap and the page edge
+    const room = cl - 24;                                           // beside it, less the page edge
+    const gap = Math.min(64, Math.max(20, room * 0.2)), mw = Math.min(260, room - gap);
     let tx, ty, sc;
-    if (!sheet && side >= 140) {
-      sc = Math.min(260, side) / (D * 1.25);
-      tx = cl - 64 - (D * 1.25 * sc) / 2;
+    placedRight = false;
+    if (!sheet && mw >= 90) {                                       // beside it, on the side it faces
+      sc = mw / (D * 1.25);
+      placedRight = facing() === "left";
+      tx = placedRight ? cl + cw + gap + mw / 2 : cl - gap - mw / 2;
       ty = ct + ch / 2;
     } else {
       const room = ct - 28 - 72;                                    // above the card, under the bar and the live pill
@@ -2223,7 +2248,7 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
       tx = W / 2;
       ty = ct - 28 - (D * sc) / 2;
     }
-    moveTo(tx - gx, ty - gy, sc, ty - (D * sc) / 2 - (o.top + y));
+    moveTo(tx - gx, ty - gy, sc, ty - (D * sc) / 2 - (o.top + y), dur);
   };
   const speedSwap = () => {
     if (!popOn() || speedOn || !memeG) return;
@@ -2232,9 +2257,11 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     pre.src = src;
     const swap = () => {
       if (!popOn()) return;
+      const was = placedRight;
       memeG.src = src;
       if (memeBy) memeBy.hidden = true;                             // our own file, not a GIPHY pick: no credit
-      if (!calm.matches) memeG.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+      popPlace(0);                                                  // Speed faces left: over to the card's right if not there
+      if (!calm.matches) memeG.animate([{ opacity: was === placedRight ? 0.25 : 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
     };
     (pre.decode ? pre.decode() : Promise.resolve()).then(swap, swap);
   };
@@ -2246,7 +2273,7 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     for (const n of [document.querySelector(".lp-bar"), $("lp-main")]) n?.toggleAttribute("inert", up);
     if (up) {
       showMeme();
-      requestAnimationFrame(popPlace);
+      requestAnimationFrame(() => popPlace());
       return;
     }
     const back = moveTo(0, 0, 1, 0);
@@ -2276,29 +2303,68 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
     if (memeEl || (mAnim && mAnim.playState === "running")) { setTimeout(swapIn, 600); return; }
     memeSrc();
   };
+  // one GIPHY lookup: { moving, still, id } once decoded, "limit" when over the hourly limit, else null
+  const fetchPick = async (id) => {
+    try {
+      const r = await fetch(`https://api.giphy.com/v1/gifs/${id}?api_key=${encodeURIComponent(GIPHY_KEY)}&rating=pg`,
+        { credentials: "omit", referrerPolicy: "no-referrer" });
+      if (r.status === 429) return "limit";             // over the rate limit: Luffy for this visit
+      if (!r.ok) return null;                          // removed, or re-rated above pg
+      const dat = (await r.json()).data || {}, im = dat.images || {};
+      // 200px tall is enough at 1x; sharp screens get the original when it is small (Luffy is 230KB)
+      const o = im.original || {}, fh = im.fixed_height || {};
+      const big = devicePixelRatio > 1.5 && o.webp && +o.webp_size > 0 && +o.webp_size <= 800000;
+      const moving = big ? o.webp : (fh.webp || fh.url);
+      const still = ((big ? im.original_still : im.fixed_height_still) || {}).url;
+      if (!moving || !still) return null;
+      const pre = new Image(); pre.referrerPolicy = "no-referrer"; pre.src = calm.matches ? still : moving;
+      await pre.decode();
+      return { moving, still, id: dat.id || id };   // the id GIPHY sent back (WHICH WAY IT FACES)
+    } catch (_) { return null; }                       // network, CSP or decode failure
+  };
+  /* THE INVITE LOOP (owner, 2026-12-08: "the one where the lynxr morphs into the michael scott and comes back as a loop",
+     "just say its powered by giphy somewhere", "do it"). A friend arriving on a working invite link (body.wl-invite-ok,
+     set by WL_UI.banner) gets The Office's "Happy Season 5" GIF as this visit's pick, live from GIPHY like every other
+     pick and never copied, and the guy morphs into it and back on a loop: 1.8 s after it is ready, then 2.6 s himself,
+     2.6 s the clip, "powered by GIPHY" over it whenever it shows (morph above). At every width: the owner's ask for
+     invited visitors, the one exception to phones morphing only on the email field. Waits while the join pop-up is up,
+     the visitor is on the field, or the tab is hidden; off under reduced motion; if GIPHY does not answer, no loop and
+     he stays himself (never a loop of our own Luffy). */
+  const OFFICE_ID = "cXblnKXr2BQOaYnTni";
+  const officeWanted = () => body.classList.contains("wl-invite-ok");
+  const officeOn = () => officeWanted() && !!pick && pick.id === OFFICE_ID && !calm.matches;
+  let officeAsked = false, loopT = 0;
+  const loopFlip = () => {
+    loopT = 0;
+    if (!officeOn()) return;
+    if (popOn() || fHov || fFoc || document.hidden || !memeG || memeG.src !== pick.moving) { loopT = setTimeout(loopFlip, 700); return; }
+    if (memeEl) hideMeme(); else showMeme();
+    loopT = setTimeout(loopFlip, 2600);
+  };
+  const loopKick = () => { clearTimeout(loopT); loopT = officeOn() ? setTimeout(loopFlip, 1800) : 0; };
+  const loadOffice = async () => {
+    if (officeAsked || !GIPHY_KEY || !memeG) return;
+    officeAsked = true;
+    const p = await fetchPick(OFFICE_ID);
+    if (!p || p === "limit") return;
+    pick = p; swapIn(); loopKick();
+  };
+  // the random GIPHY pick (A DIFFERENT ONE EVERY VISIT, above): two tries (a GIF can be removed or re-rated), then Luffy
   const loadPick = async () => {
     if (!GIPHY_KEY || !memeG || !GIPHY_IDS.length) return;
+    if (officeWanted()) { loadOffice(); return; }
     const ids = GIPHY_IDS.slice();
     for (let tries = 0; tries < 2 && ids.length; tries++) {
-      const id = ids.splice(Math.floor(Math.random() * ids.length), 1)[0];
-      try {
-        const r = await fetch(`https://api.giphy.com/v1/gifs/${id}?api_key=${encodeURIComponent(GIPHY_KEY)}&rating=pg`,
-          { credentials: "omit", referrerPolicy: "no-referrer" });
-        if (r.status === 429) return;                 // over the rate limit: Luffy for this visit
-        if (!r.ok) continue;                           // removed, or re-rated above pg: try one other
-        const im = ((await r.json()).data || {}).images || {};
-        // 200px tall is enough at 1x; sharp screens get the original when it is small (Luffy is 230KB)
-        const o = im.original || {}, fh = im.fixed_height || {};
-        const big = devicePixelRatio > 1.5 && o.webp && +o.webp_size > 0 && +o.webp_size <= 800000;
-        const moving = big ? o.webp : (fh.webp || fh.url);
-        const still = ((big ? im.original_still : im.fixed_height_still) || {}).url;
-        if (!moving || !still) continue;
-        const pre = new Image(); pre.referrerPolicy = "no-referrer"; pre.src = calm.matches ? still : moving;
-        await pre.decode();
-        pick = { moving, still }; swapIn(); return;
-      } catch (_) { /* network, CSP or decode failure: try one other, then Luffy */ }
+      const p = await fetchPick(ids.splice(Math.floor(Math.random() * ids.length), 1)[0]);
+      if (p === "limit") return;
+      if (!p) continue;
+      if (officeWanted()) { loadOffice(); return; }  // the invite banner arrived meanwhile: the Office clip wins
+      pick = p; swapIn(); return;
     }
   };
+  // the invite banner can land after the page loads (its name lookup): ask for the clip then
+  new MutationObserver(() => { if (officeWanted() && !officeAsked && document.readyState === "complete") loadOffice(); })
+    .observe(body, { attributes: true, attributeFilter: ["class"] });
   if (document.readyState === "complete") setTimeout(loadPick, 0);
   else addEventListener("load", () => setTimeout(loadPick, 0), { once: true });
   if (form && memeF) {
@@ -2395,17 +2461,28 @@ else document.addEventListener("DOMContentLoaded", wlBoot);
       const v = input.value.trim();
       if (!v) { setBad(true); say("Add your email first.", true); input.focus(); return; }
       const W = window.lynxrWaitlist;
-      if (!W || typeof W.joinInline !== "function") { if (W && W.open) W.open(v); return; }   // no bridge: the join card, email in it
+      if (!W || typeof W.joinInline !== "function") { say(WL_UI.joinedSays ? WL_UI.joinedSays({ status: "trouble" }) : "", true); return; }
       setBad(false); setBusy(true); say("Joining…");
       let r = null;
       try { r = await W.joinInline(v); } catch { r = null; } finally { setBusy(false); }
-      if (!r || !r.out) { say(""); if (W.open) W.open(v); return; }   // the unexpected: the card takes it from here
+      if (!r || !r.out) { say(WL_UI.joinedSays ? WL_UI.joinedSays({ status: "trouble" }) : "", true); return; }   // the unexpected
       const s = r.out.status;
       if (s === "bad_email") { setBad(true); say("That email doesn't look right. Check it and try again.", true); input.focus(); return; }
       // the queue page is open; this is what Back shows. With the join pop-up up he stays the meme beside it (THE JOIN POP-UP
       // puts him back when it closes); calling hideMeme() here turned him back into himself the moment it opened.
       if (s === "new") { if (!popOn()) hideMeme(); input.value = ""; say(""); form.classList.add("is-done"); done.hidden = false; return; }
-      say(r.say || "");                                            // the card's own line; "account" opened the card ("")
+      say(r.say || "");                                            // the card's own line
+      if (s === "account" && typeof showGate === "function") {     // ...and its way in: the sign-in card, this email in it
+        const signIn = document.createElement("button");
+        signIn.type = "button"; signIn.className = "linkish lp-join-signin"; signIn.textContent = "Sign in";
+        signIn.addEventListener("click", () => {
+          showGate("in");
+          const em = $("email"), pw = $("pw");
+          if (em) { em.value = v; em.dispatchEvent(new Event("input", { bubbles: true })); }
+          if (pw) requestAnimationFrame(() => pw.focus());
+        });
+        msg.append(" ", signIn);
+      }
     });
     input.addEventListener("input", () => { if (form.classList.contains("is-bad")) { setBad(false); say(""); } });
     if (window.visualViewport) visualViewport.addEventListener("resize", () => {   // a phone's keyboard: keep the field in view

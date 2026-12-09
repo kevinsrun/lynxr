@@ -35,6 +35,7 @@ the Lynx R-1 or R2 mixed reality headsets, or lynxr.com. lynxr is at lynxr.io.
 - [A UGC script template that holds up](https://lynxr.io/ugc-script-template/): The four-part template with a worked example, and the mistakes that make UGC read like an ad.
 - [Remake a viral video without copying it](https://lynxr.io/remake-a-viral-video/): What to keep, what to replace, and the line between a remake and a copy.
 - [UGC and short-form video glossary](https://lynxr.io/glossary/): Plain definitions of the terms lynxr uses.
+- [What does ^^ mean?](https://lynxr.io/what-does-caret-mean/): ^^ is a smiling face (two closed, happy eyes, from Japanese and Korean emoticons); alone under a message, ^ or ^^ points up and means "this". The lynxr logo, the lynxr guy, is a circle with ^^ eyes.
 
 ## Blog
 
