@@ -1,0 +1,245 @@
+{
+  "question_id": "a064",
+  "slug": "folder-system-for-ugc-work",
+  "theme": "ugc-getting-started",
+  "title": "How do you set up a simple folder system for UGC work?",
+  "description": "Set up a UGC folder system with one folder per job and the same five folders inside, so briefs, footage, edits and delivery files are always easy to find.",
+  "short_answer": "A simple UGC folder system gives every job its own folder with the same five folders inside: brief, script, raw, edits and final. Name each job folder the same way, keep a single template folder you copy for new jobs, and archive finished jobs, so you can find any file in seconds.",
+  "sections": [
+    {
+      "heading": "Why do you need a folder system for UGC work?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A folder system means you can find any brief, clip or final file quickly, even when several jobs overlap.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "One job creates more files than it seems: the [brief](/glossary/#brief), your notes, a [script](/glossary/#script) draft, dozens of raw clips, a few edits and the files you send. Put all of that in one camera roll or one downloads folder and it mixes with the next job by the end of the week. A brand that asks for a small change a month later expects you to open the right edit, not rebuild it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Setting this up takes a few minutes, and it is worth doing before your first paid job rather than after. It sits well alongside the other early habits in [planning your first week](/blog/first-week-as-a-ugc-creator/), and it makes the steps in [a UGC script template that holds up](/ugc-script-template/) easier to reuse, because every script lives in the same place.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What folders should each UGC job have?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Give each job the same five folders, in the order the work happens: brief, script, raw, edits and final.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Folder",
+            "What goes in it",
+            "Why it helps"
+          ],
+          "table_rows": [
+            [
+              "brief",
+              "The brief, the brand's messages, any product notes and your written confirmation",
+              "You can check what was agreed without searching your inbox"
+            ],
+            [
+              "script",
+              "Every script draft and the approved version, clearly marked",
+              "You never film or edit from an old draft"
+            ],
+            [
+              "raw",
+              "Every clip straight off the phone, untouched",
+              "You can always go back to the original if an edit goes wrong"
+            ],
+            [
+              "edits",
+              "Work in progress, exports you are still checking, and sound or text files",
+              "Unfinished versions stay away from the files you send"
+            ],
+            [
+              "final",
+              "Only the files the brand receives, named the way you send them",
+              "What you delivered is always clear, even months later"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Keep the names short and lowercase, and use the same five every time. When the order and the names never change, you stop thinking about where things go and just put them there.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How should you name the job folders?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Name each job folder with the date, the brand and a short description, in that order, so the folders sort themselves by time.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A pattern such as [DATE] [NAME] [PRODUCT] works well, with the date written year first so the list stays in order. Use the brand's name and a word or two for the product or the brief, not a long title. If you do more than one job for the same brand, the date keeps them apart.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Write the date the job starts, not the delivery date, so the order never changes.",
+            "Use the same spelling of the brand's name every time, so related jobs sit together when you search.",
+            "Avoid vague names such as new job or video, because they tell you nothing a few weeks later.",
+            "Keep spaces or hyphens consistent across every folder, so the list looks tidy and searches work."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you keep footage and edits from getting mixed up?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Move clips into the raw folder as soon as you finish filming, and never edit, rename or delete anything inside it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The raw folder is your safety copy. If you trim or rename clips there, you lose the original and cannot undo a bad cut. Do your trimming, colour and text in the edits folder, and only move a file into final once you have watched it all the way through. If you film over more than one day, add a short subfolder for each day inside raw, so a reshoot does not get mixed in with the first session.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Check that the files really copied before you clear your phone, because a half-finished copy can look complete in a folder view. Watch one clip from the start and one from the end to be sure.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you start a new job quickly?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Keep one empty template folder with the five subfolders already inside, and copy it each time a new job comes in.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Copying a template takes seconds and means every job starts the same way, even when you are busy. Rename the copy with the job name, drop the brief into the brief folder straight away, and note the deadline. The answer on [keeping track of your jobs and deadlines](/blog/track-ugc-jobs-and-deadlines/) covers how to pair your folders with a simple job list, so you can see every deadline in one place.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "You can also keep a plain notes file in the brief folder for anything said on a call or in a message. When the brand asks a question later, the answer is already in the job.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What do you do with a job once it is finished?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Move the whole job folder into an archive folder once the brand confirms it is done, so your active list only shows live work.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Before you move it, check that the final folder holds exactly what you sent and that your [delivery note](/blog/ugc-delivery-note/) is saved with it. Keep the raw clips unless you have agreed otherwise in writing with the brand, because a brand may come back for a new cut. An archive sorted by date and brand also makes it easy to pick samples for your portfolio later, since your best finished videos are all in the same kind of folder.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-11-30",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

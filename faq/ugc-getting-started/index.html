@@ -8,7 +8,7 @@
      type. Verified: this page loads with an empty console and no CSP report.
      If that ever changes, the fix is a 'sha256-…' for the block, NOT
      'unsafe-inline'. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Getting started as a UGC creator — questions and answers</title>
 <meta name="description" content="Short answers to the questions people ask before their first paid UGC job: what the work is, what a portfolio needs and what you need to start.">
@@ -17,21 +17,24 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="lynxr">
 <meta property="og:url" content="https://lynxr.io/faq/ugc-getting-started/">
-<meta property="og:image" content="https://lynxr.io/og-v3.png">
+<meta property="og:image" content="https://lynxr.io/og-v6.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Getting started as a UGC creator — questions and answers">
 <meta name="twitter:description" content="Short answers to the questions people ask before their first paid UGC job: what the work is, what a portfolio needs and what you need to start.">
-<meta name="twitter:image" content="https://lynxr.io/og-v3.png">
+<meta name="twitter:image" content="https://lynxr.io/og-v6.png">
 <link rel="canonical" href="https://lynxr.io/faq/ugc-getting-started/">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261114i">
-<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261114i">
-<link rel="shortcut icon" href="/favicon.ico?v=20261114i">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261114i">
-<link rel="stylesheet" href="/app.css?v=20261114i">
-<script src="/theme.js?v=20261114i"></script>
-<script src="/backdrop.js?v=20261114i" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209g">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261209g">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261209g">
+<link rel="shortcut icon" href="/favicon.ico?v=20261209g">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261209g">
+<link rel="manifest" href="/site.webmanifest?v=20261209g">
+<script src="/lynxr-guy.js?v=20261209g" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261209g">
+<script src="/theme.js?v=20261209g"></script>
+<script src="/backdrop.js?v=20261209g" defer></script>
 <!-- BEGIN SHARED ENTITY JSON-LD -->
 <script type="application/ld+json">
 {
@@ -53,8 +56,8 @@
       "logo": {
         "@type": "ImageObject",
         "@id": "https://lynxr.io/#logo",
-        "url": "https://lynxr.io/lynxr-logo.png",
-        "contentUrl": "https://lynxr.io/lynxr-logo.png",
+        "url": "https://lynxr.io/lynxr-logo-v3.png",
+        "contentUrl": "https://lynxr.io/lynxr-logo-v3.png",
         "width": 512,
         "height": 512,
         "caption": "lynxr"
@@ -208,7 +211,7 @@
   "@id": "https://lynxr.io/faq/ugc-getting-started/#faqpage",
   "url": "https://lynxr.io/faq/ugc-getting-started/",
   "inLanguage": "en",
-  "dateModified": "2026-11-15",
+  "dateModified": "2026-12-08",
   "isPartOf": {
     "@id": "https://lynxr.io/#website"
   },
@@ -323,6 +326,60 @@
         "url": "https://lynxr.io/blog/first-week-as-a-ugc-creator/",
         "text": "Plan your first week as a UGC creator around one finished sample video, not around finding clients. Spend the early days studying formats and setting up a filming spot, the middle days scripting and filming, and the last days editing, reviewing and putting the result somewhere a brand could see it."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you set up a simple filming corner at home for UGC?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "url": "https://lynxr.io/blog/set-up-a-ugc-filming-corner/",
+        "text": "Set up a home filming corner by choosing one spot that is quiet and free when you work, then making it quick to rebuild. Keep everything for it in one box, decide where each piece sits, and plan two or three backgrounds you can swap, so every job starts from the same place instead of from scratch."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you keep track of your UGC jobs and deadlines?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "url": "https://lynxr.io/blog/track-ugc-jobs-and-deadlines/",
+        "text": "Keep every UGC job on one plain sheet, one row per job, with the brand, what you owe, the next date and the next action. Look at it at the start of each working day and update it the moment anything changes, so the sheet is always more accurate than your memory."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you review your own UGC samples before sharing them?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "url": "https://lynxr.io/blog/review-your-own-ugc-samples/",
+        "text": "Review a UGC sample by watching it once as a stranger, then checking the hook, the clarity, the sound and the framing in separate passes. Fix whatever fails, export again and repeat the check, so every sample a brand sees shows what you can do on a good day."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you set up a simple folder system for UGC work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "url": "https://lynxr.io/blog/folder-system-for-ugc-work/",
+        "text": "A simple UGC folder system gives every job its own folder with the same five folders inside: brief, script, raw, edits and final. Name each job folder the same way, keep a single template folder you copy for new jobs, and archive finished jobs, so you can find any file in seconds."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you set working hours as a new UGC creator?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "url": "https://lynxr.io/blog/set-working-hours-ugc-creator/",
+        "text": "Set working hours as a new UGC creator by giving pitching, filming and admin their own fixed blocks in your week. Size those blocks to the time you really have, film when your light is best, and keep one slot for replies, so messages never take over the whole day."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you choose your first products to make samples with?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "url": "https://lynxr.io/blog/choose-products-for-first-samples/",
+        "text": "Choose your first sample products from things you already own and use, picked to match the kind of brands you want to work with. Aim for three products that differ in how they are shown, so the set proves you can film a demo, a routine and a quick reaction, not the same video three times."
+      }
     }
   ]
 }
@@ -362,17 +419,15 @@
      prose the way /faq/ does, so the body text is the only machine-readable
      copy there is. .lp unsets the app's bare main{} container so the sections
      below can be full-bleed. See the marketing-page block in app.css. -->
-<body class="lp">
-<svg class="lx-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="lx-glass" x1="10" y1="0" x2="110" y2="118" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb38a"/><stop offset=".48" stop-color="#ff7eb8"/><stop offset="1" stop-color="#7b61ff"/></linearGradient><linearGradient id="lx-shade" x1="0" y1="14" x2="0" y2="108" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a1478" stop-opacity=".32"/></linearGradient><filter id="lx-soft" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="3"/></filter><mask id="lx-idle" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(-45 60 62)"/><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(45 60 62)"/><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(135 60 62)"/><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(-135 60 62)"/></mask></defs></svg>
+<body class="lp night">
 
 <header class="lp-bar">
   <div class="lp-in lp-bar-in">
-    <a class="wordmark" href="/"><svg class="mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg><span>lynxr</span></a>
+    <a class="wordmark lx-guy lx-guy--black" href="/"><svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></a>
     <!-- ABSOLUTE, not `#how`. This bar is on all six public pages, and a bare
          fragment does nothing from /faq/ or /privacy/ — it appends a hash to
          the current URL and stays put. -->
     <nav class="lp-nav" aria-label="Main">
-      <a href="/how-it-works/">how it works</a>
       <a href="/faq/">faq</a>
     </nav>
     <span class="lp-actions">
@@ -396,7 +451,6 @@
        `hidden` — not opacity — is what takes these links out of the tab order
        when it is closed. -->
   <nav class="lp-menu" id="lp-menu" aria-label="Menu" hidden>
-    <a href="/how-it-works/">how it works</a>
     <a href="/faq/">faq</a>
     <a class="btn" href="/">get started</a>
   </nav>
@@ -408,7 +462,7 @@
     <div class="lp-in">
       <nav class="post-crumbs" aria-label="Breadcrumb"><a href="/">lynxr</a> / <a href="/faq/">questions</a></nav>
       <h1 class="lp-h1">Getting started as a <span class="acr">UGC</span> creator</h1>
-      <p class="lp-lede">Short answers to the questions people ask before their first paid <span class="acr">UGC</span> job: what the work is, what a portfolio needs, and what you need to start. Each answer links to the full version. 12 answers so far.</p>
+      <p class="lp-lede">Short answers to the questions people ask before their first paid <span class="acr">UGC</span> job: what the work is, what a portfolio needs, and what you need to start. Each answer links to the full version. 18 answers so far.</p>
     </div>
   </section>
 
@@ -475,6 +529,36 @@
           <p class="lp-a" id="first-week-as-a-ugc-creator">Plan your first week as a <span class="acr">UGC</span> creator around one finished sample video, not around finding clients. Spend the early days studying formats and setting up a filming spot, the middle days scripting and filming, and the last days editing, reviewing and putting the result somewhere a brand could see it.</p>
           <p class="lp-a"><a href="/blog/first-week-as-a-ugc-creator/">Read the full answer</a></p>
         </details>
+        <details class="lp-q">
+          <summary><span>How do you set up a simple filming corner at home for <span class="acr">UGC</span>?</span></summary>
+          <p class="lp-a" id="set-up-a-ugc-filming-corner">Set up a home filming corner by choosing one spot that is quiet and free when you work, then making it quick to rebuild. Keep everything for it in one box, decide where each piece sits, and plan two or three backgrounds you can swap, so every job starts from the same place instead of from scratch.</p>
+          <p class="lp-a"><a href="/blog/set-up-a-ugc-filming-corner/">Read the full answer</a></p>
+        </details>
+        <details class="lp-q">
+          <summary><span>How do you keep track of your <span class="acr">UGC</span> jobs and deadlines?</span></summary>
+          <p class="lp-a" id="track-ugc-jobs-and-deadlines">Keep every <span class="acr">UGC</span> job on one plain sheet, one row per job, with the brand, what you owe, the next date and the next action. Look at it at the start of each working day and update it the moment anything changes, so the sheet is always more accurate than your memory.</p>
+          <p class="lp-a"><a href="/blog/track-ugc-jobs-and-deadlines/">Read the full answer</a></p>
+        </details>
+        <details class="lp-q">
+          <summary><span>How do you review your own <span class="acr">UGC</span> samples before sharing them?</span></summary>
+          <p class="lp-a" id="review-your-own-ugc-samples">Review a <span class="acr">UGC</span> sample by watching it once as a stranger, then checking the hook, the clarity, the sound and the framing in separate passes. Fix whatever fails, export again and repeat the check, so every sample a brand sees shows what you can do on a good day.</p>
+          <p class="lp-a"><a href="/blog/review-your-own-ugc-samples/">Read the full answer</a></p>
+        </details>
+        <details class="lp-q">
+          <summary><span>How do you set up a simple folder system for <span class="acr">UGC</span> work?</span></summary>
+          <p class="lp-a" id="folder-system-for-ugc-work">A simple <span class="acr">UGC</span> folder system gives every job its own folder with the same five folders inside: brief, script, raw, edits and final. Name each job folder the same way, keep a single template folder you copy for new jobs, and archive finished jobs, so you can find any file in seconds.</p>
+          <p class="lp-a"><a href="/blog/folder-system-for-ugc-work/">Read the full answer</a></p>
+        </details>
+        <details class="lp-q">
+          <summary><span>How do you set working hours as a new <span class="acr">UGC</span> creator?</span></summary>
+          <p class="lp-a" id="set-working-hours-ugc-creator">Set working hours as a new <span class="acr">UGC</span> creator by giving pitching, filming and admin their own fixed blocks in your week. Size those blocks to the time you really have, film when your light is best, and keep one slot for replies, so messages never take over the whole day.</p>
+          <p class="lp-a"><a href="/blog/set-working-hours-ugc-creator/">Read the full answer</a></p>
+        </details>
+        <details class="lp-q">
+          <summary><span>How do you choose your first products to make samples with?</span></summary>
+          <p class="lp-a" id="choose-products-for-first-samples">Choose your first sample products from things you already own and use, picked to match the kind of brands you want to work with. Aim for three products that differ in how they are shown, so the set proves you can film a demo, a routine and a quick reaction, not the same video three times.</p>
+          <p class="lp-a"><a href="/blog/choose-products-for-first-samples/">Read the full answer</a></p>
+        </details>
       </div>
     </div>
   </section>
@@ -489,7 +573,7 @@
         <li><b><a href="/blog/">The lynxr blog</a></b> — longer guides to <span class="acr">UGC</span> scripts, hooks and formats.</li>
       </ul>
       <h2 class="lp-h2" id="do-it-with-lynxr">Write your next <span class="acr">UGC</span> script with lynxr</h2>
-      <p class="lp-p">Paste a public TikTok or Instagram link on <a href="/">the homepage</a> and lynxr works out the format — hook, beats, turn, close — and writes it as a script for the brand you make content for. <a href="/how-it-works/">How lynxr writes scripts</a> shows each step. Free to start: <a href="/faq/#what-it-costs">3 scripts a week, no card</a>.</p>
+      <p class="lp-p">Paste a public TikTok or Instagram link on <a href="/">the homepage</a> and lynxr works out the format — hook, beats, turn, close — and writes it as a script for the brand you make content for. Free to start: <a href="/faq/#what-it-costs">3 scripts a week, no card</a>.</p>
     </div>
   </section>
 
@@ -499,13 +583,12 @@
   <div class="foot-wordmark" id="foot-wordmark" aria-hidden="true">lynxr</div>
   <div class="foot-grid foot-grid-wide">
     <div class="foot-brand">
-      <svg class="mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg>
-      <p>your <span class="acr">UGC</span> buddy</p>
+      <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+      <p>Let's go viral</p>
     </div>
     <div class="foot-col">
       <div class="foot-label">lynxr</div>
       <a class="foot-link" href="/">home</a>
-      <a class="foot-link" href="/how-it-works/">how it works</a>
       <a class="foot-link" href="/faq/">faq</a>
       <a class="foot-link" href="/pricing/">pricing</a>
       <a class="foot-link" href="/about/">about</a>
@@ -545,8 +628,8 @@
 
 <!-- The top bar's hide-on-scroll. Public pages only — see the file's
      own header for why it must never reach either app. -->
-<script src="/site.js?v=20261114i" defer></script>
-<script src="/footer.js?v=20261114i" defer></script>
+<script src="/site.js?v=20261209g" defer></script>
+<script src="/footer.js?v=20261209g" defer></script>
 
 </body>
 </html>

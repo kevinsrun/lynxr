@@ -12,7 +12,7 @@
      BLOCKED here and nowhere else. It failed exactly the way CSP failures fail:
      the markup was right, the file 200'd, and the only trace was one console
      line. No 'unsafe-inline', no host: one same-origin file. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>lynxr — terms of service</title>
 <meta name="description" content="The terms you agree to when you use lynxr: what the app does, what you are responsible for, what we do and do not promise, and when a payment is refunded.">
@@ -21,21 +21,24 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="lynxr">
 <meta property="og:url" content="https://lynxr.io/terms/">
-<meta property="og:image" content="https://lynxr.io/og-v3.png">
+<meta property="og:image" content="https://lynxr.io/og-v6.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="lynxr — terms of service">
 <meta name="twitter:description" content="The terms you agree to when you use lynxr: what the app does, what you are responsible for, what we do and do not promise, and when a payment is refunded.">
-<meta name="twitter:image" content="https://lynxr.io/og-v3.png">
+<meta name="twitter:image" content="https://lynxr.io/og-v6.png">
 <link rel="canonical" href="https://lynxr.io/terms/">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261114i">
-<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261114i">
-<link rel="shortcut icon" href="/favicon.ico?v=20261114i">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261114i">
-<link rel="stylesheet" href="/app.css?v=20261114i">
-<script src="/theme.js?v=20261114i"></script>
-<script src="/backdrop.js?v=20261114i" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209g">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261209g">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261209g">
+<link rel="shortcut icon" href="/favicon.ico?v=20261209g">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261209g">
+<link rel="manifest" href="/site.webmanifest?v=20261209g">
+<script src="/lynxr-guy.js?v=20261209g" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261209g">
+<script src="/theme.js?v=20261209g"></script>
+<script src="/backdrop.js?v=20261209g" defer></script>
 <!-- BEGIN SHARED ENTITY JSON-LD -->
 <script type="application/ld+json">
 {
@@ -57,8 +60,8 @@
       "logo": {
         "@type": "ImageObject",
         "@id": "https://lynxr.io/#logo",
-        "url": "https://lynxr.io/lynxr-logo.png",
-        "contentUrl": "https://lynxr.io/lynxr-logo.png",
+        "url": "https://lynxr.io/lynxr-logo-v3.png",
+        "contentUrl": "https://lynxr.io/lynxr-logo-v3.png",
         "width": 512,
         "height": 512,
         "caption": "lynxr"
@@ -232,7 +235,7 @@
   "name": "lynxr — terms of service",
   "description": "The terms you agree to when you use lynxr: what the app does, what you are responsible for, what we do and do not promise, and when a payment is refunded.",
   "inLanguage": "en",
-  "dateModified": "2026-10-11",
+  "dateModified": "2026-11-20",
   "isPartOf": { "@id": "https://lynxr.io/#website" },
   "about": { "@id": "https://lynxr.io/#lynxr" }
 }
@@ -248,17 +251,15 @@
 }
 </script>
 </head>
-<body>
-<svg class="lx-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="lx-glass" x1="10" y1="0" x2="110" y2="118" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb38a"/><stop offset=".48" stop-color="#ff7eb8"/><stop offset="1" stop-color="#7b61ff"/></linearGradient><linearGradient id="lx-shade" x1="0" y1="14" x2="0" y2="108" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a1478" stop-opacity=".32"/></linearGradient><filter id="lx-soft" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="3"/></filter><mask id="lx-idle" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(-45 60 62)"/><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(45 60 62)"/><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(135 60 62)"/><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(-135 60 62)"/></mask></defs></svg>
+<body class="night">
 
 <header class="lp-bar">
   <div class="lp-in lp-bar-in">
-    <a class="wordmark" href="/"><svg class="mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg><span>lynxr</span></a>
+    <a class="wordmark lx-guy lx-guy--black" href="/"><svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></a>
     <!-- ABSOLUTE, not `#how`. This bar is on all six public pages, and a bare
          fragment does nothing from /faq/ or /privacy/ — it appends a hash to
          the current URL and stays put. -->
     <nav class="lp-nav" aria-label="Main">
-      <a href="/how-it-works/">how it works</a>
       <a href="/faq/">faq</a>
     </nav>
     <span class="lp-actions">
@@ -282,7 +283,6 @@
        `hidden` — not opacity — is what takes these links out of the tab order
        when it is closed. -->
   <nav class="lp-menu" id="lp-menu" aria-label="Menu" hidden>
-    <a href="/how-it-works/">how it works</a>
     <a href="/faq/">faq</a>
     <a class="btn" href="/">get started</a>
   </nav>
@@ -292,7 +292,7 @@
 
   <section>
   <h1>terms of service</h1>
-  <p class="legal-date">last updated 11 october 2026</p>
+  <p class="legal-date">last updated 20 november 2026</p>
 
   <p class="legal-flag"><strong>this document has not been reviewed by a
     lawyer.</strong> it was drafted to describe honestly what lynxr actually
@@ -380,6 +380,27 @@
     pasted and what we extracted from them &mdash; that is filed under the
     video&rsquo;s own address, carries nothing that identifies you, and is
     described in the <a href="/privacy/">privacy policy</a>.</p>
+  </section>
+
+  <section>
+  <h2>the waitlist</h2>
+  <p>new accounts open in batches from the waitlist. your place in line is a
+    place, not a promise: we may change the batch size or how many places a
+    referral is worth, and we may remove entries or referrals we believe are
+    fake, duplicated or automated. moving up the line and the founding creator
+    title are the only rewards for a referral, and neither has any cash value.</p>
+  </section>
+
+  <section>
+  <h2>invites and the founding creator title</h2>
+  <p>each account gets a small number of invites (three today) that let a friend
+    skip the waitlist. an invite is a gift: it cannot be sold, traded or exchanged
+    for anything, and it has no cash value. an invite a friend claims but does not
+    use within 14 days comes back to you. we may change how many invites accounts
+    get, stop offering them, and cancel invites we believe were sold, spammed or
+    automated. the founding creator title marks people who brought friends to
+    lynxr early. it carries no extra rights or features, and we may stop awarding
+    it.</p>
   </section>
 
   <section>
@@ -717,13 +738,12 @@
   <div class="foot-wordmark" id="foot-wordmark" aria-hidden="true">lynxr</div>
   <div class="foot-grid foot-grid-wide">
     <div class="foot-brand">
-      <svg class="mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg>
-      <p>your <span class="acr">UGC</span> buddy</p>
+      <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+      <p>Let's go viral</p>
     </div>
     <div class="foot-col">
       <div class="foot-label">lynxr</div>
       <a class="foot-link" href="/">home</a>
-      <a class="foot-link" href="/how-it-works/">how it works</a>
       <a class="foot-link" href="/faq/">faq</a>
       <a class="foot-link" href="/pricing/">pricing</a>
       <a class="foot-link" href="/about/">about</a>
@@ -763,8 +783,8 @@
 
 <!-- The top bar's hide-on-scroll and the burger menu. Public pages only —
      see the file's own header for why it must never reach either app. -->
-<script src="/site.js?v=20261114i" defer></script>
-<script src="/footer.js?v=20261114i" defer></script>
+<script src="/site.js?v=20261209g" defer></script>
+<script src="/footer.js?v=20261209g" defer></script>
 
 </body>
 </html>

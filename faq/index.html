@@ -8,7 +8,7 @@
      type. Verified: this page loads with an empty console and no CSP report.
      If that ever changes, the fix is a 'sha256-…' for the block, NOT
      'unsafe-inline'. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>lynxr questions and answers — the UGC creator tool, explained</title>
 <meta name="description" content="What lynxr, the UGC creator tool, does with a link you paste: which platforms it reads, what it keeps, what it costs, and how to sign up.">
@@ -17,21 +17,24 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="lynxr">
 <meta property="og:url" content="https://lynxr.io/faq/">
-<meta property="og:image" content="https://lynxr.io/og-v3.png">
+<meta property="og:image" content="https://lynxr.io/og-v6.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="lynxr questions and answers — the UGC creator tool, explained">
 <meta name="twitter:description" content="Straight answers about lynxr, the UGC creator tool: what it does with a link, which platforms it reads, what it costs, and how to start.">
-<meta name="twitter:image" content="https://lynxr.io/og-v3.png">
+<meta name="twitter:image" content="https://lynxr.io/og-v6.png">
 <link rel="canonical" href="https://lynxr.io/faq/">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261114i">
-<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261114i">
-<link rel="shortcut icon" href="/favicon.ico?v=20261114i">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261114i">
-<link rel="stylesheet" href="/app.css?v=20261114i">
-<script src="/theme.js?v=20261114i"></script>
-<script src="/backdrop.js?v=20261114i" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209g">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261209g">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261209g">
+<link rel="shortcut icon" href="/favicon.ico?v=20261209g">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261209g">
+<link rel="manifest" href="/site.webmanifest?v=20261209g">
+<script src="/lynxr-guy.js?v=20261209g" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261209g">
+<script src="/theme.js?v=20261209g"></script>
+<script src="/backdrop.js?v=20261209g" defer></script>
 <!-- BEGIN SHARED ENTITY JSON-LD -->
 <script type="application/ld+json">
 {
@@ -53,8 +56,8 @@
       "logo": {
         "@type": "ImageObject",
         "@id": "https://lynxr.io/#logo",
-        "url": "https://lynxr.io/lynxr-logo.png",
-        "contentUrl": "https://lynxr.io/lynxr-logo.png",
+        "url": "https://lynxr.io/lynxr-logo-v3.png",
+        "contentUrl": "https://lynxr.io/lynxr-logo-v3.png",
         "width": 512,
         "height": 512,
         "caption": "lynxr"
@@ -420,17 +423,15 @@
 </head>
 <!-- .lp unsets the app's bare main{} container so the sections below can be
      full-bleed. See the marketing-page block in app.css. -->
-<body class="lp">
-<svg class="lx-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="lx-glass" x1="10" y1="0" x2="110" y2="118" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb38a"/><stop offset=".48" stop-color="#ff7eb8"/><stop offset="1" stop-color="#7b61ff"/></linearGradient><linearGradient id="lx-shade" x1="0" y1="14" x2="0" y2="108" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a1478" stop-opacity=".32"/></linearGradient><filter id="lx-soft" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="3"/></filter><mask id="lx-idle" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(-45 60 62)"/><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(45 60 62)"/><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(135 60 62)"/><rect x="43" y="10" width="34" height="60" rx="17" fill="#fff" transform="rotate(-135 60 62)"/></mask></defs></svg>
+<body class="lp night">
 
 <header class="lp-bar">
   <div class="lp-in lp-bar-in">
-    <a class="wordmark" href="/"><svg class="mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg><span>lynxr</span></a>
+    <a class="wordmark lx-guy lx-guy--black" href="/"><svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></a>
     <!-- ABSOLUTE, not `#how`. This bar is on all six public pages, and a bare
          fragment does nothing from /faq/ or /privacy/ — it appends a hash to
          the current URL and stays put. -->
     <nav class="lp-nav" aria-label="Main">
-      <a href="/how-it-works/">how it works</a>
       <a href="/faq/" aria-current="page">faq</a>
     </nav>
     <span class="lp-actions">
@@ -454,7 +455,6 @@
        `hidden` — not opacity — is what takes these links out of the tab order
        when it is closed. -->
   <nav class="lp-menu" id="lp-menu" aria-label="Menu" hidden>
-    <a href="/how-it-works/">how it works</a>
     <a href="/faq/" aria-current="page">faq</a>
     <a class="btn" href="/">get started</a>
   </nav>
@@ -658,14 +658,17 @@
       <h2 class="lp-h2" id="ugc-questions">questions <span class="acr">UGC</span> creators ask</h2>
       <p class="lp-p">short answers to the questions people ask about <span class="acr">UGC</span> work, grouped by topic. each one links to a full answer.</p>
       <ul class="lp-list">
-        <li><b><a href="/faq/ugc-getting-started/">Getting started as a <span class="acr">UGC</span> creator</a></b> — 12 answers. newest: <a href="/blog/first-week-as-a-ugc-creator/">How do you plan your first week as a <span class="acr">UGC</span> creator?</a></li>
-        <li><b><a href="/faq/ugc-rates-and-pay/"><span class="acr">UGC</span> rates, pay and usage rights</a></b> — 9 answers. newest: <a href="/blog/explain-your-ugc-rate/">How do you explain your <span class="acr">UGC</span> rate to a brand?</a></li>
-        <li><b><a href="/faq/ugc-brand-deals/">Finding <span class="acr">UGC</span> brand deals</a></b> — 13 answers. newest: <a href="/blog/pitch-a-brand-you-already-buy/">How do you introduce yourself to a brand you already buy from?</a></li>
-        <li><b><a href="/faq/ugc-briefs/"><span class="acr">UGC</span> briefs, revisions and delivery</a></b> — 13 answers. newest: <a href="/blog/ask-for-a-ugc-deadline-extension/">How do you ask a brand for an extension on a <span class="acr">UGC</span> deadline?</a></li>
-        <li><b><a href="/faq/ugc-scripts/">Writing <span class="acr">UGC</span> scripts</a></b> — 11 answers. newest: <a href="/blog/required-wording-in-ugc-script/">How do you add the brand's required wording to a script naturally?</a></li>
-        <li><b><a href="/faq/ugc-hooks/"><span class="acr">UGC</span> hooks</a></b> — 11 answers. newest: <a href="/blog/rewrite-a-rejected-ugc-hook/">How do you rewrite a hook a brand rejected?</a></li>
-        <li><b><a href="/faq/ugc-filming/">Filming and editing <span class="acr">UGC</span></a></b> — 14 answers. newest: <a href="/blog/check-ugc-footage-before-wrapping/">How do you check <span class="acr">UGC</span> footage before you stop filming?</a></li>
-        <li><b><a href="/faq/ugc-formats/"><span class="acr">UGC</span> video formats</a></b> — 6 answers. newest: <a href="/blog/ugc-before-and-after-video/">How do you script a before-and-after <span class="acr">UGC</span> video honestly?</a></li>
+        <li><b><a href="/faq/ugc-getting-started/">Getting started as a <span class="acr">UGC</span> creator</a></b> — 18 answers. newest: <a href="/blog/choose-products-for-first-samples/">How do you choose your first products to make samples with?</a></li>
+        <li><b><a href="/faq/ugc-rates-and-pay/"><span class="acr">UGC</span> rates, pay and usage rights</a></b> — 13 answers. newest: <a href="/blog/respond-to-ugc-discount-request/">How do you respond when a brand asks for a discount?</a></li>
+        <li><b><a href="/faq/ugc-brand-deals/">Finding <span class="acr">UGC</span> brand deals</a></b> — 18 answers. newest: <a href="/blog/brand-says-maybe-later-ugc/">What do you do after a brand says maybe later?</a></li>
+        <li><b><a href="/faq/ugc-briefs/"><span class="acr">UGC</span> briefs, revisions and delivery</a></b> — 16 answers. newest: <a href="/blog/point-out-mistake-in-ugc-brief/">How do you point out a mistake in a brand's brief?</a></li>
+        <li><b><a href="/faq/ugc-scripts/">Writing <span class="acr">UGC</span> scripts</a></b> — 14 answers. newest: <a href="/blog/product-description-to-short-script/">How do you turn a long product description into a short script?</a></li>
+        <li><b><a href="/faq/ugc-hooks/"><span class="acr">UGC</span> hooks</a></b> — 17 answers. newest: <a href="/blog/hook-first-word-you-or-i/">Should the first word of a <span class="acr">UGC</span> hook be you or I?</a></li>
+        <li><b><a href="/faq/ugc-filming/">Filming and editing <span class="acr">UGC</span></a></b> — 17 answers. newest: <a href="/blog/film-yourself-using-a-product/">How do you film yourself using a product naturally?</a></li>
+        <li><b><a href="/faq/ugc-formats/"><span class="acr">UGC</span> video formats</a></b> — 12 answers. newest: <a href="/blog/what-i-ordered-ugc-video/">How do you script a 'what I ordered versus what came' video?</a></li>
+        <li><b><a href="/faq/creator-transcripts/">Transcripts of short-form videos</a></b> — 1 answer. newest: <a href="/blog/get-transcript-of-tiktok-video/">How do you get the transcript of a TikTok video?</a></li>
+        <li><b><a href="/faq/creator-scripts/">Scripts for your own videos</a></b> — 1 answer. newest: <a href="/blog/how-to-write-a-tiktok-script/">How do you write a script for a TikTok?</a></li>
+        <li><b><a href="/faq/creator-coaching/">Reviewing your videos and deciding what to make next</a></b> — 1 answer. newest: <a href="/blog/why-a-tiktok-did-not-land/">How do you work out why a TikTok did not land?</a></li>
       </ul>
     </div>
   </section>
@@ -701,13 +704,12 @@
   <div class="foot-wordmark" id="foot-wordmark" aria-hidden="true">lynxr</div>
   <div class="foot-grid foot-grid-wide">
     <div class="foot-brand">
-      <svg class="mark lx lx-still" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-glass)" mask="url(#lx-idle)"/><rect x="-20" y="-20" width="160" height="160" fill="url(#lx-shade)" mask="url(#lx-idle)"/><g class="lx-hl" mask="url(#lx-idle)"><ellipse cx="42" cy="36" rx="30" ry="10" transform="rotate(-40 42 36)" fill="#fff" opacity=".4" filter="url(#lx-soft)"/></g><g class="lx-face"><g><rect x="47" y="48.5" width="8" height="13" rx="4" fill="#fff"/><rect x="65" y="48.5" width="8" height="13" rx="4" fill="#fff"/></g><g transform="translate(60 70)"><path d="M-5 0q5 4 10 0" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g></svg>
-      <p>your <span class="acr">UGC</span> buddy</p>
+      <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+      <p>Let's go viral</p>
     </div>
     <div class="foot-col">
       <div class="foot-label">lynxr</div>
       <a class="foot-link" href="/">home</a>
-      <a class="foot-link" href="/how-it-works/">how it works</a>
       <a class="foot-link" href="/faq/" aria-current="page">faq</a>
       <a class="foot-link" href="/pricing/">pricing</a>
       <a class="foot-link" href="/about/">about</a>
@@ -747,8 +749,8 @@
 
 <!-- The top bar's hide-on-scroll. Public pages only — see the file's
      own header for why it must never reach either app. -->
-<script src="/site.js?v=20261114i" defer></script>
-<script src="/footer.js?v=20261114i" defer></script>
+<script src="/site.js?v=20261209g" defer></script>
+<script src="/footer.js?v=20261209g" defer></script>
 
 </body>
 </html>

@@ -1,0 +1,224 @@
+{
+  "question_id": "a065",
+  "slug": "set-working-hours-ugc-creator",
+  "theme": "ugc-getting-started",
+  "title": "How do you set working hours as a new UGC creator?",
+  "description": "How a new UGC creator can plan working hours: fixed blocks for pitching, writing, filming and admin, set slots for replies, and room for rush jobs.",
+  "short_answer": "Set working hours as a new UGC creator by giving pitching, filming and admin their own fixed blocks in your week. Size those blocks to the time you really have, film when your light is best, and keep one slot for replies, so messages never take over the whole day.",
+  "sections": [
+    {
+      "heading": "What kinds of work should your hours cover?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Your hours should cover four kinds of work: pitching, writing, filming, and editing with admin, because each needs a different setting and a different kind of energy.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "It is easy to plan only for filming, since that is the part that feels like the job. But a [creator](/glossary/#creator) who only films runs out of booked work, and one who only pitches has nothing new to show. Writing deserves its own time too: turning a brief into hooks and beats is slower than it looks, and working from [a script template that holds up](/ugc-script-template/) only helps if you have sat down to use it. Sort your work into these four, then decide when each one fits.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Kind of work",
+            "What it includes",
+            "When it tends to fit"
+          ],
+          "table_rows": [
+            [
+              "Pitching",
+              "Finding brands, sending pitches, following up",
+              "A fixed slot each week, so follow-ups never slip"
+            ],
+            [
+              "Writing",
+              "Reading briefs, drafting hooks and scripts",
+              "Whenever your head is clearest"
+            ],
+            [
+              "Filming",
+              "Setting up, takes, checking footage",
+              "When your light is good and your home is quiet"
+            ],
+            [
+              "Editing and admin",
+              "Cutting, sending files, invoices, replies",
+              "Lower-energy slots, such as evenings"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you work out how much time you really have?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Write down every fixed commitment in one ordinary week, then count the gaps left that are long enough to finish something.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Be honest about the week you have, not the one you hope for. Include travel, meals, family time and rest, because a plan that ignores them breaks in the first busy week. Then look at the length of each gap. Filming needs time to set up, do the takes and pack away, so a short gap between other things suits admin or a pitch, not a shoot. If you are fitting this around other work, [doing UGC alongside a full-time job](/blog/ugc-alongside-a-full-time-job/) goes further into protecting those gaps.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Start with fewer hours than you think you can manage. You can add a block once the first ones feel normal, and a smaller plan you keep teaches you more than a big one you abandon.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a simple working week look like?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A simple working week gives each kind of work the same day and time every week, so starting becomes a habit instead of a decision.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Monday evening: pitching and follow-ups, so the week begins with something sent.",
+            "Tuesday evening: scripts for anything booked, plus new hooks for your samples.",
+            "Saturday morning: filming, or whichever morning your daylight is best.",
+            "Sunday afternoon: editing, checking and delivering files.",
+            "One short slot each weekday: replies and messages, and nothing else."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Move the days to suit your life; the fixed slots are what matter. Put them in your calendar as if they were appointments with someone else, because a block that only lives in your head is the first one to give way.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you stop messages from eating your working hours?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Answer messages in set slots instead of as they arrive, and let each brand know when you reply, so a filming block stays a filming block.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Turn off message alerts during filming and writing, because one notification can cost you the take or the thought.",
+            "Keep a short line in your email signature, such as: I reply to messages on weekday evenings and will get back to you by [DATE].",
+            "Note every deadline the moment a [brand](/glossary/#brand) confirms it, so your reply slot is for answering, not for searching.",
+            "Keep one list of jobs and dates, as in [keeping track of your UGC jobs and deadlines](/blog/track-ugc-jobs-and-deadlines/), and check it at the start of each block.",
+            "If a message is urgent, answer it, then go back to the block you were in rather than drifting into other admin."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What do you do when a job does not fit your hours?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Check the deadline against your blocks before you say yes, then move a block, ask for a later date, or turn the job down politely.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Reading the [brief](/glossary/#brief) with your calendar open shows you quickly whether the job fits. If it does not, offering a date you can keep is better for the relationship than a rushed video, because the brand plans around the date you give. Wording you can use:",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Hi [NAME], thanks for sending the [PRODUCT] brief. I would love to do it. With the filming I have booked, I can deliver by [DATE]. Would that work for you?",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Look back at your hours once a month. If one block keeps getting skipped, it is in the wrong place, so move it rather than forcing it. If you are just starting out, [planning your first week as a UGC creator](/blog/first-week-as-a-ugc-creator/) helps you fill the blocks before any jobs arrive.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-01",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 4,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

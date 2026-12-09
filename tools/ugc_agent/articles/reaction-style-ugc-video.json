@@ -1,0 +1,224 @@
+{
+  "question_id": "a068",
+  "slug": "reaction-style-ugc-video",
+  "theme": "ugc-formats",
+  "title": "What is a reaction-style UGC video and when does it suit a brand?",
+  "description": "What a reaction-style UGC video is, which briefs it fits, how to script around a real first reaction, and how to keep that reaction honest on camera.",
+  "short_answer": "A reaction-style UGC video films your genuine first response to a product as it happens: the first taste, the first try, the first look. It suits a brand when the product gives an instant, visible moment, and it only works when the reaction is real, so you script everything around that moment and leave the moment itself unscripted.",
+  "sections": [
+    {
+      "heading": "What makes a video reaction-style rather than a review?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A reaction-style video captures the moment you first experience the product, while a review looks back on something you have already used.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The viewer stays to see what your face does, so the whole video points at one moment that hasn't happened yet when it starts. That makes it a [format](/glossary/#format) with a built-in [payoff](/glossary/#payoff): the hook promises a reaction and the reaction pays it off. If you want the general idea of a repeatable shape first, [what a UGC video format is](/what-is-a-video-format/) lays it out. A considered verdict after weeks of use belongs in a [testimonial-style video](/blog/ugc-testimonial-video/) instead.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Which briefs suit a reaction-style video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A reaction-style video suits a brief when the product creates something you can feel or see within seconds of trying it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Product moment",
+            "Fits a reaction video?",
+            "Why"
+          ],
+          "table_rows": [
+            [
+              "A strong flavour, like a hot sauce or a sour sweet",
+              "Yes",
+              "The reaction shows on your face before you say a word."
+            ],
+            [
+              "A texture or feel, like a heavy blanket or a squishy toy",
+              "Yes",
+              "Your hands and face show the surprise of the first touch."
+            ],
+            [
+              "A reveal, like a gadget lighting up or a box opening into something",
+              "It depends",
+              "It works if the reveal is quick and you haven't seen it already."
+            ],
+            [
+              "Something that needs days of use, like a planner or a pillow",
+              "No",
+              "There is no first-moment payoff, so pick another format."
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the brief describes a slow benefit but you like the energy of this format, say so and suggest a different shape. [What are the main types of UGC video](/blog/types-of-ugc-videos/) can help you name an alternative when you reply.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you keep the reaction honest?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Keep the reaction honest by filming your true first try with the camera already rolling, and by never acting out a reaction you didn't have.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Don't try the product before you film the reaction. Read the brief and check the product is safe for you, but save the first taste, touch or look for the camera.",
+            "Start recording before the moment, so you never have to ask yourself to do it again.",
+            "Set up a second angle if you can. A first reaction happens once, so a wider backup shot protects it.",
+            "If your reaction is quiet or mixed, keep it and tell the brand. An honest mild reaction is still usable, and a faked big one can make the brand look dishonest.",
+            "Never claim a reaction from a different product, a second try or someone else. If you need a reshoot, film a different beat instead."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a reaction-style UGC script look like?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A reaction-style script writes out the hook, setup and close, and leaves the reaction beat as an instruction rather than a line.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a small-batch chilli hot sauce",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "I have never tasted this, and the camera is already rolling.",
+              "do": "Hold the unopened bottle next to your face, filmed close, with a plate of plain crackers in front of you."
+            },
+            {
+              "part": "setup",
+              "say": "I'm a mild person. My limit is the free sauce at the takeaway.",
+              "do": "Point at the label, then shrug at the camera."
+            },
+            {
+              "part": "beat 1",
+              "say": "One drop. Just one, on one cracker.",
+              "do": "Shake a single drop onto a cracker, filmed from above so the viewer sees how little it is."
+            },
+            {
+              "part": "turn",
+              "say": "Say what you really feel on the first bite, in your own words, even if it's a shrug.",
+              "do": "Eat the cracker and keep filming without a cut for the whole reaction."
+            },
+            {
+              "part": "beat 2",
+              "say": "Okay. Now I'm going to try it the way the label says to.",
+              "do": "Put a spoonful on a second cracker or a bowl of noodles and try it again."
+            },
+            {
+              "part": "close",
+              "say": "If you want to film your own first try, the bottle's linked below.",
+              "do": "Hold the bottle back up to the camera, still reacting if you are."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "The turn is written as an instruction on purpose. Replace it with whatever you actually said once you've filmed it, so the script you send back matches the footage. The [hook](/glossary/#hook) also works here because it promises the reaction is live, which the unbroken shot then proves. For a format that also leans on a first moment, compare [how to script an unboxing UGC video](/blog/ugc-unboxing-video/).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you edit a reaction video without breaking the moment?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Edit around the reaction, not through it: trim the setup tightly, then leave the reaction itself in one unbroken shot.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A cut in the middle of the reaction makes viewers wonder what was removed, and that doubt undoes the format. Cut the pauses before you taste, speed up the opening of the bottle, and keep the reaction whole even if it feels long to you. If the brand asks for a shorter version, offer to cut the second try instead, because that keeps the first reaction intact.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-03",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "I have never tasted this, and the camera is already rolling."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}
